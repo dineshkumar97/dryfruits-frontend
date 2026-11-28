@@ -7,6 +7,25 @@ import { Observable, map } from 'rxjs';
 import { CartItem } from './cart';
 import { environment } from '../../../environments/environment';
 
+export interface CreateOrderPayload {
+  customer: {
+    name: string;
+    mobile: string;
+    email: string;
+    address: string;
+    city: string;
+    pincode: string;
+  };
+
+  items: CartItem[];
+  subtotal: number;
+  deliveryCharge: number;
+  handlingCharge: number;
+  totalAmount: number;
+  paymentMethod: 'COD' | 'ONLINE';
+}
+
+
 export interface Order {
   orderId: string;
   customer: {
@@ -15,7 +34,7 @@ export interface Order {
     email: string;
     address: string;
     city: string;
-    pincode: string ;
+    pincode: string;
   };
   items: {
     productId: string;
@@ -30,6 +49,12 @@ export interface Order {
   paymentMethod: 'COD' | 'ONLINE';
   createdAt: string;
   status: string;
+  deliveryBaseCharge: number;
+  deliveryCharge: number;
+  deliveryDiscount: number;
+  handlingCharge: number;
+  totalAmount: number;
+
 }
 
 interface OrderApiItem {
@@ -58,7 +83,7 @@ interface OrdersApiResponse {
 })
 export class OrderService {
 
-      private apiUrl = `${environment.apiUrl}/order`;
+  private apiUrl = `${environment.apiUrl}/order`;
   private readonly isBrowser: boolean;
 
   constructor(
@@ -86,10 +111,14 @@ export class OrderService {
 
   // CREATE ORDER
 
+
   createOrder(orderData: {
     customer: Order['customer'];
     items: CartItem[];
     subtotal: number;
+    deliveryCharge: number;
+    handlingCharge: number;
+    totalAmount: number;
     paymentMethod: 'COD' | 'ONLINE';
   }): Observable<Order> {
 
@@ -127,6 +156,7 @@ export class OrderService {
     );
 
   }
+
 
   // GET ALL ADMIN ORDERS
 
@@ -176,7 +206,7 @@ export class OrderService {
     );
 
   }
-  
+
   getMyOrders(): Observable<Order[]> {
     return this.http
       .get<OrdersApiResponse>(

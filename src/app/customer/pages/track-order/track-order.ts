@@ -111,7 +111,6 @@ export class TrackOrder {
           // }
 
           this.order.set(foundOrder);
-          console.log('Order found:', foundOrder);
 
         },
 

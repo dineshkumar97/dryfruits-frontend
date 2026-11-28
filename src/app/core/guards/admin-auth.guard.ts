@@ -24,10 +24,6 @@ function checkAdminAccess() {
 
   const user = authService.getUser();
   const token = authService.getToken();
-
-  console.log('Admin guard user:', user);
-  console.log('Admin guard role:', user?.role);
-
   if (
     token &&
     (

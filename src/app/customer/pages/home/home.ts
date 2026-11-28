@@ -32,14 +32,9 @@ export class Home implements OnInit {
 
     this.isLoading = true;
     this.errorMessage = '';
-    console.log('kslsslslsl')
-
     this.categoryService.getActiveCategories().subscribe({
 
       next: (categories) => {
-
-        console.log('Homepage categories:', categories);
-
         this.categories = categories.filter(
           category => category.active
         );

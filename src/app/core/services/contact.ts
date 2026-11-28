@@ -77,7 +77,6 @@ export class ContactService {
 
     const token = localStorage.getItem('nutnest-access-token');
 
-    console.log('Token available:', !!token);
 
     return new HttpHeaders({
       ...(token ? { Authorization: `Bearer ${token}` } : {})
@@ -87,21 +86,11 @@ export class ContactService {
   getMyEnquiries(): Observable<ContactResponse> {
     const headers = this.getHeaders();
 
-    console.log('Authorization header:', headers.has('Authorization'));
-
     return this.http.get<ContactResponse>(
       `${this.apiUrl}/my-enquiries`,
       { headers }
     );
   }
-
-  //  getMyEnquiries(): Observable<ContactResponse> {
-  //     console.log('helllo', this.getHeaders())
-  //     return this.http.get<ContactResponse>(
-  //       `${this.apiUrl}/my-enquiries`,
-  //       { headers: this.getHeaders() }
-  //     );
-  //   }
 
   // =====================================
   // CUSTOMER: SUBMIT ENQUIRY

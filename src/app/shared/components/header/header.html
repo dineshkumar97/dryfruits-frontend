@@ -116,7 +116,7 @@
       <a routerLink="/my-orders" routerLinkActive="active" (click)="closeMobileMenu()">
         My Orders
       </a>
-      <a routerLink="/my-enquiries"  (click)="closeMobileMenu()">
+      <a routerLink="/my-enquiries" (click)="closeMobileMenu()">
         My Enquiries
       </a>
 
@@ -159,10 +159,13 @@
       }
 
       <!-- DESKTOP CART -->
-      <a routerLink="/cart" class="cart-btn">
+      <a routerLink="/cart" class="cart-btn" aria-label="Shopping cart">
 
-        <span class="cart-icon">🛒</span>
-        <!-- <span>Cart</span> -->
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 7H6" />
+          <circle cx="10" cy="20" r="1" />
+          <circle cx="18" cy="20" r="1" />
+        </svg>
 
         <span class="cart-count">
           {{ cartService.cartCount() }}

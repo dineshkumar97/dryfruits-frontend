@@ -103,7 +103,7 @@ export class Profile implements OnInit {
   private get storageKey(): string {
 
     return this.isAdminProfile
-      ? 'nutnest-admin-profile'
+      ? 'rata-sree-admin-profile'
       : 'nutnest-customer-profile';
   }
 

@@ -157,7 +157,7 @@ export class Login {
 
         this.isLoading = false;
 
-        this.router.navigate(['/nutnest-admin']);
+        this.router.navigate(['/rata-sree-admin']);
 
       },
 

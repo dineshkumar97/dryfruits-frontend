@@ -22,7 +22,7 @@ interface RecentOrder {
 export class Dashboard {
 
   private readonly isBrowser: boolean;
-  private readonly productStorageKey = 'nutnest-admin-products';
+  private readonly productStorageKey = 'rata-sree-admin-products';
 
   stats = [
     {

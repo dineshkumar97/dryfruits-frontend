@@ -133,7 +133,7 @@ export const routes: Routes = [
 
   // Admin Dashboard - Protected
   {
-    path: 'nutnest-admin',
+    path: 'rata-sree-admin',
     canActivate: [adminAuthGuard],
     canActivateChild: [adminChildAuthGuard],
 

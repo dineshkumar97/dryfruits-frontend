@@ -1,12 +1,12 @@
 
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import {
   FormBuilder,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, isPlatformBrowser } from '@angular/common';
 
 import { Cart as CartService } from '../../../core/services/cart';
 import { OrderService } from '../../../core/services/order';
@@ -25,6 +25,9 @@ export class Checkout {
   stockError = '';
   isSubmitting = false;
 
+  // Browser check for Angular SSR
+  private isBrowser: boolean;
+
   // Checkout charges
   readonly deliveryCharge = 12;
   readonly deliveryDiscount = 12;
@@ -35,8 +38,11 @@ export class Checkout {
     public cartService: CartService,
     private orderService: OrderService,
     private router: Router,
-    private productService: ProductService
+    private productService: ProductService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
+
+    this.isBrowser = isPlatformBrowser(this.platformId);
 
     this.checkoutForm = this.fb.group({
 
@@ -75,37 +81,44 @@ export class Checkout {
 
     });
 
-    const userData = localStorage.getItem('nutnest-user');
+    // Load existing customer information safely
+    if (this.isBrowser) {
 
-    if (userData) {
-      try {
-        const parsedData = JSON.parse(userData);
+      const userData = localStorage.getItem('nutnest-user');
 
-        this.checkoutForm.patchValue({
-          name: parsedData.name || '',
-          mobile: parsedData.phone || '',
-          email: parsedData.email || '',
-          address: parsedData.address || '',
-          city: parsedData.city || 'Chennai',
-          pincode: parsedData.pincode || ''
-        });
+      if (userData) {
+        try {
+          const parsedData = JSON.parse(userData);
 
-      } catch (error) {
-        console.error('Error parsing user data:', error);
+          this.checkoutForm.patchValue({
+            name: parsedData.name || '',
+            mobile: parsedData.phone || '',
+            email: parsedData.email || '',
+            address: parsedData.address || '',
+            city: parsedData.city || 'Chennai',
+            pincode: parsedData.pincode || ''
+          });
+
+        } catch (error) {
+          console.error('Error parsing user data:', error);
+        }
       }
+
     }
+
   }
 
+  // Cart items
   get cartItems() {
     return this.cartService.getCartItems();
   }
 
-  // Discounted product total
+  // Discounted product subtotal
   get subtotal(): number {
     return this.cartService.getSubtotal();
   }
 
-  // Original product total before discount
+  // Original product total
   get originalSubtotal(): number {
     return this.cartItems.reduce(
       (total, item) =>
@@ -119,7 +132,7 @@ export class Checkout {
     return this.cartService.getTotalQuantity();
   }
 
-  // Total product savings
+  // Product savings
   get totalSavings(): number {
     return this.cartItems.reduce(
       (total, item) =>
@@ -128,12 +141,24 @@ export class Checkout {
     );
   }
 
-  // Final payable amount
-  get grandTotal(): number {
-    return this.subtotal + this.handlingCharge;
+  // Actual delivery charge after discount
+  get finalDeliveryCharge(): number {
+    return Math.max(
+      0,
+      this.deliveryCharge - this.deliveryDiscount
+    );
   }
 
-  // Total discount percentage
+  // Final payable amount
+  get grandTotal(): number {
+    return (
+      this.subtotal +
+      this.finalDeliveryCharge +
+      this.handlingCharge
+    );
+  }
+
+  // Total savings percentage
   get totalSavingsPercentage(): number {
     if (this.originalSubtotal <= 0) {
       return 0;
@@ -144,6 +169,7 @@ export class Checkout {
     );
   }
 
+  // Individual product discount percentage
   getProductDiscount(item: any): number {
     if (!item.oldPrice || item.oldPrice <= 0) {
       return 0;
@@ -157,6 +183,7 @@ export class Checkout {
     );
   }
 
+  // Place order
   placeOrder(): void {
 
     this.stockError = '';
@@ -165,11 +192,13 @@ export class Checkout {
       return;
     }
 
+    // Validate checkout form
     if (this.checkoutForm.invalid) {
       this.checkoutForm.markAllAsTouched();
       return;
     }
 
+    // Validate cart
     if (this.cartItems.length === 0) {
       this.stockError =
         'Your cart is empty. Please add products before checkout.';
@@ -190,10 +219,27 @@ export class Checkout {
     // Step 3: Get customer information
     const formValue = this.checkoutForm.getRawValue();
 
+    // Step 4: Prevent duplicate submission
     this.isSubmitting = true;
 
-    // Step 4: Create order
-    this.orderService.createOrder({
+    // Step 5: Calculate product subtotal
+    const currentSubtotal = currentCartItems.reduce(
+      (total, item) =>
+        total + item.price * item.quantity,
+      0
+    );
+
+    // Step 6: Calculate final charges
+    const currentDeliveryCharge = this.finalDeliveryCharge;
+    const currentHandlingCharge = this.handlingCharge;
+
+    const currentGrandTotal =
+      currentSubtotal +
+      currentDeliveryCharge +
+      currentHandlingCharge;
+
+    // Step 7: Create order
+    let json={
 
       customer: {
         name: formValue.name!,
@@ -206,16 +252,19 @@ export class Checkout {
 
       items: currentCartItems,
 
-      // Keep the existing API's item subtotal field unchanged.
-      subtotal: currentCartItems.reduce(
-        (total, item) =>
-          total + item.price * item.quantity,
-        0
-      ),
+      subtotal: currentSubtotal,
+
+      deliveryCharge: currentDeliveryCharge,
+
+      handlingCharge: currentHandlingCharge,
+
+      totalAmount: currentGrandTotal,
 
       paymentMethod: formValue.paymentMethod as 'COD' | 'ONLINE'
 
-    }).subscribe({
+    }
+    console.log(json)
+    this.orderService.createOrder(json).subscribe({
 
       next: (order) => {
 
@@ -227,8 +276,6 @@ export class Checkout {
 
           next: () => {
 
-            console.log('Latest product stock refreshed.');
-
             this.router.navigate(['/order-success'], {
               state: {
                 orderId: order.orderId
@@ -239,7 +286,10 @@ export class Checkout {
 
           error: (error) => {
 
-            console.error('Unable to refresh product stock:', error);
+            console.error(
+              'Unable to refresh product stock:',
+              error
+            );
 
             this.router.navigate(['/order-success'], {
               state: {

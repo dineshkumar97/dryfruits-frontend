@@ -1,7 +1,7 @@
 
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, Inject, PLATFORM_ID } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DatePipe } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { OrderService, Order } from '../../../core/services/order';
 
 @Component({
@@ -18,13 +18,32 @@ export class MyOrders implements OnInit {
   errorMessage = signal('');
   expandedOrderId = signal<string | null>(null);
 
-  constructor(private orderService: OrderService) {}
+  private isBrowser: boolean;
+
+  constructor(
+    private orderService: OrderService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   ngOnInit(): void {
-    this.loadOrders();
+
+    // Load orders only in the browser
+    if (this.isBrowser) {
+      this.loadOrders();
+    } else {
+      this.isLoading.set(false);
+    }
+
   }
 
   loadOrders(): void {
+
+    if (!this.isBrowser) {
+      return;
+    }
+
     this.isLoading.set(true);
     this.errorMessage.set('');
 
@@ -46,6 +65,7 @@ export class MyOrders implements OnInit {
       }
 
     });
+
   }
 
   toggleOrderDetails(orderId: string): void {
@@ -80,4 +100,5 @@ export class MyOrders implements OnInit {
   getOriginalTotal(order: Order): number {
     return order.subtotal + this.getTotalDiscount(order);
   }
+
 }
