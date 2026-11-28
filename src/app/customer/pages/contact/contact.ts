@@ -10,7 +10,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { ContactService } from '../../../core/services/contact';
 import { Toast } from '../../../core/services/toast';
-
+import { AuthService } from '../../../core/services/auth';
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-contact',
   standalone: true,
@@ -27,9 +28,10 @@ export class Contact {
   constructor(
     private fb: FormBuilder,
     private contactService: ContactService,
-    private toast: Toast
+    private toast: Toast,
+    private authService: AuthService,
+     private router: Router
   ) {
-
     this.contactForm = this.fb.group({
 
       fullName: ['', [
@@ -50,11 +52,7 @@ export class Contact {
         Validators.maxLength(150)
       ]],
 
-      subject: ['', [
-        Validators.required,
-        Validators.minLength(3),
-        Validators.maxLength(150)
-      ]],
+      subject: [''],
 
       message: ['', [
         Validators.required,
@@ -63,7 +61,14 @@ export class Contact {
       ]]
 
     });
-
+    const user = this.authService.getUser();
+    if (user) {
+      this.contactForm.patchValue({
+        fullName: user.name || '',
+        mobile: user.phone || '',
+        email: user.email || ''
+      });
+    }
   }
 
   get f() {
@@ -97,16 +102,28 @@ export class Contact {
         if (response.success) {
 
           this.toast.success(
-            response.message || 'Your message has been submitted successfully.'
+            response.message ||
+            'Your enquiry has been submitted successfully.'
           );
 
           this.contactForm.reset();
           this.submitted = false;
 
+          const token = localStorage.getItem('nutnest-access-token');
+
+          if (token) {
+            // Registered customer
+            this.router.navigate(['/my-enquiries']);
+          } else {
+            // Guest customer
+            this.router.navigate(['/login']);
+          }
+
         } else {
 
           this.toast.error(
-            response.message || 'Unable to submit your message.'
+            response.message ||
+            'Unable to submit your enquiry.'
           );
 
         }

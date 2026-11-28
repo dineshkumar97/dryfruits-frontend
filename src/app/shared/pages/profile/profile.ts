@@ -1,16 +1,12 @@
 
-import { Component, Inject, PLATFORM_ID } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
-
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
-import { AuthService } from '../../../core/services/auth';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
+
+import { AuthService } from '../../../core/services/auth';
+import { Toast } from '../../../core/services/toast';
 
 interface UserProfile {
   name: string;
@@ -39,22 +35,27 @@ type ProfileFormGroup = FormGroup<{
   templateUrl: './profile.html',
   styleUrl: './profile.scss'
 })
-export class Profile {
+export class Profile implements OnInit {
 
   private readonly isBrowser: boolean;
 
   profileForm!: ProfileFormGroup;
 
-  isEditing = true;
+  isEditing = false;
   hasProfile = false;
+  isLoading = false;
+  isSaving = false;
 
   successMessage = '';
+  errorMessage = '';
 
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
     @Inject(PLATFORM_ID) platformId: object,
     private router: Router,
+    private toastService: Toast,
+
   ) {
 
     this.isBrowser = isPlatformBrowser(platformId);
@@ -86,10 +87,12 @@ export class Profile {
 
     });
 
+  }
+
+  ngOnInit(): void {
     this.loadProfile();
   }
 
-  // Check logged-in user role
   get isAdminProfile(): boolean {
 
     const user = this.authService.getUser();
@@ -97,7 +100,6 @@ export class Profile {
     return user?.role === 'ADMIN' || user?.role === 'STAFF';
   }
 
-  // Separate profile storage based on role
   private get storageKey(): string {
 
     return this.isAdminProfile
@@ -105,12 +107,10 @@ export class Profile {
       : 'nutnest-customer-profile';
   }
 
-  // Form controls
   get f() {
     return this.profileForm.controls;
   }
 
-  // Profile initial
   get profileInitial(): string {
 
     const name = this.f.name.value.trim();
@@ -120,21 +120,23 @@ export class Profile {
       : 'N';
   }
 
-  // Load profile
+  // LOAD PROFILE
   loadProfile(): void {
 
     if (!this.isBrowser) return;
 
+    const user = this.authService.getUser();
+
+    if (!user) {
+
+      this.hasProfile = false;
+      this.isEditing = true;
+      this.profileForm.enable();
+
+      return;
+    }
+
     try {
-
-      const user = this.authService.getUser();
-
-      if (!user) {
-        this.hasProfile = false;
-        this.isEditing = true;
-        this.profileForm.enable();
-        return;
-      }
 
       const savedProfile = localStorage.getItem(this.storageKey);
 
@@ -150,46 +152,50 @@ export class Profile {
 
         email: user.email || profile.email || '',
 
-        address: profile.address || '',
+        address: user.address || profile.address || '',
 
-        city: profile.city || '',
+        city: user.city || profile.city || '',
 
-        pincode: profile.pincode || '',
+        pincode: user.pincode || profile.pincode || '',
 
-        profileImage: profile.profileImage || ''
+        // profileImage: user.profileImage || profile.profileImage || ''
 
       });
 
       this.hasProfile = true;
       this.isEditing = false;
 
-      // Disable fields when viewing profile
       this.profileForm.disable();
 
     } catch (error) {
 
       console.error('Unable to load profile:', error);
-
+      this.toastService.error('Unable to load products. Please try again.');
       this.hasProfile = false;
       this.isEditing = true;
+
       this.profileForm.enable();
 
     }
 
   }
 
-  // Edit profile
+  // EDIT PROFILE
   editProfile(): void {
 
     this.isEditing = true;
-    this.successMessage = '';
 
-    // Enable all form fields
+    this.successMessage = '';
+    this.errorMessage = '';
+
     this.profileForm.enable();
+
+    // Email editing can be enabled
+    this.f.email.enable();
 
   }
 
-  // Save profile
+  // SAVE PROFILE TO MONGODB
   saveProfile(): void {
 
     if (this.profileForm.invalid) {
@@ -199,53 +205,122 @@ export class Profile {
 
     }
 
-    if (!this.isBrowser) return;
+    if (!this.isBrowser || this.isSaving) return;
 
-    try {
+    const formValue = this.profileForm.getRawValue();
 
-      const profile: UserProfile =
-        this.profileForm.getRawValue();
+    const profile = {
+      name: formValue.name.trim(),
+      phone: formValue.mobile.trim(),
+      email: formValue.email.trim(),
+      address: formValue.address.trim(),
+      city: formValue.city.trim(),
+      pincode: formValue.pincode.trim(),
+      profileImage: formValue.profileImage
+    };
 
-      localStorage.setItem(
-        this.storageKey,
-        JSON.stringify(profile)
-      );
+    this.isSaving = true;
 
-      this.hasProfile = true;
-      this.isEditing = false;
+    this.successMessage = '';
+    this.errorMessage = '';
 
-      // Disable fields after saving
-      this.profileForm.disable();
+    this.authService.updateProfile(profile)
+      .pipe(
+        finalize(() => {
+          this.isSaving = false;
+        })
+      )
+      .subscribe({
 
-      this.successMessage =
-        'Your profile has been updated successfully.';
+        next: (response) => {
 
-    } catch (error) {
+          if (!response.success) {
 
-      console.error('Unable to save profile:', error);
+            this.errorMessage = response.message || 'Profile update failed.';
+            return;
 
-      this.successMessage =
-        'Unable to save profile. Please try again.';
+          }
 
-    }
+          const updatedUser = response.data;
+
+          // Update form with MongoDB response
+          this.profileForm.patchValue({
+
+            name: updatedUser.name || '',
+            mobile: updatedUser.phone || '',
+            email: updatedUser.email || '',
+            address: updatedUser.address || '',
+            city: updatedUser.city || '',
+            pincode: updatedUser.pincode || '',
+            profileImage: updatedUser.profileImage || ''
+
+          });
+
+          // Update local profile cache
+          const savedProfile: UserProfile = {
+            name: updatedUser.name || '',
+            mobile: updatedUser.phone || '',
+            email: updatedUser.email || '',
+            address: updatedUser.address || '',
+            city: updatedUser.city || '',
+            pincode: updatedUser.pincode || '',
+            profileImage: updatedUser.profileImage || ''
+          };
+
+          localStorage.setItem(
+            this.storageKey,
+            JSON.stringify(savedProfile)
+          );
+
+          this.hasProfile = true;
+          this.isEditing = false;
+
+          this.profileForm.disable();
+
+
+          this.toastService.success('Your profile has been updated successfully.');
+
+        },
+
+        error: (error) => {
+
+          console.error('Profile update failed:', error);
+
+          this.errorMessage =
+            error.error?.message ||
+            'Unable to update profile. Please try again.';
+
+        }
+
+      });
 
   }
 
+  // CANCEL EDIT
   cancelEdit(): void {
-    const currentUrl = this.router.url;
+
+    if (this.hasProfile) {
+
+      this.loadProfile();
+      this.successMessage = '';
+      this.errorMessage = '';
+
+      return;
+
+    }
+
     const user = this.authService.getUser();
 
-    const isAdmin = user?.role === 'ADMIN' || user?.role === 'STAFF';
+    if (user?.role === 'ADMIN' || user?.role === 'STAFF') {
 
-    if (currentUrl.startsWith('/admin-login')) {
-      if (isAdmin) {
-        this.router.navigate(['/admin-login']);
-      } else {
-        this.router.navigate(['/home']);
-      }
+      this.router.navigate(['/admin-login']);
+
     } else {
+
       this.router.navigate(['/home']);
+
     }
+
   }
 
 }

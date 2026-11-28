@@ -116,6 +116,9 @@
       <a routerLink="/my-orders" routerLinkActive="active" (click)="closeMobileMenu()">
         My Orders
       </a>
+      <a routerLink="/my-enquiries"  (click)="closeMobileMenu()">
+        My Enquiries
+      </a>
 
       }
 
@@ -159,7 +162,7 @@
       <a routerLink="/cart" class="cart-btn">
 
         <span class="cart-icon">🛒</span>
-        <span>Cart</span>
+        <!-- <span>Cart</span> -->
 
         <span class="cart-count">
           {{ cartService.cartCount() }}
@@ -179,9 +182,9 @@
             {{ customerInitial() }}
           </span>
 
-          <span class="profile-label">
+          <!-- <span class="profile-label">
             {{ customerName() }}
-          </span>
+          </span> -->
 
           <span class="profile-chevron" [class.open]="isProfileMenuOpen">
             ▾

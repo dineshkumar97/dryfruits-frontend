@@ -1,0 +1,254 @@
+<section class="enquiries-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+      <h1>My Enquiries</h1>
+      <p>View your enquiries and replies from our support team.</p>
+    </div>
+
+    <button type="button" class="refresh-btn" (click)="loadEnquiries()" [disabled]="isLoading">
+
+      <span>↻</span>
+      {{ isLoading ? 'Refreshing...' : 'Refresh' }}
+
+    </button>
+
+  </div>
+
+  <!-- ================================= -->
+  <!-- CONVERSATION VIEW -->
+  <!-- ================================= -->
+
+  @if (selectedEnquiry) {
+
+  <div class="conversation-card">
+
+    <!-- Conversation Header -->
+    <div class="conversation-header">
+
+      <button type="button" class="back-btn" (click)="backToList()">
+
+        ← Back to Enquiries
+
+      </button>
+
+      <span class="status-badge" [ngClass]="getStatusClass(selectedEnquiry.status)">
+
+        {{ getStatusLabel(selectedEnquiry.status) }}
+
+      </span>
+
+    </div>
+
+    <!-- Enquiry Information -->
+    <div class="enquiry-information">
+
+      <h2>{{ selectedEnquiry.subject }}</h2>
+
+      <p>
+        Submitted on
+        {{ selectedEnquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+      </p>
+
+    </div>
+
+    <!-- Conversation Loading -->
+    @if (isDetailLoading) {
+
+    <!-- <div class="conversation-loading">
+      <div class="loading-spinner"></div>
+      <p>Loading conversation...</p>
+    </div> -->
+
+    } @else {
+
+    <!-- Conversation Messages -->
+    <div class="message-thread">
+
+      <!-- Original Customer Message -->
+      <div class="message-item customer-message">
+
+        <div class="message-avatar">
+          Y
+        </div>
+
+        <div class="message-content">
+
+          <div class="message-meta">
+
+            <strong>You</strong>
+
+            <span>
+              {{ selectedEnquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+            </span>
+
+          </div>
+
+          <div class="message-bubble">
+            {{ selectedEnquiry.message }}
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Replies -->
+      @for (
+      reply of selectedEnquiry.replies || [];
+      track reply._id || $index
+      ) {
+
+      <div class="message-item" [class.admin-message]="reply.sender === 'ADMIN'"
+        [class.customer-message]="reply.sender === 'CUSTOMER'">
+
+        <div class="message-avatar">
+
+          {{ reply.sender === 'ADMIN' ? 'R' : 'Y' }}
+
+        </div>
+
+        <div class="message-content">
+
+          <div class="message-meta">
+
+            <strong>
+              {{ reply.sender === 'ADMIN' ? 'RATASREE Support' : 'You' }}
+            </strong>
+
+            <span>
+              {{ reply.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+            </span>
+
+          </div>
+
+          <div class="message-bubble">
+            {{ reply.message }}
+          </div>
+
+        </div>
+
+      </div>
+
+      } @empty {
+
+      <div class="no-replies">
+        <span>Conversation started</span>
+        <p>Our support team will respond to your enquiry here.</p>
+      </div>
+
+      }
+
+    </div>
+
+    <!-- Reply Section -->
+    @if (selectedEnquiry.status !== 'CLOSED') {
+
+    <div class="reply-section">
+
+      <h3>Reply to Support</h3>
+
+      <textarea [(ngModel)]="replyMessage" placeholder="Type your reply here..." rows="4" maxlength="5000"
+        [disabled]="isSending">
+            </textarea>
+
+      <div class="reply-footer">
+
+        <span class="character-count">
+          {{ replyMessage.length }}/5000
+        </span>
+
+        <button type="button" class="send-reply-btn" [disabled]="!replyMessage.trim() || isSending"
+          (click)="sendReply()">
+
+          {{ isSending ? 'Sending...' : 'Send Reply' }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+    } @else {
+
+    <div class="closed-notice">
+      <span>✓</span>
+      This enquiry has been closed.
+    </div>
+
+    }
+
+    }
+
+  </div>
+
+  } @else {
+
+  <!-- ================================= -->
+  <!-- ENQUIRY LIST -->
+  <!-- ================================= -->
+
+  @if (enquiries.length > 0) {
+
+  <div class="enquiry-list">
+
+    @for (enquiry of enquiries; track enquiry._id) {
+
+    <button type="button" class="enquiry-card" (click)="openEnquiry(enquiry)">
+
+      <div class="enquiry-card-content">
+
+        <div class="enquiry-card-header">
+
+          <h3>{{ enquiry.subject }}</h3>
+
+          <span class="status-badge" [ngClass]="getStatusClass(enquiry.status)">
+
+            {{ getStatusLabel(enquiry.status) }}
+
+          </span>
+
+        </div>
+
+        <p class="enquiry-preview">
+          {{ enquiry.message }}
+        </p>
+
+        <div class="enquiry-card-footer">
+
+          <span>
+            {{ enquiry.createdAt | date:'dd MMM yyyy' }}
+          </span>
+
+          <span class="view-details">
+            View Conversation →
+          </span>
+
+        </div>
+
+      </div>
+
+    </button>
+
+    }
+
+  </div>
+
+  } @else {
+
+  <div class="empty-state">
+
+    <div class="empty-icon">✉</div>
+
+    <h2>No Enquiries Yet</h2>
+
+    <p>Your submitted enquiries will appear here.</p>
+
+  </div>
+
+  }
+
+  }
+
+</section>

@@ -1,417 +1,496 @@
-<section class="enquiries-page">
+<div class="enquiries-page">
 
-  <!-- Page Header -->
-  <div class="page-header">
-    <div>
-      <span class="eyebrow">CUSTOMER MANAGEMENT</span>
-      <h1>Contact Enquiries</h1>
-      <p>Manage and respond to customer messages.</p>
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <div class="header-content">
+      <div class="header-eyebrow">RATASREE ADMINISTRATION</div>
+      <h1>Customer Support Desk</h1>
+      <p>Manage customer enquiries and conversations in one place.</p>
     </div>
 
-    <button type="button" class="refresh-btn" (click)="refresh()" [disabled]="isLoading">
-      <span>↻</span>
-      Refresh
+    <button type="button" class="refresh-btn" (click)="refresh()">
+      <span class="refresh-icon">↻</span>
+      {{ isLoading ? 'Refreshing...' : 'Refresh' }}
     </button>
-  </div>
+  </header>
 
-  <!-- Summary -->
-  <div class="summary-grid">
-    <div class="summary-card">
-      <div class="summary-icon total-icon">✉</div>
-      <div>
+  <!-- STATISTICS -->
+  <section class="enquiry-stats">
+
+    <article class="stat-card total-stat">
+      <div class="stat-icon">✉</div>
+      <div class="stat-info">
         <span>Total Enquiries</span>
-        <h2>{{ totalRecords }}</h2>
+        <h3>{{ totalEnquiries() }}</h3>
+        <small>All enquiries received</small>
       </div>
-    </div>
+    </article>
 
-    <div class="summary-card">
-      <div class="summary-icon new-icon">●</div>
+    <article class="stat-card new-stat">
+      <div class="stat-icon">●</div>
+      <div class="stat-info">
+        <span>New Enquiries</span>
+        <h3>{{ newEnquiries() }}</h3>
+        <small>Awaiting review</small>
+      </div>
+    </article>
+
+    <article class="stat-card replied-stat">
+      <div class="stat-icon">↩</div>
+      <div class="stat-info">
+        <span>Replied</span>
+        <h3>{{ repliedEnquiries() }}</h3>
+        <small>Admin responded</small>
+      </div>
+    </article>
+
+    <article class="stat-card closed-stat">
+      <div class="stat-icon">✓</div>
+      <div class="stat-info">
+        <span>Closed</span>
+        <h3>{{ closedEnquiries() }}</h3>
+        <small>Completed enquiries</small>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- SEARCH AND FILTER -->
+  @if (!selectedEnquiry) {
+  <section class="filter-card">
+
+    <div class="filter-heading">
       <div>
-        <span>Current Page</span>
-        <h2>{{ currentPage }} / {{ totalPages || 1 }}</h2>
+        <h2>Manage Enquiries</h2>
+        <p>Search and filter customer messages.</p>
       </div>
     </div>
-  </div>
 
-  <!-- Main Content -->
-  <div class="content-card">
+    <div class="filter-controls">
 
-    <div class="section-heading">
-      <div>
-        <h2>Customer Messages</h2>
-        <p>View and manage all submitted enquiries.</p>
-      </div>
-
-      <span class="record-count">{{ totalRecords }} Records</span>
-    </div>
-
-    <!-- Filters -->
-    <div class="filters">
       <div class="search-box">
-        <span>⌕</span>
-        <input type="text" placeholder="Search name, mobile, email or subject..." [(ngModel)]="searchText"
-          (keyup.enter)="searchEnquiries()">
+        <span class="search-icon">⌕</span>
+
+        <input type="text" placeholder="Search name, email, subject or mobile..." [(ngModel)]="searchText"
+          (keyup.enter)="searchEnquiries()" />
+
+        @if (searchText) {
+        <button type="button" class="clear-search" aria-label="Clear search"
+          (click)="searchText = ''; searchEnquiries()">
+          ×
+        </button>
+        }
       </div>
 
-      <select [(ngModel)]="selectedStatus" (change)="filterByStatus()">
-        <option value="">All Status</option>
+      <select class="status-filter" [(ngModel)]="selectedStatus" (change)="filterByStatus()">
+
+        <option value="">All Statuses</option>
         <option value="NEW">New</option>
         <option value="READ">Read</option>
         <option value="REPLIED">Replied</option>
         <option value="CLOSED">Closed</option>
+
       </select>
 
       <button type="button" class="search-btn" (click)="searchEnquiries()">
         Search
       </button>
 
-      <button type="button" class="clear-btn" (click)="clearFilters()">
+      <button type="button" class="reset-btn" (click)="clearFilters()">
         Clear
       </button>
+
+    </div>
+  </section>
+  }
+
+  <!-- LOADING -->
+  @if (isLoading && !selectedEnquiry) {
+  <div class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>Loading customer enquiries...</p>
+  </div>
+  }
+
+  <!-- ENQUIRY LIST -->
+  @if (!selectedEnquiry && !isLoading) {
+
+  <section class="list-card">
+
+    <div class="list-heading">
+      <div>
+        <h2>Customer Enquiries</h2>
+        <p>Review and respond to customer requests.</p>
+      </div>
+
+      <span class="total-count">
+        {{ totalRecords }} enquiries
+      </span>
     </div>
 
+    @if (enquiries.length > 0) {
 
-    <!-- Enquiries -->
-    @if (!isLoading) {
-    <div class="table-wrapper">
+    <div class="enquiry-list">
 
-      @if (enquiries.length > 0) {
-      <table>
-        <thead>
-          <tr>
-            <th>Customer</th>
-            <th>Contact Details</th>
-            <th>Subject</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
+      @for (enquiry of enquiries; track enquiry._id) {
 
-        <tbody>
-          @for (enquiry of enquiries; track enquiry._id) {
-          <tr>
-            <td>
-              <div class="customer-cell">
-                <div class="avatar">
-                  {{ enquiry.fullName.charAt(0).toUpperCase() }}
-                </div>
+      <button type="button" class="enquiry-item" (click)="viewEnquiry(enquiry._id)">
 
-                <div>
-                  <strong>{{ enquiry.fullName }}</strong>
-                  <small>{{ enquiry.email }}</small>
-                </div>
+        <div class="customer-avatar">
+          {{ enquiry.fullName.charAt(0).toUpperCase() || 'C' }}
+        </div>
+
+        <div class="enquiry-main">
+
+          <div class="enquiry-top">
+            <div class="customer-details">
+
+              <div class="customer-name-row">
+                <h3>{{ enquiry.fullName }}</h3>
+
+                <span class="status-badge" [ngClass]="getStatusClass(enquiry.status)">
+                  {{ enquiry.status }}
+                </span>
               </div>
-            </td>
 
-            <td>
-              <span class="mobile-number">{{ enquiry.mobile }}</span>
-            </td>
-
-            <td>
-              <span class="subject-text">{{ enquiry.subject }}</span>
-            </td>
-
-            <td>
-              <span class="date-text">
-                {{ enquiry.createdAt | date:'dd MMM yyyy' }}
+              <span class="enquiry-subject">
+                {{ enquiry.subject }}
               </span>
-              <small>{{ enquiry.createdAt | date:'hh:mm a' }}</small>
-            </td>
 
-            <td>
-              <span class="status-badge" [ngClass]="getStatusClass(enquiry.status)">
-                {{ enquiry.status }}
-              </span>
-            </td>
+            </div>
+          </div>
 
-            <td>
-              <button type="button" class="view-btn" (click)="viewEnquiry(enquiry._id)">
-                View Details
-              </button>
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-      } @else {
-      <div class="empty-state">
-        <div class="empty-icon">✉</div>
-        <h3>No enquiries found</h3>
-        <p>
-          Customer messages will appear here when someone submits
-          the Contact Us form.
-        </p>
+          <p class="enquiry-message">
+            {{ enquiry.message }}
+          </p>
 
-        <button type="button" class="clear-btn" (click)="clearFilters()">
-          Clear Filters
-        </button>
-      </div>
+          <div class="enquiry-meta">
+
+            <span>✉ {{ enquiry.email }}</span>
+
+            @if (enquiry.mobile) {
+            <span>☎ {{ enquiry.mobile }}</span>
+            }
+
+            <span>
+              ◷ {{ enquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+            </span>
+
+            <span class="message-count">
+              {{ getMessageCount(enquiry) }} messages
+            </span>
+
+          </div>
+
+          <div class="view-details">
+            View Details →
+          </div>
+
+        </div>
+
+      </button>
+
       }
 
     </div>
-    }
 
-    <!-- Pagination -->
-    @if (!isLoading && totalRecords > 0) {
+    <!-- PAGINATION -->
     <div class="pagination">
-      <p>
+
+      <div class="pagination-info">
         Showing
-        <strong>{{ startRecord }}–{{ endRecord }}</strong>
+        <strong>{{ startRecord }}</strong>
+        -
+        <strong>{{ endRecord }}</strong>
         of
         <strong>{{ totalRecords }}</strong>
-        enquiries
-      </p>
+      </div>
 
       <div class="pagination-actions">
-        <button type="button" (click)="previousPage()" [disabled]="currentPage <= 1">
+
+        <button type="button" class="page-btn" (click)="previousPage()" [disabled]="currentPage <= 1 || isLoading">
           Previous
         </button>
 
-        <span>{{ currentPage }} / {{ totalPages }}</span>
+        <span class="page-number">
+          Page {{ currentPage }} of {{ totalPages }}
+        </span>
 
-        <button type="button" (click)="nextPage()" [disabled]="currentPage >= totalPages">
+        <button type="button" class="page-btn" (click)="nextPage()" [disabled]="currentPage >= totalPages || isLoading">
           Next
         </button>
+
       </div>
+
     </div>
+
+    } @else {
+
+    <div class="empty-state">
+      <div class="empty-icon">✉</div>
+      <h3>No enquiries found</h3>
+      <p>There are no enquiries matching your search or filter.</p>
+
+      <button type="button" class="reset-btn" (click)="clearFilters()">
+        Clear Filters
+      </button>
+    </div>
+
     }
 
+  </section>
+  }
+
+  <!-- DETAILS LOADING -->
+  @if (isDetailsLoading) {
+  <div class="loading-state details-loading">
+    <div class="loading-spinner"></div>
+    <p>Loading enquiry details...</p>
   </div>
+  }
 
-  <!-- Details Modal -->
-  @if (selectedEnquiry || isDetailsLoading) {
-  <div class="modal-overlay" (click)="closeDetails()">
+  <!-- ENQUIRY DETAILS -->
+  @if (selectedEnquiry) {
 
-    <div class="details-modal" (click)="$event.stopPropagation()">
+  <section class="details-card">
 
-      <div class="modal-header">
+    <!-- DETAILS HEADER -->
+    <div class="details-header">
+
+      <button type="button" class="back-btn" (click)="closeDetails()">
+        <span>←</span>
+        Back to Enquiries
+      </button>
+
+      <div class="details-title">
         <div>
-          <span class="eyebrow">CUSTOMER MESSAGE</span>
+          <span class="section-eyebrow">CUSTOMER SUPPORT</span>
           <h2>Enquiry Details</h2>
         </div>
 
-        <button type="button" class="close-btn" (click)="closeDetails()">
-          ×
-        </button>
+        <span class="status-badge" [ngClass]="getStatusClass(selectedEnquiry.status)">
+          {{ selectedEnquiry.status }}
+        </span>
       </div>
 
-      <!-- Details Loading -->
-      @if (isDetailsLoading) {
-      <div class="modal-loading">
-        <div class="loader"></div>
-        <p>Loading enquiry details...</p>
-      </div>
-      }
+    </div>
 
-      <!-- Enquiry Details -->
-      @if (selectedEnquiry; as enquiry) {
+    <!-- CUSTOMER INFORMATION -->
+    <div class="customer-info-card">
 
-      <div class="customer-profile">
-        <div class="large-avatar">
-          {{ enquiry.fullName.charAt(0).toUpperCase() }}
+      <div class="customer-info-heading">
+        <div class="customer-avatar large-avatar">
+          {{ selectedEnquiry.fullName.charAt(0).toUpperCase() || 'C' }}
         </div>
 
         <div>
-          <h3>{{ enquiry.fullName }}</h3>
-          <p>
-            Submitted
-            {{ enquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}
-          </p>
+          <h3>{{ selectedEnquiry.fullName }}</h3>
+          <p>Customer Information</p>
         </div>
       </div>
 
-      <!-- Customer Information -->
-      <div class="detail-grid">
+      <div class="customer-info-grid">
 
-        <div class="detail-item">
+        <div class="info-item">
           <span>Email Address</span>
-          <strong>{{ enquiry.email }}</strong>
+          <strong>{{ selectedEnquiry.email || 'Not provided' }}</strong>
         </div>
 
-        <div class="detail-item">
+        <div class="info-item">
           <span>Mobile Number</span>
-          <strong>{{ enquiry.mobile }}</strong>
+          <strong>{{ selectedEnquiry.mobile || 'Not provided' }}</strong>
         </div>
 
-        <div class="detail-item full-width">
+        <div class="info-item">
           <span>Subject</span>
-          <strong>{{ enquiry.subject }}</strong>
+          <strong>{{ selectedEnquiry.subject }}</strong>
         </div>
 
-        <div class="detail-item full-width message-item">
-          <span>Customer Message</span>
-          <p>{{ enquiry.message }}</p>
+        <div class="info-item">
+          <span>Submitted On</span>
+          <strong>
+            {{ selectedEnquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+          </strong>
         </div>
 
       </div>
 
+    </div>
 
-      <!-- Reply History -->
-      <div class="reply-history-section">
 
-        <div class="history-heading">
-          <div>
-            <span class="eyebrow">CUSTOMER COMMUNICATION</span>
-            <h3>Conversation History</h3>
-            <p>Track all email responses sent to this customer.</p>
-          </div>
 
-          <span class="history-count">
-            {{ enquiry.replies?.length || 0 }}
-            {{ enquiry.replies?.length === 1 ? 'Reply' : 'Replies' }}
-          </span>
+    <!-- CONVERSATION THREAD -->
+    <!-- CONVERSATION THREAD -->
+    <div class="conversation-card">
+
+      <div class="conversation-heading">
+        <div>
+          <h3>Message Thread</h3>
+          <p>Customer and admin conversation history.</p>
         </div>
 
-        @if (enquiry.replies?.length) {
+        <span class="conversation-count">
+          {{ getMessageCount(selectedEnquiry) }} messages
+        </span>
+      </div>
 
-        <div class="reply-timeline">
+      <div class="conversation-body">
 
-          @for (reply of enquiry.replies; track reply._id || $index) {
+        <!-- ORIGINAL CUSTOMER MESSAGE: ALWAYS FIRST -->
+        <div class="conversation-message">
+          <div class="message-row customer-row">
 
-          <div class="reply-history-item">
-
-            <div class="timeline-line">
-              <div class="timeline-icon">✉</div>
+            <div class="message-avatar customer-message-avatar">
+              {{ selectedEnquiry.fullName.charAt(0).toUpperCase() || 'C' }}
             </div>
 
-            <div class="reply-history-card">
+            <div class="message-content">
 
-              <div class="reply-card-header">
-
-                <div class="admin-profile">
-                  <div class="admin-avatar">
-                    {{ (reply.adminName || 'Admin').charAt(0).toUpperCase() }}
-                  </div>
-
-                  <div class="admin-details">
-                    <strong>{{ reply.adminName || 'Admin' }}</strong>
-                    <span>{{ reply.adminEmail || 'Support Team' }}</span>
-                  </div>
-                </div>
-
-                <div class="reply-date">
-                  <span>↗</span>
-                  {{ reply.sentAt | date:'dd MMM yyyy' }}
-                  <small>{{ reply.sentAt | date:'hh:mm a' }}</small>
-                </div>
-
+              <div class="message-author">
+                <strong>{{ selectedEnquiry.fullName }}</strong>
+                <span>Customer</span>
               </div>
 
-              <div class="reply-message-content">
-                <div class="message-label">REPLY MESSAGE</div>
-                <p>{{ reply.message }}</p>
+              <div class="message-bubble customer-bubble">
+                {{ selectedEnquiry.message }}
               </div>
 
-              <div class="reply-card-footer">
-                <span class="sent-indicator">
-                  <span class="sent-check">✓</span>
-                  Email sent
+              <span class="message-time">
+                {{ selectedEnquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+              </span>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- CUSTOMER AND ADMIN REPLIES -->
+        @for (reply of selectedEnquiry.replies || []; track $index) {
+
+        <div class="conversation-message">
+
+          <div class="message-row" [ngClass]="reply.sender === 'ADMIN' ? 'admin-row' : 'customer-row'">
+
+            <div class="message-avatar" [ngClass]="reply.sender === 'ADMIN'
+              ? 'admin-message-avatar'
+              : 'customer-message-avatar'">
+
+              {{ reply.sender === 'ADMIN'
+              ? 'A'
+              : (reply.senderName.charAt(0).toUpperCase() || 'C') }}
+
+            </div>
+
+            <div class="message-content">
+
+              <div class="message-author">
+                <strong>
+                  {{ reply.senderName || (reply.sender === 'ADMIN' ? 'Admin' : 'Customer') }}
+                </strong>
+
+                <span>
+                  {{ reply.sender === 'ADMIN' ? 'Admin' : 'Customer' }}
                 </span>
-
-                <span class="sent-via">RATASREE SUPPORT</span>
               </div>
 
-            </div>
+              <div class="message-bubble" [ngClass]="reply.sender === 'ADMIN'
+                ? 'admin-bubble'
+                : 'customer-bubble'">
 
+                {{ reply.message }}
+
+              </div>
+
+              <span class="message-time">
+                {{ reply.sentAt | date:'dd MMM yyyy, hh:mm a' }}
+              </span>
+
+            </div>
           </div>
 
-          }
-
-        </div>
-
-        } @else {
-
-        <div class="no-replies">
-          <div class="no-replies-icon">✉</div>
-          <h4>No replies yet</h4>
-          <p>Admin email responses will appear here.</p>
         </div>
 
         }
 
       </div>
 
-      <!-- Reply Section -->
+      <!-- ADMIN REPLY -->
+      @if (selectedEnquiry.status !== 'CLOSED') {
+
       <div class="reply-section">
 
         <div class="reply-heading">
           <div>
-            <span class="eyebrow">CUSTOMER SUPPORT</span>
             <h3>Reply to Customer</h3>
-            <p>
-              Your response will be sent to
-              <strong>{{ enquiry.email }}</strong>
-            </p>
+            <p>Your response will be visible in the customer's account.</p>
           </div>
-
-          <span class="reply-icon">✉</span>
         </div>
 
-        <div class="reply-editor">
+        <textarea class="reply-textarea" [(ngModel)]="replyMessage" placeholder="Write your reply to the customer..."
+          rows="5" maxlength="5000">
+      </textarea>
 
-          <label for="replyMessage">Your Message</label>
+        <div class="reply-footer">
 
-          <textarea id="replyMessage" [(ngModel)]="replyMessage" rows="6" maxlength="5000" placeholder="Hello {{ enquiry.fullName }},
+          <span class="character-count">
+            {{ replyMessage.length }} / 5000 characters
+          </span>
 
-Thank you for contacting RATASREE Premium Dry Fruits.
+          <button type="button" class="send-reply-btn" (click)="sendReply()"
+            [disabled]="isSendingReply || !replyMessage.trim()">
 
-How can we help you today?">
-              </textarea>
+            @if (isSendingReply) {
+            <span class="button-spinner"></span>
+            Sending...
+            } @else {
+            <span>↗</span>
+            Send Reply
+            }
 
-          <div class="reply-footer">
-
-            <span>
-              {{ replyCharacterCount }} / 5000 characters
-            </span>
-
-            <button type="button" class="send-reply-btn" (click)="sendReply()"
-              [disabled]="isSendingReply || !replyMessage.trim()">
-
-              @if (isSendingReply) {
-              <span class="reply-button-loader"></span>
-              Sending...
-              } @else {
-              <span>➤</span>
-              Send Reply
-              }
-
-            </button>
-
-          </div>
+          </button>
 
         </div>
 
       </div>
 
-      <!-- Status -->
-      <div class="status-update">
-        <label for="enquiryStatus">Update Enquiry Status</label>
+      } @else {
 
-        <select id="enquiryStatus" [ngModel]="enquiry.status" (ngModelChange)="updateStatus(enquiry, $event)"
-          [disabled]="isUpdating">
-
-          <option value="NEW">New</option>
-          <option value="READ">Read</option>
-          <option value="REPLIED">Replied</option>
-          <option value="CLOSED">Closed</option>
-        </select>
-
-        @if (isUpdating) {
-        <small>Updating status...</small>
-        }
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="close-modal-btn" (click)="closeDetails()">
-          Close
-        </button>
+      <div class="closed-notice">
+        <span>✓</span>
+        This enquiry is closed. Reopen it to send another reply.
       </div>
 
       }
 
     </div>
-  </div>
+
+    <!-- STATUS MANAGEMENT -->
+    <div class="status-management">
+      <div>
+        <h3>Enquiry Status</h3>
+        <p>Update the current enquiry status.</p>
+      </div>
+
+      <div class="status-actions">
+
+        @for (status of statuses; track status) {
+
+        <button type="button" class="status-action-btn" [ngClass]="[
+                getStatusClass(status),
+                selectedEnquiry.status === status ? 'active' : ''
+              ]" [disabled]="isUpdating || selectedEnquiry.status === status"
+          (click)="updateStatus(selectedEnquiry, status)">
+
+          {{ status }}
+
+        </button>
+
+        }
+
+      </div>
+
+    </div>
+  </section>
+
   }
 
-</section>
+</div>

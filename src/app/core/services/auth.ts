@@ -1,6 +1,6 @@
 
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -12,9 +12,32 @@ export interface LoginResponse {
     name: string;
     email: string;
     phone: string;
+    address: string;
+    city: string;
+    pincode: string;
     role: 'ADMIN' | 'STAFF' | 'CUSTOMER';
     status: string;
     uniqueUserId: string;
+  };
+}
+export interface UpdateProfileRequest {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  pincode: string;
+  profileImage?: string;
+}
+
+export interface UpdateProfileResponse {
+  success: boolean;
+  message: string;
+  data: LoginResponse['data'] & {
+    address?: string;
+    city?: string;
+    pincode?: string;
+    profileImage?: string;
   };
 }
 
@@ -31,6 +54,18 @@ export class AuthService {
     @Inject(PLATFORM_ID) platformId: object
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
+  }
+
+  private getHeaders(): HttpHeaders {
+    const token = this.isBrowser
+      ? localStorage.getItem('nutnest-access-token')
+      : null;
+
+    return token
+      ? new HttpHeaders({
+        Authorization: `Bearer ${token}`
+      })
+      : new HttpHeaders();
   }
 
   login(email: string, password: string): Observable<LoginResponse> {
@@ -57,7 +92,7 @@ export class AuthService {
     );
   }
 
-   checkCustomerMobile(phone: string): Observable<LoginResponse> {
+  checkCustomerMobile(phone: string): Observable<LoginResponse> {
 
     return this.http.post<LoginResponse>(
       `${this.apiUrl}/check-customer-mobile`,
@@ -105,9 +140,41 @@ export class AuthService {
 
     return user ? JSON.parse(user) : null;
   }
-  
-  isLoggedIn(): boolean {
-  return !!localStorage.getItem('nutnest-access-token');
-}
 
+  isLoggedIn(): boolean {
+    return !!localStorage.getItem('nutnest-access-token');
+  }
+
+updateProfile(
+  profile: UpdateProfileRequest
+): Observable<UpdateProfileResponse> {
+
+  return this.http.put<UpdateProfileResponse>(
+    `${this.apiUrl}/profile`,
+    profile,
+    {
+      headers: this.getHeaders()
+    }
+  ).pipe(
+    tap(response => {
+
+      if (this.isBrowser && response.data) {
+
+        const currentUser = this.getUser();
+
+        const updatedUser = {
+          ...currentUser,
+          ...response.data
+        };
+
+        localStorage.setItem(
+          'nutnest-user',
+          JSON.stringify(updatedUser)
+        );
+
+      }
+
+    })
+  );
+}
 }

@@ -119,7 +119,15 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./shared/pages/profile/profile')
             .then(m => m.Profile)
-      }
+      },
+
+{
+  path: 'my-enquiries',
+  loadComponent: () =>
+    import('./customer/pages/enquires/enquires')
+      .then(m => m.Enquires)
+},
+
     ]
   },
 

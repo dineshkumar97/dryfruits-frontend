@@ -1,5 +1,15 @@
 
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  Inject,
+  PLATFORM_ID
+} from '@angular/core';
+
+import { isPlatformBrowser } from '@angular/common';
+
 import {
   Router,
   RouterOutlet,
@@ -23,6 +33,9 @@ import { filter, Subscription } from 'rxjs';
 })
 export class AdminLayout implements OnInit, OnDestroy {
 
+  // Browser detection
+  private readonly isBrowser: boolean;
+
   // Sidebar
   isSidebarOpen = false;
 
@@ -32,6 +45,9 @@ export class AdminLayout implements OnInit, OnDestroy {
   // Login page detection
   isLoginPage = false;
 
+  // Scroll detection
+  isScrolled = false;
+
   // Admin details
   adminName = 'Administrator';
   adminEmail = 'RATASREE. Store';
@@ -39,7 +55,12 @@ export class AdminLayout implements OnInit, OnDestroy {
 
   private routerSubscription?: Subscription;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   ngOnInit(): void {
 
@@ -82,6 +103,8 @@ export class AdminLayout implements OnInit, OnDestroy {
   // =====================================
 
   private loadAdminDetails(): void {
+
+    if (!this.isBrowser) return;
 
     try {
 
@@ -176,29 +199,38 @@ export class AdminLayout implements OnInit, OnDestroy {
   }
 
   // =====================================
+  // SCROLL
+  // =====================================
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+
+    if (!this.isBrowser) return;
+
+    this.isScrolled = window.scrollY > 30;
+
+  }
+
+  // =====================================
   // LOGOUT
   // =====================================
-isScrolled = false;
 
-@HostListener('window:scroll')
-onWindowScroll(): void {
-  this.isScrolled = window.scrollY > 30;
-}
   logout(): void {
 
     this.closeProfileMenu();
 
     this.closeSidebar();
 
-    // Remove authentication details
-    localStorage.removeItem('nutnest-access-token');
+    if (this.isBrowser) {
 
-    localStorage.removeItem('nutnest-user');
+      localStorage.removeItem('nutnest-access-token');
 
-    // Reset profile information
+      localStorage.removeItem('nutnest-user');
+
+    }
+
     this.resetAdminDetails();
 
-    // Redirect to admin login
     this.router.navigate(['/admin-login'], {
       replaceUrl: true
     });

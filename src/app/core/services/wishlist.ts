@@ -1,5 +1,5 @@
-
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Product } from './product';
 
 @Injectable({
@@ -9,51 +9,102 @@ export class Wishlist {
 
   private readonly storageKey = 'ratasree_wishlist';
 
-  private wishlistItems = signal<Product[]>(this.loadWishlist());
+  private readonly isBrowser: boolean;
+
+  private wishlistItems = signal<Product[]>([]);
 
   products = this.wishlistItems.asReadonly();
 
   wishlistCount = computed(() => this.wishlistItems().length);
 
-  // Load wishlist from localStorage
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+
+    if (this.isBrowser) {
+      this.wishlistItems.set(this.loadWishlist());
+    }
+  }
+
+  // =====================================
+  // LOAD WISHLIST
+  // =====================================
+
   private loadWishlist(): Product[] {
+
+    if (!this.isBrowser) return [];
+
     try {
       const savedWishlist = localStorage.getItem(this.storageKey);
 
-      return savedWishlist ? JSON.parse(savedWishlist) as Product[] : [];
+      return savedWishlist
+        ? JSON.parse(savedWishlist) as Product[]
+        : [];
+
     } catch (error) {
+
       console.error('Unable to load wishlist:', error);
+
       return [];
     }
   }
 
-  // Save wishlist to localStorage
+  // =====================================
+  // SAVE WISHLIST
+  // =====================================
+
   private saveWishlist(): void {
+
+    if (!this.isBrowser) return;
+
     try {
+
       localStorage.setItem(
         this.storageKey,
         JSON.stringify(this.wishlistItems())
       );
+
     } catch (error) {
+
       console.error('Unable to save wishlist:', error);
+
     }
   }
 
+  // =====================================
+  // CHECK WISHLIST
+  // =====================================
+
   isInWishlist(productId: number): boolean {
+
     return this.wishlistItems().some(
       product => product.id === productId
     );
   }
 
+  // =====================================
+  // ADD TO WISHLIST
+  // =====================================
+
   addToWishlist(product: Product): void {
+
     if (this.isInWishlist(product.id)) return;
 
-    this.wishlistItems.update(items => [...items, product]);
+    this.wishlistItems.update(items => [
+      ...items,
+      product
+    ]);
 
     this.saveWishlist();
   }
 
+  // =====================================
+  // REMOVE FROM WISHLIST
+  // =====================================
+
   removeFromWishlist(productId: number): void {
+
     this.wishlistItems.update(items =>
       items.filter(product => product.id !== productId)
     );
@@ -61,16 +112,32 @@ export class Wishlist {
     this.saveWishlist();
   }
 
+  // =====================================
+  // TOGGLE WISHLIST
+  // =====================================
+
   toggleWishlist(product: Product): void {
+
     if (this.isInWishlist(product.id)) {
+
       this.removeFromWishlist(product.id);
+
     } else {
+
       this.addToWishlist(product);
+
     }
   }
 
+  // =====================================
+  // CLEAR WISHLIST
+  // =====================================
+
   clearWishlist(): void {
+
     this.wishlistItems.set([]);
+
     this.saveWishlist();
   }
+
 }

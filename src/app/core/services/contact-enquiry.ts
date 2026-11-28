@@ -1,5 +1,5 @@
 
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import {
   HttpClient,
   HttpHeaders,
@@ -8,6 +8,7 @@ import {
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { isPlatformBrowser } from '@angular/common';
 
 export type ContactStatus = 'NEW' | 'READ' | 'REPLIED' | 'CLOSED';
 export interface SendContactReplyResponse {
@@ -33,6 +34,9 @@ export interface ContactReply {
   adminName?: string;
   adminEmail?: string;
   sentAt: string;
+  senderName:string;
+  sender: 'ADMIN' | 'CUSTOMER';
+  senderEmail?: string;
 }
 export interface ContactEnquiryResponse {
   success: boolean;
@@ -64,17 +68,24 @@ export interface UpdateContactStatusResponse {
 export class ContactEnquiryService {
 
   private readonly apiUrl = `${environment.apiUrl}/contact`;
-  private readonly tokenKey = 'nutnest-access-token';
 
-  constructor(private http: HttpClient) {}
+  constructor( private http: HttpClient,
+  @Inject(PLATFORM_ID) private platformId: Object) {}
 
-  private getHeaders(): HttpHeaders {
-    const token = localStorage.getItem(this.tokenKey);
+  
+ private getHeaders(): HttpHeaders {
+  let token: string | null = null;
 
-    return new HttpHeaders({
-      Authorization: token ? `Bearer ${token}` : ''
-    });
+  if (isPlatformBrowser(this.platformId)) {
+    token = localStorage.getItem('nutnest-access-token');
   }
+
+  return new HttpHeaders(
+    token
+      ? { Authorization: `Bearer ${token}` }
+      : {}
+  );
+}
 
   getAllContacts(
     page: number = 1,

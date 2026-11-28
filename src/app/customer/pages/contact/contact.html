@@ -1,4 +1,3 @@
-
 <section class="contact-page">
 
   <div class="contact-container">
@@ -74,153 +73,117 @@
 
         <h2>How Can We Help?</h2>
 
-       
-<form
-  [formGroup]="contactForm"
-  (ngSubmit)="onSubmit()"
-  novalidate
->
 
-  <!-- Full Name -->
-  <div class="form-group">
-    <label for="fullName">Full Name <span>*</span></label>
+        <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" novalidate>
 
-    <input
-      id="fullName"
-      type="text"
-      formControlName="fullName"
-      placeholder="Enter your full name"
-      [class.invalid]="showError('fullName')"
-    >
+          <!-- Full Name -->
+          <div class="form-group">
+            <label for="fullName">Full Name <span>*</span></label>
 
-    @if (showError('fullName')) {
-      <small class="error-message">
-        @if (f['fullName'].hasError('required')) {
-          Full name is required.
-        } @else if (f['fullName'].hasError('minlength')) {
-          Name must contain at least 3 characters.
-        } @else if (f['fullName'].hasError('maxlength')) {
-          Name cannot exceed 100 characters.
-        } @else if (f['fullName'].hasError('pattern')) {
-          Only letters and spaces are allowed.
-        }
-      </small>
-    }
-  </div>
+            <input id="fullName" type="text" formControlName="fullName" placeholder="Enter your full name"
+              [class.invalid]="showError('fullName')">
 
-  <!-- Mobile -->
-  <div class="form-group">
-    <label for="mobile">Mobile Number <span>*</span></label>
+            @if (showError('fullName')) {
+            <small class="error-message">
+              @if (f['fullName'].hasError('required')) {
+              Full name is required.
+              } @else if (f['fullName'].hasError('minlength')) {
+              Name must contain at least 3 characters.
+              } @else if (f['fullName'].hasError('maxlength')) {
+              Name cannot exceed 100 characters.
+              } @else if (f['fullName'].hasError('pattern')) {
+              Only letters and spaces are allowed.
+              }
+            </small>
+            }
+          </div>
 
-    <input
-      id="mobile"
-      type="tel"
-      formControlName="mobile"
-      placeholder="Enter your mobile number"
-      maxlength="13"
-      [class.invalid]="showError('mobile')"
-    >
+          <!-- Mobile -->
+          <div class="form-group">
+            <label for="mobile">Mobile Number <span>*</span></label>
 
-    @if (showError('mobile')) {
-      <small class="error-message">
-        @if (f['mobile'].hasError('required')) {
-          Mobile number is required.
-        } @else {
-          Enter a valid 10-digit Indian mobile number.
-        }
-      </small>
-    }
-  </div>
+            <input id="mobile" type="tel" formControlName="mobile" placeholder="Enter your mobile number" maxlength="13"
+              [class.invalid]="showError('mobile')">
 
-  <!-- Email -->
-  <div class="form-group">
-    <label for="email">Email Address <span>*</span></label>
+            @if (showError('mobile')) {
+            <small class="error-message">
+              @if (f['mobile'].hasError('required')) {
+              Mobile number is required.
+              } @else {
+              Enter a valid 10-digit Indian mobile number.
+              }
+            </small>
+            }
+          </div>
 
-    <input
-      id="email"
-      type="email"
-      formControlName="email"
-      placeholder="Enter your email address"
-      [class.invalid]="showError('email')"
-    >
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email">Email Address <span>*</span></label>
 
-    @if (showError('email')) {
-      <small class="error-message">
-        @if (f['email'].hasError('required')) {
-          Email address is required.
-        } @else {
-          Please enter a valid email address.
-        }
-      </small>
-    }
-  </div>
+            <input id="email" type="email" formControlName="email" placeholder="Enter your email address"
+              [class.invalid]="showError('email')">
 
-  <!-- Subject -->
-  <div class="form-group">
-    <label for="subject">Subject <span>*</span></label>
+            @if (showError('email')) {
+            <small class="error-message">
+              @if (f['email'].hasError('required')) {
+              Email address is required.
+              } @else {
+              Please enter a valid email address.
+              }
+            </small>
+            }
+          </div>
 
-    <input
-      id="subject"
-      type="text"
-      formControlName="subject"
-      placeholder="What is your enquiry about?"
-      [class.invalid]="showError('subject')"
-    >
+          <!-- Subject -->
+          <!-- <div class="form-group">
+            <label for="subject">Subject <span>*</span></label>
+            <input id="subject" type="text" formControlName="subject" placeholder="What is your enquiry about?"
+              [class.invalid]="showError('subject')">
 
-    @if (showError('subject')) {
-      <small class="error-message">
-        @if (f['subject'].hasError('required')) {
-          Subject is required.
-        } @else if (f['subject'].hasError('minlength')) {
-          Subject must contain at least 3 characters.
-        } @else {
-          Subject cannot exceed 150 characters.
-        }
-      </small>
-    }
-  </div>
+            @if (showError('subject')) {
+            <small class="error-message">
+              @if (f['subject'].hasError('required')) {
+              Subject is required.
+              } @else if (f['subject'].hasError('minlength')) {
+              Subject must contain at least 3 characters.
+              } @else {
+              Subject cannot exceed 150 characters.
+              }
+            </small>
+            }
+          </div> -->
 
-  <!-- Message -->
-  <div class="form-group">
-    <label for="message">Your Message <span>*</span></label>
+          <!-- Message -->
+          <div class="form-group">
+            <label for="message">Your Message <span>*</span></label>
 
-    <textarea
-      id="message"
-      formControlName="message"
-      rows="5"
-      maxlength="2000"
-      placeholder="Write your message here..."
-      [class.invalid]="showError('message')"
-    ></textarea>
+            <textarea id="message" formControlName="message" rows="5" maxlength="2000"
+              placeholder="Write your message here..." [class.invalid]="showError('message')"></textarea>
 
-    @if (showError('message')) {
-      <small class="error-message">
-        @if (f['message'].hasError('required')) {
-          Message is required.
-        } @else if (f['message'].hasError('minlength')) {
-          Please enter at least 10 characters.
-        } @else {
-          Message cannot exceed 2000 characters.
-        }
-      </small>
-    }
-  </div>
+            @if (showError('message')) {
+            <small class="error-message">
+              @if (f['message'].hasError('required')) {
+              Message is required.
+              } @else if (f['message'].hasError('minlength')) {
+              Please enter at least 10 characters.
+              } @else {
+              Message cannot exceed 2000 characters.
+              }
+            </small>
+            }
+          </div>
 
-  <!-- Submit -->
-  <button
-    type="submit"
-    class="send-message-btn"
-    [disabled]="isLoading"
-  >
-    @if (isLoading) {
-      <span class="button-spinner"></span>
-      Sending...
-    } @else {
-      Send Message <span>→</span>
-    }
-  </button>
+          <!-- Submit -->
+          <button type="submit" class="send-message-btn" [disabled]="isLoading">
+            @if (isLoading) {
+            <span class="button-spinner"></span>
+            Sending...
+            } @else {
+            Send Message <span>→</span>
+            }
+          </button>
 
-</form>
+        </form>
 
 
       </div>
