@@ -356,8 +356,16 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  width: 100%;
   padding: 20px 23px;
+  color: inherit;
+  text-align: left;
+  background: #fff;
+  border: 0;
   border-bottom: 1px solid #f0f1ec;
+  cursor: pointer;
+  font-family: inherit;
+  box-sizing: border-box;
   transition: background 0.2s ease;
 
   &:last-child {
@@ -365,7 +373,17 @@
   }
 
   &:hover {
-    background: #fcfdfb;
+    background: #f7faf6;
+
+    .view-details {
+      color: #a47d34;
+      transform: translateX(4px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #a47d34;
+    outline-offset: -3px;
   }
 }
 
@@ -513,6 +531,14 @@
   span {
     font-size: 16px;
   }
+}
+
+.view-details {
+  margin-top: 12px;
+  color: #24583c;
+  font-size: 12px;
+  font-weight: 750;
+  transition: 0.2s ease;
 }
 
 /* =====================================
@@ -1068,7 +1094,7 @@
 }
 
 /* =====================================
-   RESPONSIVE
+   RESPONSIVE - TABLET
 ===================================== */
 
 @media (max-width: 1100px) {
@@ -1084,6 +1110,10 @@
     flex-basis: 100%;
   }
 }
+
+/* =====================================
+   RESPONSIVE - MOBILE
+===================================== */
 
 @media (max-width: 768px) {
   .enquiries-page {
@@ -1112,8 +1142,29 @@
   }
 
   .status-management {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
+  }
+
+  .status-actions {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    width: 100%;
+    gap: 10px;
+  }
+
+  .status-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 5px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
   }
 
   .customer-info-grid {
@@ -1135,6 +1186,10 @@
   }
 }
 
+/* =====================================
+   RESPONSIVE - SMALL MOBILE
+===================================== */
+
 @media (max-width: 550px) {
   .enquiries-page {
     padding: 13px;
@@ -1153,14 +1208,19 @@
     align-self: flex-start;
   }
 
+  /* Statistics: one card per row */
   .enquiry-stats {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
   .stat-card {
+    width: 100%;
+    min-width: 0;
     gap: 10px;
-    padding: 14px 11px;
+    padding: 14px 15px;
+    box-sizing: border-box;
 
     .stat-icon {
       flex-basis: 38px;
@@ -1178,7 +1238,7 @@
     }
 
     small {
-      font-size: 9px;
+      font-size: 10px;
     }
   }
 
@@ -1285,44 +1345,4 @@
     padding: 0 9px;
     font-size: 10px;
   }
-}
-
-
-.enquiry-item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  padding: 20px 23px;
-  color: inherit;
-  text-align: left;
-  background: #fff;
-  border: 0;
-  border-bottom: 1px solid #f0f1ec;
-  cursor: pointer;
-  font-family: inherit;
-  box-sizing: border-box;
-  transition: background 0.2s ease;
-
-  &:hover {
-    background: #f7faf6;
-
-    .view-details {
-      color: #a47d34;
-      transform: translateX(4px);
-    }
-  }
-
-  &:focus-visible {
-    outline: 2px solid #a47d34;
-    outline-offset: -3px;
-  }
-}
-
-.view-details {
-  margin-top: 12px;
-  color: #24583c;
-  font-size: 12px;
-  font-weight: 750;
-  transition: 0.2s ease;
 }
