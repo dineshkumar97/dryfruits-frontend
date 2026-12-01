@@ -3,7 +3,7 @@
   <!-- PAGE HEADER -->
   <header class="page-header">
     <div class="header-content">
-      <div class="header-eyebrow">RATASREE ADMINISTRATION</div>
+      <div class="header-eyebrow">RATA SREE ADMINISTRATION</div>
       <h1>Customer Support Desk</h1>
       <p>Manage customer enquiries and conversations in one place.</p>
     </div>
@@ -35,14 +35,14 @@
       </div>
     </article>
 
-    <article class="stat-card replied-stat">
+    <!-- <article class="stat-card replied-stat">
       <div class="stat-icon">↩</div>
       <div class="stat-info">
         <span>Replied</span>
         <h3>{{ repliedEnquiries() }}</h3>
         <small>Admin responded</small>
       </div>
-    </article>
+    </article> -->
 
     <article class="stat-card closed-stat">
       <div class="stat-icon">✓</div>
@@ -464,6 +464,8 @@
     </div>
 
     <!-- STATUS MANAGEMENT -->
+      @if (selectedEnquiry.status !== 'CLOSED') {
+
     <div class="status-management">
       <div>
         <h3>Enquiry Status</h3>
@@ -471,24 +473,14 @@
       </div>
 
       <div class="status-actions">
-
-        @for (status of statuses; track status) {
-
-        <button type="button" class="status-action-btn" [ngClass]="[
-                getStatusClass(status),
-                selectedEnquiry.status === status ? 'active' : ''
-              ]" [disabled]="isUpdating || selectedEnquiry.status === status"
-          (click)="updateStatus(selectedEnquiry, status)">
-
-          {{ status }}
-
+        <button type="button" class="status-action-btn" 
+          (click)="updateStatus(selectedEnquiry, 'CLOSED')">
+          {{ 'CLOSED' }}
         </button>
-
-        }
-
       </div>
 
     </div>
+  }
   </section>
 
   }

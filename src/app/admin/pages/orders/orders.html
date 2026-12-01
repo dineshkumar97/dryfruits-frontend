@@ -2,7 +2,6 @@
 
   <!-- PAGE HEADING -->
   <div class="orders-heading">
-
     <div>
       <span class="section-label">STORE MANAGEMENT</span>
       <h2>Orders</h2>
@@ -12,7 +11,6 @@
     <button type="button" class="refresh-btn" (click)="loadOrders()">
       ↻ Refresh Orders
     </button>
-
   </div>
 
   <!-- SUMMARY CARDS -->
@@ -40,20 +38,6 @@
 
   </div>
 
-  <!-- SUCCESS MESSAGE -->
-  @if (successMessage()) {
-  <div class="success-message">
-    {{ successMessage() }}
-  </div>
-  }
-
-  <!-- ERROR MESSAGE -->
-  @if (errorMessage()) {
-  <div class="error-message">
-    {{ errorMessage() }}
-  </div>
-  }
-
   <!-- ORDERS LIST -->
   <div class="orders-list-card">
 
@@ -67,11 +51,12 @@
     <!-- SEARCH AND FILTER -->
     <div class="orders-toolbar">
 
-      <input type="search" name="search" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"
+      <input type="search" name="search" [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event); resetPagination()"
         placeholder="Search Order ID, customer or mobile number">
 
-      <select name="status" [ngModel]="selectedStatus()" (ngModelChange)="selectedStatus.set($event)">
-
+      <select name="status" [ngModel]="selectedStatus()"
+        (ngModelChange)="selectedStatus.set($event); resetPagination()">
         <option value="All">All Statuses</option>
 
         @for (status of statusOptions; track status) {
@@ -79,7 +64,6 @@
           {{ status }}
         </option>
         }
-
       </select>
 
     </div>
@@ -95,6 +79,7 @@
           <tr>
             <th>Order ID</th>
             <th>Customer</th>
+            <th>Customer ID</th>
             <th>Order Date</th>
             <th>Items</th>
             <th>Amount</th>
@@ -106,7 +91,7 @@
 
         <tbody>
 
-          @for (order of filteredOrders(); track order.orderId) {
+          @for (order of paginatedOrders(); track order.orderId) {
 
           <tr>
 
@@ -125,6 +110,13 @@
               </div>
             </td>
 
+            <!-- CUSTOMER ID -->
+            <td>
+              <span class="order-id">
+                {{ order.customer.uniqueUserId || '-' }}
+              </span>
+            </td>
+
             <!-- DATE -->
             <td>
               {{ order.createdAt | date:'dd MMM yyyy' }}
@@ -139,7 +131,7 @@
             <!-- AMOUNT -->
             <td>
               <strong class="order-amount">
-                ₹{{ order.subtotal }}
+                ₹{{ order.totalAmount }}
               </strong>
             </td>
 
@@ -152,7 +144,7 @@
               </strong>
             </td>
 
-            <!-- STATUS TEXT -->
+            <!-- STATUS -->
             <td>
               <span class="status-label" [ngClass]="getStatusClass(order.status)">
                 {{ order.status }}
@@ -176,8 +168,45 @@
 
     </div>
 
+    <!-- PAGINATION -->
+    <div class="pagination-container">
+
+      <div class="pagination-info">
+        Showing
+        <strong>{{ startItem() }}–{{ endItem() }}</strong>
+        of
+        <strong>{{ filteredOrders().length }}</strong>
+        orders
+      </div>
+
+      @if (totalPages() > 1) {
+
+      <div class="pagination-controls">
+
+        <button type="button" class="pagination-btn" [disabled]="currentPage() === 1" (click)="previousPage()">
+          Previous
+        </button>
+
+        @for (page of pageNumbers(); track page) {
+        <button type="button" class="pagination-btn page-number" [class.active]="currentPage() === page"
+          [attr.aria-current]="currentPage() === page ? 'page' : null" (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        }
+
+        <button type="button" class="pagination-btn" [disabled]="currentPage() === totalPages()" (click)="nextPage()">
+          Next
+        </button>
+
+      </div>
+
+      }
+
+    </div>
+
     } @else {
 
+    <!-- EMPTY STATE -->
     <div class="empty-orders">
 
       <div class="empty-icon">▤</div>
@@ -198,6 +227,7 @@
 
   <!-- ORDER DETAILS MODAL -->
   @if (selectedOrder(); as order) {
+
   <div class="order-modal-backdrop" (click)="closeDetails()">
 
     <div class="order-details-modal" role="dialog" aria-modal="true" aria-labelledby="orderDetailsTitle"
@@ -207,35 +237,49 @@
       <div class="order-modal-header">
 
         <div class="modal-header-top">
-          <span class="modal-eyebrow">RATA SREE · ORDER INFORMATION</span>
+
+          <span class="modal-eyebrow">
+            RATA SREE · ORDER INFORMATION
+          </span>
 
           <button type="button" class="close-btn" aria-label="Close order details" (click)="closeDetails()">
             ×
           </button>
+
         </div>
 
-      <div class="order-header-content">
-  <div class="order-reference">
-    <span class="order-reference-label">ORDER REFERENCE</span>
-    <h3 id="orderDetailsTitle">{{ order.orderId }}</h3>
-    <span class="order-header-date">
-      {{ order.createdAt | date:'dd MMM yyyy, hh:mm a' }}
-    </span>
-  </div>
+        <div class="order-header-content">
 
-  <div class="order-header-right">
-    <span
-      class="modal-status"
-      [ngClass]="getStatusClass(order.status)">
-      {{ order.status }}
-    </span>
+          <div class="order-reference">
 
-    <div class="header-order-total">
-      <span>ORDER TOTAL</span>
-      <strong>₹{{ order.subtotal }}</strong>
-    </div>
-  </div>
-</div>
+            <span class="order-reference-label">
+              ORDER REFERENCE
+            </span>
+
+            <h3 id="orderDetailsTitle">
+              {{ order.orderId }}
+            </h3>
+
+            <span class="order-header-date">
+              {{ order.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+            </span>
+
+          </div>
+
+          <div class="order-header-right">
+
+            <span class="modal-status" [ngClass]="getStatusClass(order.status)">
+              {{ order.status }}
+            </span>
+
+            <div class="header-order-total">
+              <span>ORDER TOTAL</span>
+              <strong>₹{{ order.totalAmount }}</strong>
+            </div>
+
+          </div>
+
+        </div>
 
       </div>
 
@@ -258,7 +302,7 @@
               <div class="overview-icon">₹</div>
               <div>
                 <span>Total Amount</span>
-                <strong>₹{{ order.subtotal }}</strong>
+                <strong>₹{{ order.totalAmount }}</strong>
               </div>
             </div>
 
@@ -294,12 +338,24 @@
 
           <div class="modal-section-heading">
             <div>
-              <span class="modal-section-label">CUSTOMER INFORMATION</span>
+              <span class="modal-section-label">
+                CUSTOMER INFORMATION
+              </span>
               <h4>Customer Details</h4>
             </div>
           </div>
 
           <div class="customer-details-grid">
+
+            <div class="customer-detail-card">
+              <span class="detail-icon">♙</span>
+              <div>
+                <span>Customer ID</span>
+                <strong>
+                  {{ order.customer.uniqueUserId || 'Not available' }}
+                </strong>
+              </div>
+            </div>
 
             <div class="customer-detail-card">
               <span class="detail-icon">♙</span>
@@ -321,7 +377,39 @@
               <span class="detail-icon">✉</span>
               <div>
                 <span>Email Address</span>
-                <strong>{{ order.customer.email || 'Not provided' }}</strong>
+                <strong>
+                  {{ order.customer.email || 'Not provided' }}
+                </strong>
+              </div>
+            </div>
+
+            <div class="customer-detail-card">
+              <span class="detail-icon">☎</span>
+              <div>
+                <span>Delivery Phone Number</span>
+                <strong>
+                  {{ order.customer.deliveryPhone || 'Not provided' }}
+                </strong>
+              </div>
+            </div>
+
+            <div class="customer-detail-card">
+              <span class="detail-icon">♙</span>
+              <div>
+                <span>Delivery Person Name</span>
+                <strong>
+                  {{ order.customer.deliveryPersonName || 'Not provided' }}
+                </strong>
+              </div>
+            </div>
+
+            <div class="customer-detail-card full-width">
+              <span class="detail-icon">✉</span>
+              <div>
+                <span>Delivery Person Email</span>
+                <strong>
+                  {{ order.customer.deliveryPersonEmail || 'Not provided' }}
+                </strong>
               </div>
             </div>
 
@@ -329,7 +417,9 @@
               <span class="detail-icon">⌖</span>
               <div>
                 <span>Delivery Address</span>
-                <strong>{{ order.customer.address || 'Not provided' }}</strong>
+                <strong>
+                  {{ order.customer.address || 'Not provided' }}
+                </strong>
               </div>
             </div>
 
@@ -337,7 +427,9 @@
               <span class="detail-icon">⌖</span>
               <div>
                 <span>City</span>
-                <strong>{{ order.customer.city || 'Not provided' }}</strong>
+                <strong>
+                  {{ order.customer.city || 'Not provided' }}
+                </strong>
               </div>
             </div>
 
@@ -345,7 +437,9 @@
               <span class="detail-icon">⌑</span>
               <div>
                 <span>Pincode</span>
-                <strong>{{ order.customer.pincode || 'Not provided' }}</strong>
+                <strong>
+                  {{ order.customer.pincode || 'Not provided' }}
+                </strong>
               </div>
             </div>
 
@@ -357,6 +451,7 @@
         <section class="modal-content-section">
 
           <div class="modal-section-heading">
+
             <div>
               <span class="modal-section-label">ORDER CONTENTS</span>
               <h4>Ordered Products</h4>
@@ -366,11 +461,13 @@
               {{ order.items.length }}
               {{ order.items.length === 1 ? 'Product' : 'Products' }}
             </span>
+
           </div>
 
           <div class="ordered-products-list">
 
             @for (item of order.items; track item.productId + item.weight) {
+
             <div class="ordered-product-card">
 
               <div class="product-image-wrapper">
@@ -386,27 +483,169 @@
 
               <div class="ordered-product-price">
                 <span>Subtotal</span>
-                <strong>₹{{ item.price * item.quantity }}</strong>
+                <strong>
+                  ₹{{ item.price * item.quantity }}
+                </strong>
               </div>
 
             </div>
+
             }
 
           </div>
 
         </section>
 
+        <!-- BILL DETAILS -->
+
+        <!-- ADMIN BILL DETAILS -->
+        <section class="modal-content-section admin-billing-section">
+
+          <div class="modal-section-heading">
+            <div>
+              <span class="modal-section-label">FINANCIAL INFORMATION</span>
+              <h4>Order Bill Summary</h4>
+              <p class="billing-subtitle">
+                Complete breakdown of order charges and discounts
+              </p>
+            </div>
+
+            <span class="billing-admin-badge">
+              <span class="billing-status-dot"></span>
+              ADMIN VIEW
+            </span>
+          </div>
+
+          <div class="admin-billing-card">
+
+            <!-- BILL HEADER -->
+            <div class="billing-card-header">
+              <div>
+                <span class="billing-eyebrow">ORDER REFERENCE</span>
+                <strong>{{ order.orderId }}</strong>
+              </div>
+
+              <div class="billing-payment">
+                <span>PAYMENT METHOD</span>
+                <strong>
+                  {{ order.paymentMethod === 'COD'
+                  ? 'Cash on Delivery'
+                  : 'Online Payment' }}
+                </strong>
+              </div>
+            </div>
+
+            <!-- ITEM BREAKDOWN -->
+            <div class="billing-group">
+
+              <div class="billing-group-title">
+                <span>Product Amount</span>
+                <span>{{ order.items.length }} items</span>
+              </div>
+
+              <div class="admin-bill-row">
+                <span>Original item value</span>
+                <strong>₹{{ getOriginalTotal(order) }}</strong>
+              </div>
+
+              <div class="admin-bill-row discount-row">
+                <span>Product discount</span>
+                <strong>-₹{{ getTotalDiscount(order) }}</strong>
+              </div>
+
+              <div class="admin-bill-row subtotal-row">
+                <span>Items subtotal</span>
+                <strong>₹{{ order.subtotal }}</strong>
+              </div>
+
+            </div>
+
+            <!-- DELIVERY BREAKDOWN -->
+            <div class="billing-group">
+
+              <div class="billing-group-title">
+                <span>Delivery Charges</span>
+              </div>
+
+              <div class="admin-bill-row">
+                <span>Base delivery charge</span>
+                <strong>₹{{ order.deliveryBaseCharge ?? 0 }}</strong>
+              </div>
+
+              <div class="admin-bill-row discount-row">
+                <span>Delivery discount</span>
+                <strong>-₹{{ order.deliveryDiscount ?? 0 }}</strong>
+              </div>
+
+              <div class="admin-bill-row">
+                <span>Final delivery charge</span>
+                @if ((order.deliveryCharge ?? 0) === 0) {
+                <strong class="billing-free">FREE</strong>
+                } @else {
+                <strong>₹{{ order.deliveryCharge }}</strong>
+                }
+              </div>
+
+              <div class="admin-bill-row">
+                <span>Handling charge</span>
+                <strong>₹{{ order.handlingCharge ?? 0 }}</strong>
+              </div>
+
+            </div>
+
+            <!-- FINAL AMOUNT -->
+            <div class="billing-total-section">
+
+              <div>
+                <span class="billing-total-label">FINAL ORDER AMOUNT</span>
+                <small>Amount payable by customer</small>
+              </div>
+
+              <strong>₹{{ order.totalAmount }}</strong>
+
+            </div>
+
+            <!-- ADMIN DISCOUNT SUMMARY -->
+            <div class="billing-footer">
+
+              <div class="billing-footer-item">
+                <span>Total discounts</span>
+                <strong>
+                  ₹{{ getTotalDiscount(order) + (order.deliveryDiscount ?? 0) }}
+                </strong>
+              </div>
+
+              <div class="billing-footer-item">
+                <span>Order status</span>
+                <strong class="billing-order-status">
+                  {{ order.status }}
+                </strong>
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
         <!-- UPDATE ORDER STATUS -->
-        @if (order.status !== 'Delivered') {
+        @if (order.status !== 'Delivered' && order.status !== 'Cancelled') {
+
         <section class="status-update-card">
 
           <div class="status-update-heading">
+
             <div class="status-update-icon">↻</div>
+
             <div>
-              <span class="modal-section-label">ORDER MANAGEMENT</span>
+              <span class="modal-section-label">
+                ORDER MANAGEMENT
+              </span>
               <h4>Update Order Status</h4>
               <p>Choose the latest status for this order.</p>
             </div>
+
           </div>
 
           <div class="status-update-controls">
@@ -423,9 +662,9 @@
             </select>
 
             <button type="button" class="update-status-btn" [disabled]="
-                  isUpdatingStatus() ||
-                  selectedStatusValue() === order.status
-                " (click)="updateStatus(order)">
+                    isUpdatingStatus() ||
+                    selectedStatusValue() === order.status
+                  " (click)="updateStatus(order)">
 
               @if (isUpdatingStatus()) {
               <span class="button-loader"></span>
@@ -439,23 +678,26 @@
           </div>
 
         </section>
+
         }
 
       </div>
 
       <!-- MODAL FOOTER -->
       <div class="order-modal-footer">
-        <span>Thank you for choosing RATASREE.</span>
+
+        <span>Thank you for choosing RATA SREE.</span>
 
         <button type="button" class="modal-close-btn" (click)="closeDetails()">
           Close
         </button>
+
       </div>
 
     </div>
 
   </div>
-  }
 
+  }
 
 </section>

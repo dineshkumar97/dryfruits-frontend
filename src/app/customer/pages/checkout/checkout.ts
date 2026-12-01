@@ -25,13 +25,13 @@ export class Checkout {
   stockError = '';
   isSubmitting = false;
 
-  // Browser check for Angular SSR
   private isBrowser: boolean;
 
-  // Checkout charges
   readonly deliveryCharge = 12;
   readonly deliveryDiscount = 12;
   readonly handlingCharge = 2;
+
+  isRegisteredCustomer = false;
 
   constructor(
     private fb: FormBuilder,
@@ -65,6 +65,15 @@ export class Checkout {
         Validators.minLength(10)
       ]],
 
+      // Delivery person name
+      deliveryPersonName: ['', [
+        Validators.required,
+        Validators.minLength(3)
+      ]],
+
+      // Delivery person email
+      deliveryPersonEmail: [''],
+
       city: ['Chennai', [
         Validators.required,
         Validators.minLength(2)
@@ -75,37 +84,71 @@ export class Checkout {
         Validators.pattern('^[0-9]{6}$')
       ]],
 
+      deliveryPhone: ['', [
+        Validators.required,
+        Validators.pattern('^[6-9][0-9]{9}$')
+      ]],
+
       paymentMethod: ['COD', [
         Validators.required
       ]]
 
     });
 
-    // Load existing customer information safely
-    if (this.isBrowser) {
+    this.loadCustomerDetails();
+  }
 
-      const userData = localStorage.getItem('nutnest-user');
+  // Load registered customer information
+  private loadCustomerDetails(): void {
 
-      if (userData) {
-        try {
-          const parsedData = JSON.parse(userData);
-
-          this.checkoutForm.patchValue({
-            name: parsedData.name || '',
-            mobile: parsedData.phone || '',
-            email: parsedData.email || '',
-            address: parsedData.address || '',
-            city: parsedData.city || 'Chennai',
-            pincode: parsedData.pincode || ''
-          });
-
-        } catch (error) {
-          console.error('Error parsing user data:', error);
-        }
-      }
-
+    if (!this.isBrowser) {
+      return;
     }
 
+    const userData = localStorage.getItem('nutnest-user');
+
+    if (!userData) {
+      this.isRegisteredCustomer = false;
+      return;
+    }
+
+    try {
+
+      const parsedData = JSON.parse(userData);
+
+      this.isRegisteredCustomer = !!(
+        parsedData &&
+        (parsedData.phone || parsedData.email)
+      );
+
+      this.checkoutForm.patchValue({
+
+        name: parsedData.name || '',
+        mobile: parsedData.phone || '',
+        email: parsedData.email || '',
+        address: parsedData.address || '',
+
+        deliveryPersonName: parsedData.name || '',
+        deliveryPersonEmail: parsedData.email || '',
+
+        city: parsedData.city || 'Chennai',
+        pincode: parsedData.pincode || '',
+        deliveryPhone: parsedData.phone || ''
+
+      });
+
+      // Disable registered customer's contact details
+      if (this.isRegisteredCustomer) {
+        this.checkoutForm.get('mobile')?.disable();
+        this.checkoutForm.get('email')?.disable();
+      }
+
+    } catch (error) {
+
+      console.error('Unable to load customer details:', error);
+
+      this.isRegisteredCustomer = false;
+    }
   }
 
   // Cart items
@@ -113,16 +156,15 @@ export class Checkout {
     return this.cartService.getCartItems();
   }
 
-  // Discounted product subtotal
+  // Discounted subtotal
   get subtotal(): number {
     return this.cartService.getSubtotal();
   }
 
-  // Original product total
+  // Original subtotal
   get originalSubtotal(): number {
     return this.cartItems.reduce(
-      (total, item) =>
-        total + item.oldPrice * item.quantity,
+      (total, item) => total + item.oldPrice * item.quantity,
       0
     );
   }
@@ -141,7 +183,7 @@ export class Checkout {
     );
   }
 
-  // Actual delivery charge after discount
+  // Delivery charge after discount
   get finalDeliveryCharge(): number {
     return Math.max(
       0,
@@ -149,7 +191,7 @@ export class Checkout {
     );
   }
 
-  // Final payable amount
+  // Grand total
   get grandTotal(): number {
     return (
       this.subtotal +
@@ -158,7 +200,7 @@ export class Checkout {
     );
   }
 
-  // Total savings percentage
+  // Savings percentage
   get totalSavingsPercentage(): number {
     if (this.originalSubtotal <= 0) {
       return 0;
@@ -169,7 +211,7 @@ export class Checkout {
     );
   }
 
-  // Individual product discount percentage
+  // Product discount
   getProductDiscount(item: any): number {
     if (!item.oldPrice || item.oldPrice <= 0) {
       return 0;
@@ -183,6 +225,47 @@ export class Checkout {
     );
   }
 
+  // Field validation
+  isFieldInvalid(fieldName: string): boolean {
+    const field = this.checkoutForm.get(fieldName);
+    return !!field && field.invalid && field.touched;
+  }
+
+  // Field error messages
+  getFieldError(fieldName: string): string {
+
+    const field = this.checkoutForm.get(fieldName);
+
+    if (!field || !field.errors || !field.touched) {
+      return '';
+    }
+
+    if (field.hasError('required')) {
+      return 'This field is required.';
+    }
+
+    if (
+      (fieldName === 'deliveryPhone' || fieldName === 'mobile') &&
+      field.hasError('pattern')
+    ) {
+      return 'Enter a valid 10-digit mobile number.';
+    }
+
+    if (fieldName === 'pincode' && field.hasError('pattern')) {
+      return 'Enter a valid 6-digit PIN code.';
+    }
+
+    if (field.hasError('minlength')) {
+      return 'Please enter the required minimum characters.';
+    }
+
+    if (field.hasError('email')) {
+      return 'Enter a valid email address.';
+    }
+
+    return 'Please enter a valid value.';
+  }
+
   // Place order
   placeOrder(): void {
 
@@ -192,7 +275,7 @@ export class Checkout {
       return;
     }
 
-    // Validate checkout form
+    // Validate form
     if (this.checkoutForm.invalid) {
       this.checkoutForm.markAllAsTouched();
       return;
@@ -205,7 +288,7 @@ export class Checkout {
       return;
     }
 
-    // Step 1: Validate stock
+    // Validate stock
     const stockValidation = this.cartService.validateCart();
 
     if (!stockValidation.success) {
@@ -213,75 +296,68 @@ export class Checkout {
       return;
     }
 
-    // Step 2: Get latest cart
     const currentCartItems = this.cartService.getCartItems();
 
-    // Step 3: Get customer information
+    // Includes disabled mobile and email controls
     const formValue = this.checkoutForm.getRawValue();
 
-    // Step 4: Prevent duplicate submission
     this.isSubmitting = true;
 
-    // Step 5: Calculate product subtotal
+    // Calculate subtotal
     const currentSubtotal = currentCartItems.reduce(
-      (total, item) =>
-        total + item.price * item.quantity,
+      (total, item) => total + item.price * item.quantity,
       0
     );
 
-    // Step 6: Calculate final charges
+    // Calculate charges
     const currentDeliveryCharge = this.finalDeliveryCharge;
     const currentHandlingCharge = this.handlingCharge;
 
-    const currentGrandTotal =
-      currentSubtotal +
-      currentDeliveryCharge +
-      currentHandlingCharge;
-
-    // Step 7: Create order
-    let json={
+    // Create order payload
+    const json = {
 
       customer: {
         name: formValue.name!,
         mobile: formValue.mobile!,
         email: formValue.email ?? '',
         address: formValue.address!,
+
+        deliveryPersonName: formValue.deliveryPersonName!,
+        deliveryPersonEmail: formValue.deliveryPersonEmail!,
+        deliveryPhone: formValue.deliveryPhone!,
+
         city: formValue.city!,
         pincode: formValue.pincode!
       },
 
       items: currentCartItems,
-
       subtotal: currentSubtotal,
-
       deliveryCharge: currentDeliveryCharge,
-
       handlingCharge: currentHandlingCharge,
-
-      totalAmount: currentGrandTotal,
+      totalAmount:
+        currentSubtotal +
+        currentDeliveryCharge +
+        currentHandlingCharge,
 
       paymentMethod: formValue.paymentMethod as 'COD' | 'ONLINE'
 
-    }
-    console.log(json)
+    };
+
+    console.log(json);
+
     this.orderService.createOrder(json).subscribe({
 
       next: (order) => {
 
-        // Clear cart only after successful order creation
         this.cartService.clearCart();
 
         // Refresh inventory
         this.productService.getActiveProducts().subscribe({
 
           next: () => {
-
             this.router.navigate(['/order-success'], {
-              state: {
-                orderId: order.orderId
-              }
+              state: { orderId: order.orderId }
             });
-
           },
 
           error: (error) => {
@@ -292,15 +368,11 @@ export class Checkout {
             );
 
             this.router.navigate(['/order-success'], {
-              state: {
-                orderId: order.orderId
-              }
+              state: { orderId: order.orderId }
             });
-
           }
 
         });
-
       },
 
       error: (error) => {
@@ -312,7 +384,6 @@ export class Checkout {
           'Unable to place your order. Please try again.';
 
         this.isSubmitting = false;
-
       }
 
     });

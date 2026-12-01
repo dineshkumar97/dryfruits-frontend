@@ -81,7 +81,7 @@
     display: block;
     margin-top: 12px;
     color: #173d2c;
-    font-size: 25px;
+    font-size: 18px;
   }
 }
 
@@ -819,4 +819,117 @@ table {
   .customer-modal-footer > span {
     max-width: 150px;
   }
+}
+
+/* PAGINATION */
+
+.pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border-top: 1px solid #eee9df;
+  flex-wrap: wrap;
+}
+
+.pagination-info {
+  color: #777;
+  font-size: 13px;
+
+  strong {
+    color: #173d2c;
+    font-weight: 700;
+  }
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.pagination-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e5e1d8;
+  border-radius: 7px;
+  background: #fff;
+  color: #173d2c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: #f3f5ef;
+    border-color: #173d2c;
+  }
+
+  &.active {
+    background: #173d2c;
+    border-color: #173d2c;
+    color: #fff;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.customers-error {
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border: 1px solid #f0d0d0;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #a12b2b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  button {
+    border: 0;
+    background: transparent;
+    color: #173d2c;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 600px) {
+  .pagination-container {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .pagination-info {
+    width: 100%;
+  }
+
+  .pagination-controls {
+    justify-content: center;
+  }
+}
+
+.profile-customer-id {
+  display: inline-block;
+  margin-top: 5px;
+  color: #e5c477;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.order-status.active {
+  color: #176b3a;
+  background: #e7f5eb;
+}
+
+.order-status.inactive {
+  color: #a12b2b;
+  background: #fff0f0;
 }

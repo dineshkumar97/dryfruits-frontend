@@ -1,6 +1,14 @@
 
-import { Component, Inject, signal, computed } from '@angular/core';
+import {
+  Component,
+  Inject,
+  signal,
+  computed,
+  PLATFORM_ID
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
+
 import {
   FormBuilder,
   FormControl,
@@ -11,13 +19,15 @@ import {
 
 import { isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { PLATFORM_ID } from '@angular/core';
 
 import {
   CategoryService,
   StoreCategory
 } from '../../../core/services/category';
 
+import { Toast } from '../../../core/services/toast';
+
+// TYPED CATEGORY FORM
 type CategoryFormGroup = FormGroup<{
   name: FormControl<string>;
   description: FormControl<string>;
@@ -28,7 +38,10 @@ type CategoryFormGroup = FormGroup<{
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule],
+  imports: [
+    FormsModule,
+    ReactiveFormsModule
+  ],
   templateUrl: './categories.html',
   styleUrl: './categories.scss'
 })
@@ -47,8 +60,10 @@ export class Categories {
   isLoading = signal(false);
   isSaving = signal(false);
 
-  pageError = signal('');
-  formError = signal('');
+  // DELETE MODAL SIGNALS
+  showDeleteModal = signal(false);
+  categoryToDelete = signal<StoreCategory | null>(null);
+  isDeleting = signal(false);
 
   // =====================================
   // COMPUTED SUMMARY
@@ -83,7 +98,6 @@ export class Categories {
     return this.categories().filter(category =>
       category.name.toLowerCase().includes(search)
     );
-
   });
 
   // =====================================
@@ -99,6 +113,7 @@ export class Categories {
   constructor(
     private fb: FormBuilder,
     private categoryService: CategoryService,
+    private toast: Toast,
     @Inject(PLATFORM_ID) platformId: object
   ) {
 
@@ -120,8 +135,9 @@ export class Categories {
 
     });
 
-    this.loadCategories();
-
+    if (this.isBrowser) {
+      this.loadCategories();
+    }
   }
 
   // =====================================
@@ -133,11 +149,10 @@ export class Categories {
     if (!this.isBrowser) return;
 
     this.isLoading.set(true);
-    this.pageError.set('');
 
     this.categoryService.getAdminCategories().subscribe({
 
-      next: (categories) => {
+      next: (categories: StoreCategory[]) => {
 
         this.categories.set(categories);
         this.isLoading.set(false);
@@ -148,17 +163,16 @@ export class Categories {
 
         console.error('Unable to load categories:', error);
 
-        this.pageError.set(
+        this.isLoading.set(false);
+
+        this.toast.error(
           error.error?.message ||
           'Unable to load categories. Please try again.'
         );
 
-        this.isLoading.set(false);
-
       }
 
     });
-
   }
 
   // =====================================
@@ -170,8 +184,6 @@ export class Categories {
     this.isEditing = false;
     this.editingId = null;
 
-    this.formError.set('');
-
     this.categoryForm.reset({
 
       name: '',
@@ -182,7 +194,6 @@ export class Categories {
     });
 
     this.isFormOpen = true;
-
   }
 
   // =====================================
@@ -194,8 +205,6 @@ export class Categories {
     this.isEditing = true;
     this.editingId = category.id;
 
-    this.formError.set('');
-
     this.categoryForm.reset({
 
       name: category.name,
@@ -206,7 +215,6 @@ export class Categories {
     });
 
     this.isFormOpen = true;
-
   }
 
   // =====================================
@@ -215,20 +223,24 @@ export class Categories {
 
   saveCategory(): void {
 
-    this.formError.set('');
+    if (this.isSaving()) return;
 
     if (this.categoryForm.invalid) {
 
       this.categoryForm.markAllAsTouched();
-      return;
 
+      this.toast.warning(
+        'Please check all required category fields.'
+      );
+
+      return;
     }
 
     const formValue = this.categoryForm.getRawValue();
 
     const categoryName = formValue.name.trim();
 
-    // Check Duplicate Category
+    // CHECK DUPLICATE CATEGORY
     const duplicateCategory = this.categories().some(category =>
 
       category.name.toLowerCase() === categoryName.toLowerCase() &&
@@ -238,9 +250,11 @@ export class Categories {
 
     if (duplicateCategory) {
 
-      this.formError.set('This category already exists.');
-      return;
+      this.toast.warning(
+        'This category already exists.'
+      );
 
+      return;
     }
 
     const categoryData = {
@@ -276,6 +290,10 @@ export class Categories {
 
           this.closeForm();
 
+          this.toast.success(
+            'Category updated successfully.'
+          );
+
         },
 
         error: (error: HttpErrorResponse) => {
@@ -286,11 +304,9 @@ export class Categories {
 
       });
 
-    }
+    } else {
 
-    // CREATE CATEGORY
-    else {
-
+      // CREATE CATEGORY
       this.categoryService.createCategory(
         categoryData
       ).subscribe({
@@ -306,6 +322,10 @@ export class Categories {
 
           this.closeForm();
 
+          this.toast.success(
+            'Category created successfully.'
+          );
+
         },
 
         error: (error: HttpErrorResponse) => {
@@ -317,7 +337,6 @@ export class Categories {
       });
 
     }
-
   }
 
   // =====================================
@@ -328,12 +347,40 @@ export class Categories {
 
     console.error('Category save error:', error);
 
-    this.formError.set(
+    this.isSaving.set(false);
+
+    this.toast.error(
       error.error?.message ||
       'Unable to save category. Please try again.'
     );
 
-    this.isSaving.set(false);
+  }
+
+  // =====================================
+  // OPEN DELETE CONFIRMATION
+  // =====================================
+
+  confirmDelete(category: StoreCategory): void {
+
+    if (this.isDeleting()) return;
+
+    this.categoryToDelete.set(category);
+
+    this.showDeleteModal.set(true);
+
+  }
+
+  // =====================================
+  // CANCEL DELETE
+  // =====================================
+
+  cancelDelete(): void {
+
+    if (this.isDeleting()) return;
+
+    this.showDeleteModal.set(false);
+
+    this.categoryToDelete.set(null);
 
   }
 
@@ -341,22 +388,46 @@ export class Categories {
   // DELETE CATEGORY
   // =====================================
 
-  deleteCategory(id: string): void {
+  deleteCategory(): void {
 
-    if (!this.isBrowser) return;
+    if (!this.isBrowser || this.isDeleting()) return;
 
-    const confirmed = window.confirm(
-      'Are you sure you want to delete this category?'
-    );
+    const category = this.categoryToDelete();
 
-    if (!confirmed) return;
+    if (!category) return;
 
-    this.categoryService.deleteCategory(id).subscribe({
+    if (!category.id) {
+
+      this.toast.error(
+        'Category ID is missing. Please reload categories.'
+      );
+
+      this.showDeleteModal.set(false);
+      this.categoryToDelete.set(null);
+
+      return;
+    }
+
+    this.isDeleting.set(true);
+
+    this.categoryService.deleteCategory(
+      category.id
+    ).subscribe({
 
       next: () => {
 
         this.categories.update(categories =>
-          categories.filter(category => category.id !== id)
+          categories.filter(item => item.id !== category.id)
+        );
+
+        this.isDeleting.set(false);
+
+        this.showDeleteModal.set(false);
+
+        this.categoryToDelete.set(null);
+
+        this.toast.success(
+          'Category deleted successfully.'
         );
 
       },
@@ -365,7 +436,9 @@ export class Categories {
 
         console.error('Delete category error:', error);
 
-        window.alert(
+        this.isDeleting.set(false);
+
+        this.toast.error(
           error.error?.message ||
           'Unable to delete category. Please try again.'
         );
@@ -401,13 +474,19 @@ export class Categories {
           )
         );
 
+        this.toast.success(
+          updatedStatus
+            ? 'Category activated successfully.'
+            : 'Category deactivated successfully.'
+        );
+
       },
 
       error: (error: HttpErrorResponse) => {
 
         console.error('Category status error:', error);
 
-        window.alert(
+        this.toast.error(
           error.error?.message ||
           'Unable to update category status.'
         );
@@ -419,16 +498,17 @@ export class Categories {
   }
 
   // =====================================
-  // CLOSE POPUP
+  // CLOSE ADD / EDIT POPUP
   // =====================================
 
   closeForm(): void {
 
     this.isFormOpen = false;
+
     this.isEditing = false;
+
     this.editingId = null;
 
-    this.formError.set('');
     this.isSaving.set(false);
 
     this.categoryForm.reset({

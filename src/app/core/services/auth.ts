@@ -1,9 +1,10 @@
 
-import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+
 export interface LoginResponse {
   message: string;
   token: string;
@@ -46,7 +47,7 @@ export interface UpdateProfileResponse {
 })
 export class AuthService {
   private apiUrl = `${environment.apiUrl}/user`;
-
+private platformId = inject(PLATFORM_ID);
   private readonly isBrowser: boolean;
 
   constructor(
@@ -141,10 +142,14 @@ export class AuthService {
     return user ? JSON.parse(user) : null;
   }
 
+
   isLoggedIn(): boolean {
-    return !!localStorage.getItem('nutnest-access-token');
+  if (!isPlatformBrowser(this.platformId)) {
+    return false;
   }
 
+  return !!localStorage.getItem('nutnest-access-token');
+}
 updateProfile(
   profile: UpdateProfileRequest
 ): Observable<UpdateProfileResponse> {

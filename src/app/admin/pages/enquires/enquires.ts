@@ -416,7 +416,7 @@ export class Enquires implements OnInit {
           this.toast.success(
             response.message || 'Status updated successfully.'
           );
-
+          this.closeDetails();
           this.loadEnquiries();
 
         } else {

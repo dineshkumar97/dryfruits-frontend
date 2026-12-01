@@ -83,7 +83,7 @@
     display: block;
     margin-top: 12px;
     color: #173d2c;
-    font-size: 25px;
+    font-size: 18px;
   }
 }
 
@@ -660,5 +660,218 @@ table {
 
   .product-modal .form-heading h3 {
     font-size: 17px;
+  }
+}
+
+
+/* ==================================
+   DELETE CONFIRMATION MODAL
+================================== */
+
+.delete-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(15, 30, 22, 0.68);
+  backdrop-filter: blur(6px);
+
+  animation: deleteOverlayShow 0.2s ease;
+}
+
+.delete-modal {
+  width: 100%;
+  max-width: 420px;
+
+  padding: 34px 30px;
+
+  text-align: center;
+
+  background: #fffdf8;
+  border: 1px solid #e5d6b5;
+  border-radius: 20px;
+
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+
+  animation: deleteModalShow 0.25s ease;
+
+  .delete-icon {
+    width: 64px;
+    height: 64px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 18px;
+
+    border-radius: 50%;
+
+    background: #fce9e6;
+    border: 1px solid #f3cbc5;
+
+    color: #b83227;
+
+    span {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+    }
+  }
+
+  .delete-modal-label {
+    display: block;
+    margin-bottom: 8px;
+
+    color: #a47d34;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  h3 {
+    margin: 0 0 13px;
+
+    color: #173d2c;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 10px;
+
+    color: #626b64;
+    font-size: 14px;
+    line-height: 1.7;
+
+    strong {
+      color: #173d2c;
+      font-weight: 700;
+    }
+  }
+
+  .delete-warning {
+    margin-top: 12px;
+
+    color: #b45309;
+    font-size: 12px;
+  }
+
+  .delete-modal-actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 28px;
+
+    button {
+      flex: 1;
+      min-height: 46px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+
+      padding: 10px 14px;
+
+      border: none;
+      border-radius: 10px;
+
+      font-size: 14px;
+      font-weight: 700;
+
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+
+    .cancel-delete-btn {
+      background: #eeeae0;
+      color: #173d2c;
+
+      &:hover:not(:disabled) {
+        background: #e2dccf;
+      }
+    }
+
+    .confirm-delete-btn {
+      background: #b83227;
+      color: #ffffff;
+
+      &:hover:not(:disabled) {
+        background: #92251d;
+        box-shadow: 0 5px 14px rgba(184, 50, 39, 0.22);
+      }
+    }
+  }
+}
+
+/* DELETE BUTTON LOADER */
+.delete-button-loader {
+  width: 15px;
+  height: 15px;
+
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+
+  animation: deleteSpin 0.7s linear infinite;
+}
+
+/* ANIMATIONS */
+@keyframes deleteOverlayShow {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes deleteModalShow {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes deleteSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 480px) {
+  .delete-modal {
+    padding: 28px 20px;
+
+    h3 {
+      font-size: 21px;
+    }
+
+    .delete-modal-actions {
+      gap: 8px;
+
+      button {
+        font-size: 13px;
+      }
+    }
   }
 }

@@ -3,11 +3,10 @@
 
   <!-- PAGE HEADING -->
   <div class="customers-heading">
-
     <div>
       <span class="section-label">STORE MANAGEMENT</span>
       <h2>Customers</h2>
-      <p>View and manage your RATASREE. customers.</p>
+      <p>View and manage your RATA SREE registered customers.</p>
     </div>
 
     <button
@@ -16,14 +15,13 @@
       (click)="loadCustomers()">
       ↻ Refresh Customers
     </button>
-
   </div>
 
   <!-- SUMMARY CARDS -->
   <div class="customers-summary">
 
     <div class="summary-card">
-      <span>Total Customers</span>
+      <span>Registered Customers</span>
       <strong>{{ totalCustomers }}</strong>
     </div>
 
@@ -34,35 +32,45 @@
 
     <div class="summary-card">
       <span>Total Revenue</span>
-      <strong>₹{{ totalRevenue }}</strong>
+      <strong>₹{{ totalRevenue | number:'1.2-2' }}</strong>
     </div>
 
   </div>
+
+  <!-- ERROR MESSAGE -->
+  @if (errorMessage) {
+    <div class="customers-error">
+      {{ errorMessage }}
+
+      <button type="button" (click)="loadCustomers()">
+        Try Again
+      </button>
+    </div>
+  }
 
   <!-- CUSTOMER LIST -->
   <div class="customers-list-card">
 
     <div class="list-heading">
       <div>
-        <h3>All Customers</h3>
+        <h3>Registered Customers</h3>
         <p>{{ filteredCustomers.length }} customers found</p>
       </div>
     </div>
 
     <!-- SEARCH -->
     <div class="customers-toolbar">
-
       <input
         type="search"
         name="search"
         [(ngModel)]="searchTerm"
-        placeholder="Search name, mobile number, email or city...">
-
+        (ngModelChange)="onSearchChange()"
+        placeholder="Search customer ID, name, mobile or email...">
     </div>
 
-    <!-- CUSTOMER TABLE -->
     @if (filteredCustomers.length > 0) {
 
+      <!-- CUSTOMER TABLE -->
       <div class="table-wrapper">
 
         <table>
@@ -70,18 +78,18 @@
           <thead>
             <tr>
               <th>Customer</th>
+              <th>Customer ID</th>
               <th>Mobile Number</th>
               <th>Email</th>
-              <th>Total Orders</th>
-              <th>Total Purchase</th>
-              <th>Last Order</th>
+              <th>Registration Date</th>
+              <th>Account Status</th>
               <th>Action</th>
             </tr>
           </thead>
 
           <tbody>
 
-            @for (customer of filteredCustomers; track customer.mobile) {
+            @for (customer of paginatedCustomers; track customer._id) {
 
               <tr>
 
@@ -98,6 +106,13 @@
                   </div>
                 </td>
 
+                <!-- CUSTOMER ID -->
+                <td>
+                  <strong class="customer-mobile">
+                    {{ customer.uniqueUserId || 'N/A' }}
+                  </strong>
+                </td>
+
                 <!-- MOBILE -->
                 <td>
                   <strong class="customer-mobile">
@@ -110,23 +125,19 @@
                   {{ customer.email || 'Not provided' }}
                 </td>
 
-                <!-- ORDERS -->
+                <!-- REGISTRATION DATE -->
                 <td>
-                  <span class="order-count">
-                    {{ customer.totalOrders }}
+                  {{ customer.createdAt | date:'dd MMM yyyy' }}
+                </td>
+
+                <!-- ACCOUNT STATUS -->
+                <td>
+                  <span
+                    class="order-status"
+                    [class.active]="customer.status === 'ACTIVE'"
+                    [class.inactive]="customer.status !== 'ACTIVE'">
+                    {{ customer.status }}
                   </span>
-                </td>
-
-                <!-- PURCHASE -->
-                <td>
-                  <strong class="purchase-amount">
-                    ₹{{ customer.totalSpent }}
-                  </strong>
-                </td>
-
-                <!-- LAST ORDER -->
-                <td>
-                  {{ customer.lastOrderDate | date:'dd MMM yyyy' }}
                 </td>
 
                 <!-- ACTION -->
@@ -149,18 +160,69 @@
 
       </div>
 
+      <!-- PAGINATION -->
+      <div class="pagination-container">
+
+        <div class="pagination-info">
+          Showing
+          <strong>{{ startItem }}–{{ endItem }}</strong>
+          of
+          <strong>{{ filteredCustomers.length }}</strong>
+          customers
+        </div>
+
+        @if (totalPages > 1) {
+
+          <div class="pagination-controls">
+
+            <button
+              type="button"
+              class="pagination-btn"
+              [disabled]="currentPage === 1"
+              (click)="previousPage()">
+              Previous
+            </button>
+
+            @for (page of pageNumbers; track page) {
+
+              <button
+                type="button"
+                class="pagination-btn page-number"
+                [class.active]="currentPage === page"
+                [attr.aria-current]="currentPage === page ? 'page' : null"
+                (click)="goToPage(page)">
+                {{ page }}
+              </button>
+
+            }
+
+            <button
+              type="button"
+              class="pagination-btn"
+              [disabled]="currentPage === totalPages"
+              (click)="nextPage()">
+              Next
+            </button>
+
+          </div>
+
+        }
+
+      </div>
+
     } @else {
 
+      <!-- EMPTY STATE -->
       <div class="empty-customers">
 
         <div class="empty-icon">♙</div>
 
         @if (customers.length === 0) {
-          <h3>No Customers Yet</h3>
-          <p>Customers will appear here after placing their first order.</p>
+          <h3>No Registered Customers Yet</h3>
+          <p>Registered customer accounts will appear here.</p>
         } @else {
           <h3>No Matching Customers</h3>
-          <p>Try another name, mobile number or search keyword.</p>
+          <p>Try another customer ID, name, mobile number or email.</p>
         }
 
       </div>
@@ -169,215 +231,254 @@
 
   </div>
 
-
-<!-- CUSTOMER DETAILS POPUP -->
-@if (selectedCustomer) {
-  <div class="customer-modal-backdrop" (click)="closeDetails()">
+  <!-- CUSTOMER DETAILS POPUP -->
+  @if (selectedCustomer) {
 
     <div
-      class="customer-details-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="customerDetailsTitle"
-      (click)="$event.stopPropagation()">
+      class="customer-modal-backdrop"
+      (click)="closeDetails()">
 
-      <!-- PREMIUM HEADER -->
-      <div class="customer-modal-header">
+      <div
+        class="customer-details-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="customerDetailsTitle"
+        (click)="$event.stopPropagation()">
 
-        <div class="modal-top-row">
-          <span class="modal-eyebrow">RATA SREE CUSTOMER PROFILE</span>
+        <!-- PREMIUM HEADER -->
+        <div class="customer-modal-header">
+
+          <div class="modal-top-row">
+
+            <span class="modal-eyebrow">
+              RATA SREE CUSTOMER PROFILE
+            </span>
+
+            <button
+              type="button"
+              class="close-btn"
+              aria-label="Close customer details"
+              (click)="closeDetails()">
+              ×
+            </button>
+
+          </div>
+
+          <div class="customer-profile">
+
+            <div class="profile-avatar">
+              {{ selectedCustomer.name.charAt(0).toUpperCase() }}
+            </div>
+
+            <div class="profile-info">
+
+              <h3 id="customerDetailsTitle">
+                {{ selectedCustomer.name }}
+              </h3>
+
+              <span>Registered Customer</span>
+
+              <span class="profile-mobile">
+                {{ selectedCustomer.mobile }}
+              </span>
+
+              <span class="profile-customer-id">
+                {{ selectedCustomer.uniqueUserId }}
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- MODAL BODY -->
+        <div class="customer-modal-body">
+
+          <!-- PURCHASE OVERVIEW -->
+          <div class="purchase-overview">
+
+            <div class="overview-card orders-overview">
+              <div class="overview-icon">▤</div>
+
+              <div>
+                <span>Total Orders</span>
+                <strong>{{ selectedCustomer.totalOrders }}</strong>
+              </div>
+            </div>
+
+            <div class="overview-card spending-overview">
+              <div class="overview-icon">₹</div>
+
+              <div>
+                <span>Total Purchase</span>
+                <strong>
+                  ₹{{ selectedCustomer.totalSpent | number:'1.2-2' }}
+                </strong>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- CUSTOMER DETAILS -->
+          <div class="modal-content-section">
+
+            <div class="modal-section-heading">
+              <div>
+                <span class="modal-section-label">
+                  PERSONAL INFORMATION
+                </span>
+                <h4>Customer Details</h4>
+              </div>
+            </div>
+
+            <div class="customer-info-grid">
+
+              <div class="info-card">
+                <span class="info-icon">♙</span>
+                <div>
+                  <span>Full Name</span>
+                  <strong>{{ selectedCustomer.name }}</strong>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <span class="info-icon">♙</span>
+                <div>
+                  <span>Customer ID</span>
+                  <strong>
+                    {{ selectedCustomer.uniqueUserId || 'Not available' }}
+                  </strong>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <span class="info-icon">☎</span>
+                <div>
+                  <span>Mobile Number</span>
+                  <strong>{{ selectedCustomer.mobile }}</strong>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <span class="info-icon">✉</span>
+                <div>
+                  <span>Email Address</span>
+                  <strong>
+                    {{ selectedCustomer.email || 'Not provided' }}
+                  </strong>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <span class="info-icon">▣</span>
+                <div>
+                  <span>Registration Date</span>
+                  <strong>
+                    {{ selectedCustomer.createdAt | date:'dd MMM yyyy' }}
+                  </strong>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <span class="info-icon">●</span>
+                <div>
+                  <span>Account Status</span>
+                  <strong>{{ selectedCustomer.status }}</strong>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- ORDER HISTORY -->
+          <div class="modal-content-section order-history-section">
+
+            <div class="modal-section-heading">
+
+              <div>
+                <span class="modal-section-label">
+                  CUSTOMER ACTIVITY
+                </span>
+                <h4>Order History</h4>
+              </div>
+
+              <span class="history-count">
+                {{ selectedCustomer.orders.length }} Orders
+              </span>
+
+            </div>
+
+            @for (order of selectedCustomer.orders; track order.orderId) {
+
+              <div class="customer-order-card">
+
+                <div class="order-card-top">
+
+                  <div class="order-reference">
+                    <span>ORDER REFERENCE</span>
+                    <strong>{{ order.orderId }}</strong>
+                  </div>
+
+                  <span
+                    class="order-status"
+                    [class]="'order-status ' + getStatusClass(order.status)">
+                    {{ order.status }}
+                  </span>
+
+                </div>
+
+                <div class="order-card-bottom">
+
+                  <div class="order-date">
+                    <span>Order Date</span>
+                    <strong>
+                      {{ order.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+                    </strong>
+                  </div>
+
+                  <div class="order-amount">
+                    <span>Order Amount</span>
+                    <strong>
+                      ₹{{ getOrderAmount(order) | number:'1.2-2' }}
+                    </strong>
+                  </div>
+
+                </div>
+
+              </div>
+
+            } @empty {
+
+              <div class="no-order-history">
+                This customer has registered but has not placed any orders yet.
+              </div>
+
+            }
+
+          </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="customer-modal-footer">
+
+          <span>Thank you for choosing RATA SREE.</span>
 
           <button
             type="button"
-            class="close-btn"
-            aria-label="Close customer details"
+            class="modal-close-btn"
             (click)="closeDetails()">
-            ×
+            Close
           </button>
-        </div>
-
-        <div class="customer-profile">
-          <div class="profile-avatar">
-            {{ selectedCustomer.name.charAt(0).toUpperCase() }}
-          </div>
-
-          <div class="profile-info">
-            <h3 id="customerDetailsTitle">
-              {{ selectedCustomer.name }}
-            </h3>
-            <span>Registered Customer</span>
-            <span class="profile-mobile">
-              {{ selectedCustomer.mobile }}
-            </span>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- MODAL BODY -->
-      <div class="customer-modal-body">
-
-        <!-- PURCHASE OVERVIEW -->
-        <div class="purchase-overview">
-
-          <div class="overview-card orders-overview">
-            <div class="overview-icon">▤</div>
-            <div>
-              <span>Total Orders</span>
-              <strong>{{ selectedCustomer.totalOrders }}</strong>
-            </div>
-          </div>
-
-          <div class="overview-card spending-overview">
-            <div class="overview-icon">₹</div>
-            <div>
-              <span>Total Purchase</span>
-              <strong>₹{{ selectedCustomer.totalSpent }}</strong>
-            </div>
-          </div>
 
         </div>
 
-        <!-- CUSTOMER DETAILS -->
-        <div class="modal-content-section">
-
-          <div class="modal-section-heading">
-            <div>
-              <span class="modal-section-label">PERSONAL INFORMATION</span>
-              <h4>Customer Details</h4>
-            </div>
-          </div>
-
-          <div class="customer-info-grid">
-
-            <div class="info-card">
-              <span class="info-icon">♙</span>
-              <div>
-                <span>Full Name</span>
-                <strong>{{ selectedCustomer.name }}</strong>
-              </div>
-            </div>
-
-            <div class="info-card">
-              <span class="info-icon">☎</span>
-              <div>
-                <span>Mobile Number</span>
-                <strong>{{ selectedCustomer.mobile }}</strong>
-              </div>
-            </div>
-
-            <div class="info-card full-width">
-              <span class="info-icon">✉</span>
-              <div>
-                <span>Email Address</span>
-                <strong>{{ selectedCustomer.email || 'Not provided' }}</strong>
-              </div>
-            </div>
-
-            <div class="info-card full-width">
-              <span class="info-icon">⌖</span>
-              <div>
-                <span>Delivery Address</span>
-                <strong>{{ selectedCustomer.address || 'Not provided' }}</strong>
-              </div>
-            </div>
-
-            <div class="info-card">
-              <span class="info-icon">⌖</span>
-              <div>
-                <span>City</span>
-                <strong>{{ selectedCustomer.city || 'Not provided' }}</strong>
-              </div>
-            </div>
-
-            <div class="info-card">
-              <span class="info-icon">⌑</span>
-              <div>
-                <span>Pincode</span>
-                <strong>{{ selectedCustomer.pincode || 'Not provided' }}</strong>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- ORDER HISTORY -->
-        <div class="modal-content-section order-history-section">
-
-          <div class="modal-section-heading">
-            <div>
-              <span class="modal-section-label">CUSTOMER ACTIVITY</span>
-              <h4>Order History</h4>
-            </div>
-
-            <span class="history-count">
-              {{ selectedCustomer.orders.length }} Orders
-            </span>
-          </div>
-
-          @for (order of selectedCustomer.orders; track order.orderId) {
-
-            <div class="customer-order-card">
-
-              <div class="order-card-top">
-
-                <div class="order-reference">
-                  <span>ORDER REFERENCE</span>
-                  <strong>{{ order.orderId }}</strong>
-                </div>
-
-                <span
-                  class="order-status"
-                  [class]=" 'order-status ' + getStatusClass(order.status)">
-                  {{ order.status }}
-                </span>
-
-              </div>
-
-              <div class="order-card-bottom">
-
-                <div class="order-date">
-                  <span>Order Date</span>
-                  <strong>
-                    {{ order.createdAt | date:'dd MMM yyyy, hh:mm a' }}
-                  </strong>
-                </div>
-
-                <div class="order-amount">
-                  <span>Order Amount</span>
-                  <strong>₹{{ order.subtotal }}</strong>
-                </div>
-
-              </div>
-
-            </div>
-
-          } @empty {
-            <div class="no-order-history">
-              No orders found for this customer.
-            </div>
-          }
-
-        </div>
-
-      </div>
-
-      <!-- FOOTER -->
-      <div class="customer-modal-footer">
-        <span>Thank you for choosing RATASREE.</span>
-
-        <button
-          type="button"
-          class="modal-close-btn"
-          (click)="closeDetails()">
-          Close
-        </button>
       </div>
 
     </div>
-  </div>
-}
 
+  }
 
 </section>

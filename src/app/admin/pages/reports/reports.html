@@ -1,0 +1,751 @@
+
+<section class="reports-page">
+
+  <!-- PAGE HEADER -->
+  <header class="reports-header">
+    <div>
+      <span class="page-eyebrow">RATA SREE ADMINISTRATION</span>
+      <h1>Reports & Analytics</h1>
+      <p>Monitor sales, products, customers, inventory and financial performance.</p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-btn"
+      (click)="loadReports()"
+      [disabled]="isLoading()">
+      <span>↻</span>
+      Refresh Reports
+    </button>
+  </header>
+
+  <!-- DATE FILTER -->
+  <div class="filter-card">
+    <div class="filter-heading">
+      <div>
+        <h3>Report Period</h3>
+        <p>Select a date range to analyse your business performance.</p>
+      </div>
+    </div>
+
+    <div class="filter-content">
+      <div class="date-fields">
+        <div class="date-field">
+          <label for="fromDate">From Date</label>
+          <input
+            id="fromDate"
+            type="date"
+            [value]="fromDate()"
+            [max]="toDate()"
+            (change)="onFromDateChange($event)">
+        </div>
+
+        <div class="date-field">
+          <label for="toDate">To Date</label>
+          <input
+            id="toDate"
+            type="date"
+            [value]="toDate()"
+            [min]="fromDate()"
+            (change)="onToDateChange($event)">
+        </div>
+
+        <button
+          type="button"
+          class="apply-filter-btn"
+          (click)="loadReports()"
+          [disabled]="isLoading()">
+          Apply Filter
+        </button>
+      </div>
+
+      <div class="quick-filters">
+        <span>Quick Filters</span>
+
+        <button type="button" (click)="setDateRange('today')">
+          Today
+        </button>
+
+        <button type="button" (click)="setDateRange('7days')">
+          Last 7 Days
+        </button>
+
+        <button type="button" (click)="setDateRange('30days')">
+          Last 30 Days
+        </button>
+
+        <button type="button" (click)="setDateRange('thisMonth')">
+          This Month
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING STATE -->
+  @if (isLoading()) {
+    <div class="reports-loading">
+      <div class="reports-loader"></div>
+      <h3>Preparing your reports</h3>
+      <p>Please wait while we collect your business data.</p>
+    </div>
+  }
+
+  @if (!isLoading() && reports(); as report) {
+
+    <!-- SUMMARY CARDS -->
+    <div class="summary-section">
+      <div class="section-heading">
+        <div>
+          <h2>Business Overview</h2>
+          <p>Your business performance for the selected period.</p>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+
+        <div class="summary-card revenue-card">
+          <div class="summary-card-top">
+            <span class="summary-icon">₹</span>
+            <span class="summary-label">Total Revenue</span>
+          </div>
+          <h2>₹{{ report.summary.totalRevenue | number:'1.0-2' }}</h2>
+          <p>Revenue excluding cancelled orders</p>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-card-top">
+            <span class="summary-icon">▤</span>
+            <span class="summary-label">Total Orders</span>
+          </div>
+          <h2>{{ report.summary.totalOrders }}</h2>
+          <p>Orders in selected period</p>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-card-top">
+            <span class="summary-icon">✓</span>
+            <span class="summary-label">Delivered Revenue</span>
+          </div>
+          <h2>₹{{ report.summary.deliveredRevenue | number:'1.0-2' }}</h2>
+          <p>Revenue from delivered orders</p>
+        </div>
+
+        <div class="summary-card cancelled-card">
+          <div class="summary-card-top">
+            <span class="summary-icon">!</span>
+            <span class="summary-label">Cancelled Orders</span>
+          </div>
+          <h2>{{ report.summary.cancelledOrders }}</h2>
+          <p>Cancelled orders in this period</p>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-card-top">
+            <span class="summary-icon">◉</span>
+            <span class="summary-label">Average Order Value</span>
+          </div>
+          <h2>₹{{ report.summary.averageOrderValue | number:'1.0-2' }}</h2>
+          <p>Average value per order</p>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-card-top">
+            <span class="summary-icon">♙</span>
+            <span class="summary-label">Customers</span>
+          </div>
+          <h2>{{ report.summary.totalCustomers }}</h2>
+          <p>Customers with orders in this period</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DAILY SALES -->
+    <div class="report-section">
+      <div class="section-heading">
+        <div>
+          <h3>Daily Sales Performance</h3>
+          <p>Revenue generated each day during the selected period.</p>
+        </div>
+      </div>
+
+      @if (dailySales().length > 0) {
+        <div class="sales-chart">
+          <div class="chart-y-label">
+            <span>Revenue</span>
+          </div>
+
+          <div class="chart-columns">
+            @for (item of dailySales(); track item._id) {
+              <div class="chart-column">
+                <div class="chart-value">
+                  ₹{{ item.revenue | number:'1.0-0' }}
+                </div>
+
+                <div class="chart-bar-area">
+                  <div
+                    class="chart-bar"
+                    [style.height.%]="getDailyBarHeight(item.revenue)"
+                    [title]="'Revenue: ₹' + item.revenue">
+                  </div>
+                </div>
+
+                <span class="chart-date">{{ item._id }}</span>
+                <small>{{ item.orders }} orders</small>
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="empty-report">
+          <p>No daily sales data available for this period.</p>
+        </div>
+      }
+    </div>
+
+    <!-- ORDER STATUS AND PAYMENT -->
+    <div class="report-two-columns">
+
+      <!-- ORDER STATUS -->
+      <div class="report-section">
+        <div class="section-heading">
+          <div>
+            <h3>Order Status Report</h3>
+            <p>Distribution of orders by status.</p>
+          </div>
+        </div>
+
+        @if (statusSummary().length > 0) {
+          <div class="report-list">
+            @for (item of statusSummary(); track item._id) {
+              <div class="report-list-item">
+                <div class="report-list-info">
+                  <strong>{{ getStatusLabel(item._id) }}</strong>
+                  <span>{{ item.count }} orders</span>
+                </div>
+
+                <div class="progress-track">
+                  <div
+                    class="progress-fill"
+                    [style.width.%]="getStatusPercentage(item.count)">
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-report">
+            <p>No order status data available.</p>
+          </div>
+        }
+      </div>
+
+      <!-- PAYMENT SUMMARY -->
+      <div class="report-section">
+        <div class="section-heading">
+          <div>
+            <h3>Payment Summary</h3>
+            <p>Revenue and orders by payment method.</p>
+          </div>
+        </div>
+
+        @if (paymentSummary().length > 0) {
+          <div class="report-list">
+            @for (item of paymentSummary(); track item._id) {
+              <div class="report-list-item">
+                <div class="report-list-info">
+                  <div>
+                    <strong>{{ item._id }}</strong>
+                    <span>{{ item.orders }} orders</span>
+                  </div>
+                  <strong>₹{{ item.revenue | number:'1.0-2' }}</strong>
+                </div>
+
+                <div class="progress-track">
+                  <div
+                    class="progress-fill payment-progress"
+                    [style.width.%]="getPaymentPercentage(item.orders)">
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-report">
+            <p>No payment data available.</p>
+          </div>
+        }
+      </div>
+
+    </div>
+
+    <!-- TOP SELLING PRODUCTS -->
+    <div class="report-section">
+      <div class="section-heading">
+        <div>
+          <h3>Top Selling Products</h3>
+          <p>Best-performing products ranked by sales revenue.</p>
+        </div>
+      </div>
+
+      @if (topProducts().length > 0) {
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Weight</th>
+                <th>Quantity Sold</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (product of topProducts(); track product.productId) {
+                <tr>
+                  <td class="product-name">{{ product.name }}</td>
+                  <td>{{ product.weight }}</td>
+                  <td>{{ product.quantitySold }}</td>
+                  <td class="product-revenue">
+                    ₹{{ product.revenue | number:'1.0-2' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-report">
+          <p>No product sales available for this period.</p>
+        </div>
+      }
+    </div>
+
+    <!-- ================================= -->
+    <!-- 1. SALES ANALYTICS -->
+    <!-- ================================= -->
+
+    <div class="report-section analytics-section">
+      <div class="section-heading">
+        <div>
+          <h3>Sales Analytics</h3>
+          <p>Category-wise product sales performance.</p>
+        </div>
+        <span class="analytics-badge">SALES</span>
+      </div>
+
+      <div class="analytics-highlight">
+        <div>
+          <span>Total Category Revenue</span>
+          <h2>₹{{ totalCategoryRevenue() | number:'1.0-2' }}</h2>
+        </div>
+        <span class="analytics-icon">₹</span>
+      </div>
+
+      @if (categorySales().length > 0) {
+        <div class="category-sales-list">
+          @for (item of categorySales(); track item.category) {
+            <div class="category-sales-item">
+              <div class="category-sales-info">
+                <div>
+                  <strong>{{ item.category }}</strong>
+                  <small>
+                    {{ item.quantitySold }} units sold ·
+                    {{ item.products }} products
+                  </small>
+                </div>
+                <strong>₹{{ item.revenue | number:'1.0-2' }}</strong>
+              </div>
+
+              <div class="progress-track">
+                <div
+                  class="progress-fill category-progress"
+                  [style.width.%]="getCategoryPercentage(item.revenue)">
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-report">
+          <p>No category sales available.</p>
+        </div>
+      }
+    </div>
+
+    <!-- ================================= -->
+    <!-- 2. PRODUCT ANALYTICS -->
+    <!-- ================================= -->
+
+    <div class="report-section analytics-section">
+      <div class="section-heading">
+        <div>
+          <h3>Product Analytics</h3>
+          <p>Product performance and slow-moving products.</p>
+        </div>
+        <span class="analytics-badge">PRODUCTS</span>
+      </div>
+
+      <div class="mini-stats-grid">
+        <div class="mini-stat">
+          <span>Product Variants Sold</span>
+          <strong>{{ totalProductsSold() }}</strong>
+        </div>
+
+        <div class="mini-stat">
+          <span>Total Units Sold</span>
+          <strong>{{ totalQuantitySold() }}</strong>
+        </div>
+
+        <div class="mini-stat">
+          <span>Top Product Entries</span>
+          <strong>{{ topProducts().length }}</strong>
+        </div>
+      </div>
+
+      <div class="subsection-heading">
+        <h4>Slow-Moving Products</h4>
+        <p>Five active products with the lowest sales in this period.</p>
+      </div>
+
+      @if (slowMovingProducts().length > 0) {
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Weight</th>
+                <th>Stock</th>
+                <th>Units Sold</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (product of slowMovingProducts(); track product.productId) {
+                <tr>
+                  <td class="product-name">{{ product.name }}</td>
+                  <td>{{ product.category }}</td>
+                  <td>{{ product.weight }}</td>
+                  <td>{{ product.stock }}</td>
+                  <td>
+                    <span class="quantity-pill">
+                      {{ product.quantitySold }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-report">
+          <p>No slow-moving product data available.</p>
+        </div>
+      }
+    </div>
+
+    <!-- ================================= -->
+    <!-- 3. CUSTOMER ANALYTICS -->
+    <!-- ================================= -->
+
+    <div class="report-section analytics-section">
+      <div class="section-heading">
+        <div>
+          <h3>Customer Analytics</h3>
+          <p>Customer acquisition and repeat purchase performance.</p>
+        </div>
+        <span class="analytics-badge">CUSTOMERS</span>
+      </div>
+
+      <div class="mini-stats-grid">
+        <div class="mini-stat">
+          <span>Total Customers</span>
+          <strong>{{ customerAnalytics()?.totalCustomers ?? 0 }}</strong>
+        </div>
+
+        <div class="mini-stat">
+          <span>New Registrations</span>
+          <strong>{{ newCustomers() }}</strong>
+        </div>
+
+        <div class="mini-stat">
+          <span>Repeat Customers</span>
+          <strong>{{ repeatCustomers() }}</strong>
+        </div>
+
+        <div class="mini-stat">
+          <span>Single-Order Customers</span>
+          <strong>{{ singleOrderCustomers() }}</strong>
+        </div>
+      </div>
+
+      <div class="customer-distribution">
+        <div class="customer-distribution-heading">
+          <strong>Customer Distribution</strong>
+          <span>{{ customerAnalytics()?.totalCustomers ?? 0 }} customers</span>
+        </div>
+
+        <div class="customer-bar">
+          <div
+            class="customer-bar-new"
+            [style.width.%]="getCustomerPercentage(singleOrderCustomers())">
+          </div>
+
+          <div
+            class="customer-bar-repeat"
+            [style.width.%]="getCustomerPercentage(repeatCustomers())">
+          </div>
+        </div>
+
+        <div class="customer-legend">
+          <span>
+            <i class="legend-dot new-dot"></i>
+            Single-order
+          </span>
+          <span>
+            <i class="legend-dot repeat-dot"></i>
+            Repeat
+          </span>
+        </div>
+      </div>
+
+      <div class="subsection-heading">
+        <h4>Top Customers</h4>
+        <p>Customers ranked by non-cancelled order spending.</p>
+      </div>
+
+      @if (topCustomers().length > 0) {
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer ID</th>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Orders</th>
+                <th>Total Spent</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (customer of topCustomers(); track customer.uniqueUserId || customer.mobile) {
+                <tr>
+                  <td>{{ customer.uniqueUserId || '-' }}</td>
+                  <td class="product-name">{{ customer.name }}</td>
+                  <td>{{ customer.mobile }}</td>
+                  <td>{{ customer.totalOrders }}</td>
+                  <td class="product-revenue">
+                    ₹{{ customer.totalSpent | number:'1.0-2' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-report">
+          <p>No customer purchase data available.</p>
+        </div>
+      }
+    </div>
+
+    <!-- ================================= -->
+    <!-- 4. INVENTORY ANALYTICS -->
+    <!-- ================================= -->
+
+    <div class="report-section analytics-section">
+      <div class="section-heading">
+        <div>
+          <h3>Inventory Analytics</h3>
+          <p>Current product stock and inventory valuation.</p>
+        </div>
+        <span class="analytics-badge">INVENTORY</span>
+      </div>
+
+      <div class="mini-stats-grid">
+        <div class="mini-stat">
+          <span>Active Products</span>
+          <strong>{{ inventoryAnalytics()?.activeProducts ?? 0 }}</strong>
+        </div>
+
+        <div class="mini-stat">
+          <span>Total Stock Units</span>
+          <strong>{{ totalStockUnits() }}</strong>
+        </div>
+
+        <div class="mini-stat warning-stat">
+          <span>Low Stock</span>
+          <strong>{{ inventoryAnalytics()?.lowStockCount ?? 0 }}</strong>
+        </div>
+
+        <div class="mini-stat danger-stat">
+          <span>Out of Stock</span>
+          <strong>{{ inventoryAnalytics()?.outOfStockCount ?? 0 }}</strong>
+        </div>
+      </div>
+
+      <div class="inventory-valuation">
+        <div>
+          <span>Current Inventory Selling-Price Valuation</span>
+          <h2>₹{{ stockValuation() | number:'1.0-2' }}</h2>
+          <small>Current stock × current selling price</small>
+        </div>
+        <span class="analytics-icon">▤</span>
+      </div>
+
+      <div class="subsection-heading">
+        <h4>Low Stock Products</h4>
+        <p>Active products with five or fewer units available.</p>
+      </div>
+
+      @if (lowStockProducts().length > 0) {
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Weight</th>
+                <th>Available Stock</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (product of lowStockProducts(); track product.productId) {
+                <tr>
+                  <td class="product-name">{{ product.name }}</td>
+                  <td>{{ product.category }}</td>
+                  <td>{{ product.weight }}</td>
+                  <td>{{ product.stock }}</td>
+                  <td>
+                    <span class="stock-status low-stock">Low Stock</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-report">
+          <p>No low-stock products.</p>
+        </div>
+      }
+
+      <div class="subsection-heading">
+        <h4>Out of Stock Products</h4>
+        <p>Active products with zero available units.</p>
+      </div>
+
+      @if (outOfStockProducts().length > 0) {
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Weight</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (product of outOfStockProducts(); track product.productId) {
+                <tr>
+                  <td class="product-name">{{ product.name }}</td>
+                  <td>{{ product.category }}</td>
+                  <td>{{ product.weight }}</td>
+                  <td>
+                    <span class="stock-status out-stock">Out of Stock</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-report">
+          <p>No out-of-stock products.</p>
+        </div>
+      }
+    </div>
+
+    <!-- ================================= -->
+    <!-- 5. FINANCIAL ANALYTICS -->
+    <!-- ================================= -->
+
+    <div class="report-section analytics-section">
+      <div class="section-heading">
+        <div>
+          <h3>Financial Analytics</h3>
+          <p>Revenue, discounts and order charges.</p>
+        </div>
+        <span class="analytics-badge">FINANCIAL</span>
+      </div>
+
+      @if (financialAnalytics(); as financial) {
+        <div class="financial-main-card">
+          <span>Total Revenue</span>
+          <h2>₹{{ financial.totalRevenue | number:'1.0-2' }}</h2>
+          <small>{{ financial.totalOrders }} non-cancelled orders</small>
+        </div>
+
+        <div class="financial-grid">
+          <div class="financial-item">
+            <span>Product Sales</span>
+            <strong>₹{{ financial.productSales | number:'1.0-2' }}</strong>
+          </div>
+
+          <div class="financial-item">
+            <span>Original Delivery Charges</span>
+            <strong>₹{{ financial.deliveryBaseCharges | number:'1.0-2' }}</strong>
+          </div>
+
+          <div class="financial-item discount-item">
+            <span>Delivery Discounts</span>
+            <strong>-₹{{ financial.deliveryDiscounts | number:'1.0-2' }}</strong>
+          </div>
+
+          <div class="financial-item">
+            <span>Actual Delivery Charges</span>
+            <strong>₹{{ financial.deliveryCharges | number:'1.0-2' }}</strong>
+          </div>
+
+          <div class="financial-item">
+            <span>Handling Charges</span>
+            <strong>₹{{ financial.handlingCharges | number:'1.0-2' }}</strong>
+          </div>
+        </div>
+
+        <div class="profit-notice">
+          <span>ⓘ</span>
+          <div>
+            <strong>Profit calculation not available</strong>
+            <p>{{ financial.profitMessage }}</p>
+            <small>
+              Add product purchase cost to calculate actual gross profit.
+            </small>
+          </div>
+        </div>
+      } @else {
+        <div class="empty-report">
+          <p>Financial analytics are not available.</p>
+        </div>
+      }
+    </div>
+
+  }
+
+  <!-- NO REPORT DATA -->
+  @if (!isLoading() && !reports()) {
+    <div class="empty-report">
+      <h3>No reports loaded</h3>
+      <p>Select a date range and click Apply Filter to load reports.</p>
+      <button type="button" class="apply-filter-btn" (click)="loadReports()">
+        Load Reports
+      </button>
+    </div>
+  }
+
+</section>

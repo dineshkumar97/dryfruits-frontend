@@ -1,23 +1,19 @@
 
 .orders-page {
   width: 100%;
-    min-height: 70vh;
-    padding: 85px 0px;
-    box-sizing: border-box;
-    position: relative;
-    z-index: 1;
+  min-height: 70vh;
+  padding: 85px 16px 60px;
   background: #fffdf8;
-
+  box-sizing: border-box;
 }
 
 .container {
   width: 100%;
   max-width: 1050px;
   margin: 0 auto;
-  min-width: 0;
 }
 
-/* HEADING */
+/* PAGE HEADING */
 .orders-heading {
   margin-bottom: 32px;
 
@@ -53,7 +49,6 @@
   background: #fff;
   border: 1px solid #eee5d6;
   border-radius: 14px;
-  box-sizing: border-box;
   box-shadow: 0 4px 16px rgba(35, 55, 40, 0.04);
 }
 
@@ -72,11 +67,15 @@
   letter-spacing: 1.2px;
 }
 
-.order-heading-info h3 {
-  color: #173d2c;
-  margin: 7px 0;
-  font-size: 18px;
-  overflow-wrap: anywhere;
+.order-heading-info {
+  min-width: 0;
+
+  h3 {
+    color: #173d2c;
+    margin: 7px 0;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
 }
 
 .order-date {
@@ -84,31 +83,37 @@
   font-size: 14px;
 }
 
-/* STATUS */
-.status {
-  flex-shrink: 0;
-  padding: 8px 13px;
-  border-radius: 20px;
-  background: #f1eee5;
-  color: #69572d;
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
+/* ORDER STATUS */
+.status-label {
+  &.confirmed {
+    background: #eaf2ff;
+    color: #285a9c;
+  }
 
-.status-confirmed {
-  background: #e7f2e9;
-  color: #26713e;
-}
+  &.processing {
+    background: #fff4df;
+    color: #a36b12;
+  }
 
-.status-cancelled {
-  background: #fae9e7;
-  color: #b33a32;
-}
+  &.shipped {
+    background: #eeeaff;
+    color: #6550a4;
+  }
 
-.status-delivered {
-  background: #e7f0f8;
-  color: #28628e;
+  &.out-for-delivery {
+    background: #e8f5f4;
+    color: #24736c;
+  }
+
+  &.delivered {
+    background: #e6f5e9;
+    color: #176b3a;
+  }
+
+  &.cancelled {
+    background: #fff0ef;
+    color: #b33a35;
+  }
 }
 
 /* ORDER SUMMARY */
@@ -135,6 +140,7 @@
   strong {
     color: #243b2e;
     font-size: 14px;
+    overflow-wrap: anywhere;
   }
 
   .order-total {
@@ -174,7 +180,7 @@
   }
 }
 
-/* EXPANDED DETAILS */
+/* ORDER DETAILS */
 .order-details {
   margin-top: 25px;
   padding-top: 5px;
@@ -191,7 +197,7 @@
   }
 }
 
-/* DELIVERY DETAILS */
+/* CUSTOMER AND DELIVERY DETAILS */
 .delivery-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -216,7 +222,7 @@
   }
 }
 
-/* ORDERED PRODUCTS */
+/* PRODUCTS */
 .ordered-products {
   display: grid;
   gap: 18px;
@@ -283,47 +289,143 @@
   color: #173d2c;
   font-size: 14px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
-/* PRICE DETAILS */
-.price-section {
+/* BILL DETAILS */
+.bill-details {
+  width: 100%;
   max-width: 420px;
-  margin-left: auto;
-  border-bottom: 0;
+  margin: 24px 0 0 auto;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #eee9df;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(35, 55, 40, 0.035);
 }
 
-.price-row {
+.bill-heading {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+
+  h4 {
+    margin: 5px 0 0;
+    color: #173d2c;
+    font-size: 19px;
+    font-weight: 700;
+  }
+}
+
+.bill-label {
+  color: #b18a3c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.bill-icon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #f6f2e8;
+  color: #a47d34;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.bill-row {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 15px;
-  margin-bottom: 13px;
-  color: #777;
-  font-size: 16px;
+  margin-bottom: 18px;
 
-  strong {
-    color: #394b40;
+  > span {
+    color: #777;
+    font-size: 14px;
+  }
+
+  > strong {
+    color: #292929;
+    font-size: 14px;
   }
 }
 
-.discount-row {
-  color: #36834b;
+.bill-values {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: right;
+
+  del {
+    color: #aaa;
+    font-size: 13px;
+  }
 
   strong {
-    color: #36834b;
+    color: #292929;
+    font-size: 14px;
+  }
+
+  .free-text {
+    color: #268044;
+    font-weight: 700;
   }
 }
 
-.final-total {
-  margin-top: 17px;
-  padding-top: 15px;
-  border-top: 1px solid #e9e2d5;
-  color: #173d2c;
-  font-size: 15px;
-  font-weight: 700;
+.savings-row {
+  > span,
+  > strong {
+    color: #268044;
+    font-weight: 600;
+  }
+}
+
+.grand-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px dashed #d9d2c4;
+
+  span {
+    color: #173d2c;
+    font-size: 16px;
+    font-weight: 700;
+  }
 
   strong {
     color: #173d2c;
-    font-size: 18px;
+    font-size: 23px;
+    font-weight: 800;
+  }
+}
+
+.total-savings-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 13px 8px;
+  border-radius: 9px;
+  background: #f0f7ed;
+  color: #26763d;
+  text-align: center;
+
+  span {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  strong {
+    font-size: 13px;
   }
 }
 
@@ -409,13 +511,18 @@
     color: white;
     text-decoration: none;
     border-radius: 8px;
+    transition: background 0.2s ease;
+
+    &:hover {
+      background: #24543d;
+    }
   }
 }
 
 /* TABLET */
 @media (max-width: 768px) {
   .orders-page {
-    padding: 35px 16px 60px;
+    padding-top: 35px;
   }
 
   .order-card {
@@ -442,13 +549,13 @@
     font-size: 15px;
   }
 
-  .status {
+  .status-label {
     padding: 7px 9px;
     font-size: 10px;
   }
 
   .order-summary {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 18px 10px;
   }
 
@@ -476,21 +583,53 @@
   }
 
   .item-total {
-    font-size: 14px;
+    font-size: 13px;
   }
 
-  .price-section {
+  .bill-details {
     max-width: 100%;
+    margin-left: 0;
+    padding: 16px;
+  }
+
+  .grand-total strong {
+    font-size: 21px;
   }
 }
 
+/* SMALL MOBILE */
 @media (max-width: 360px) {
   .order-header {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .status {
+  .status-label {
     align-self: flex-start;
   }
+
+  .ordered-product {
+    flex-wrap: wrap;
+  }
+
+  .item-total {
+    margin-left: 75px;
+  }
+
+  .bill-row {
+    gap: 8px;
+  }
+}
+
+.status-label,
+.modal-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+  background: #f1f2ed;
+  color: #59645c;
 }

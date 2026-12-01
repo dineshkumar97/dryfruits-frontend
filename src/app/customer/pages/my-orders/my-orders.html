@@ -1,6 +1,5 @@
 
 <section class="orders-page">
-
   <div class="container">
 
     <!-- PAGE HEADING -->
@@ -14,38 +13,31 @@
 
     <!-- LOADING -->
     @if (isLoading()) {
-
       <div class="orders-loading">
         <div class="loader"></div>
         <p>Loading your orders...</p>
       </div>
-
     }
 
     <!-- ERROR -->
     @else if (errorMessage()) {
-
       <div class="orders-error">
         <p>{{ errorMessage() }}</p>
         <button type="button" (click)="loadOrders()">
           Try Again
         </button>
       </div>
-
     }
 
     <!-- ORDERS -->
     @else if (orders().length > 0) {
-
       <div class="orders-list">
 
         @for (order of orders(); track order.orderId) {
-
           <article class="order-card">
 
             <!-- ORDER HEADER -->
             <div class="order-header">
-
               <div class="order-heading-info">
                 <span class="order-label">ORDER NUMBER</span>
                 <h3>{{ order.orderId }}</h3>
@@ -54,18 +46,15 @@
                 </span>
               </div>
 
-              <span class="status"
-                [class.status-confirmed]="order.status === 'Confirmed'"
-                [class.status-cancelled]="order.status === 'Cancelled'"
-                [class.status-delivered]="order.status === 'Delivered'">
+              <span
+                class="status-label"
+                [ngClass]="getStatusClass(order.status)">
                 {{ order.status }}
               </span>
-
             </div>
 
             <!-- ORDER SUMMARY -->
             <div class="order-summary">
-
               <div class="summary-item">
                 <span>Payment Method</span>
                 <strong>{{ getPaymentMethod(order.paymentMethod) }}</strong>
@@ -82,7 +71,6 @@
                   ₹{{ order.totalAmount }}
                 </strong>
               </div>
-
             </div>
 
             <!-- EXPAND BUTTON -->
@@ -98,21 +86,17 @@
               <span [class.rotated]="isOrderExpanded(order.orderId)">
                 ▾
               </span>
-
             </button>
 
             <!-- EXPANDED DETAILS -->
             @if (isOrderExpanded(order.orderId)) {
-
               <div class="order-details">
 
-                <!-- DELIVERY DETAILS -->
+                <!-- CUSTOMER DETAILS -->
                 <div class="details-section">
-
-                  <h4>Delivery Details</h4>
+                  <h4>Customer Details</h4>
 
                   <div class="delivery-grid">
-
                     <div>
                       <span>Name</span>
                       <strong>{{ order.customer.name }}</strong>
@@ -142,20 +126,36 @@
                       <span>Pincode</span>
                       <strong>{{ order.customer.pincode }}</strong>
                     </div>
-
                   </div>
+                </div>
 
+                <!-- DELIVERY PERSON DETAILS -->
+                <div class="details-section">
+                  <h4>Delivery Person Details</h4>
+
+                  <div class="delivery-grid">
+                    <div>
+                      <span>Delivery Person Name</span>
+                      <strong>
+                        {{ order.customer.deliveryPersonName || 'Not provided' }}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>Delivery Phone Number</span>
+                      <strong>
+                        {{ order.customer.deliveryPhone || 'Not provided' }}
+                      </strong>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- ORDERED PRODUCTS -->
                 <div class="details-section">
-
                   <h4>Ordered Products</h4>
 
                   <div class="ordered-products">
-
                     @for (item of order.items; track $index) {
-
                       <div class="ordered-product">
 
                         <img
@@ -170,9 +170,7 @@
                           <span>Quantity: {{ item.quantity }} packs</span>
 
                           <div class="product-price">
-                            <strong>
-                              ₹{{ item.price }}
-                            </strong>
+                            <strong>₹{{ item.price }}</strong>
 
                             @if (item.oldPrice && item.oldPrice > item.price) {
                               <del>₹{{ item.oldPrice }}</del>
@@ -190,52 +188,94 @@
                         <strong class="item-total">
                           ₹{{ getItemTotal(item.price, item.quantity) }}
                         </strong>
-
                       </div>
-
                     }
-
                   </div>
-
                 </div>
 
-                <!-- PRICE DETAILS -->
-                <div class="details-section price-section">
-
-                  <h4>Price Details</h4>
-
-                  <div class="price-row">
-                    <span>Original Price</span>
-                    <strong>₹{{ getOriginalTotal(order) }}</strong>
+                <!-- BILL DETAILS -->
+                <div class="details-section bill-details">
+                  <div class="bill-heading">
+                    <div>
+                      <span class="bill-label">ORDER SUMMARY</span>
+                      <h4>Bill Details</h4>
+                    </div>
+                    <span class="bill-icon">₹</span>
                   </div>
 
-                  <div class="price-row discount-row">
-                    <span>Total Savings</span>
+                  <!-- ITEMS TOTAL -->
+                  <div class="bill-row">
+                    <span>Items total</span>
+
+                    <div class="bill-values">
+                      @if (getOriginalTotal(order) > order.subtotal) {
+                        <del>₹{{ getOriginalTotal(order) }}</del>
+                      }
+                      <strong>₹{{ order.subtotal }}</strong>
+                    </div>
+                  </div>
+
+                  <!-- PRODUCT SAVINGS -->
+                  <div class="bill-row savings-row">
+                    <span>Saved on items</span>
                     <strong>-₹{{ getTotalDiscount(order) }}</strong>
                   </div>
 
-                  <div class="price-row final-total">
-                    <span>Total Amount</span>
-                    <strong>₹{{ order.subtotal }}</strong>
+                  <!-- DELIVERY CHARGE -->
+                  <div class="bill-row">
+                    <span>Delivery charge</span>
+
+                    <div class="bill-values">
+                      @if ((order.deliveryBaseCharge ?? 0) > (order.deliveryCharge ?? 0)) {
+                        <del>₹{{ order.deliveryBaseCharge ?? 0 }}</del>
+                      }
+
+                      @if ((order.deliveryCharge ?? 0) === 0) {
+                        <strong class="free-text">FREE</strong>
+                      } @else {
+                        <strong>₹{{ order.deliveryCharge }}</strong>
+                      }
+                    </div>
                   </div>
 
+                  <!-- DELIVERY SAVINGS -->
+                  @if ((order.deliveryDiscount ?? 0) > 0) {
+                    <div class="bill-row savings-row">
+                      <span>Delivery discount</span>
+                      <strong>-₹{{ order.deliveryDiscount }}</strong>
+                    </div>
+                  }
+
+                  <!-- HANDLING CHARGE -->
+                  <div class="bill-row">
+                    <span>Handling charge</span>
+                    <strong>₹{{ order.handlingCharge ?? 0 }}</strong>
+                  </div>
+
+                  <!-- GRAND TOTAL -->
+                  <div class="grand-total">
+                    <span>Grand Total</span>
+                    <strong>₹{{ order.totalAmount }}</strong>
+                  </div>
+
+                  <!-- TOTAL SAVINGS -->
+                  <div class="total-savings-banner">
+                    <span>✓</span>
+                    <strong>
+                      Your total savings ₹{{ getTotalDiscount(order) + (order.deliveryDiscount ?? 0) }}
+                    </strong>
+                  </div>
                 </div>
 
               </div>
-
             }
-
           </article>
-
         }
-
       </div>
-
     }
 
     <!-- EMPTY ORDERS -->
     @else {
-
       <div class="empty-orders">
         <div class="empty-icon">🛍️</div>
         <h2>No Orders Yet</h2>
@@ -245,9 +285,7 @@
         </p>
         <a routerLink="/products">Start Shopping</a>
       </div>
-
     }
 
   </div>
-
 </section>

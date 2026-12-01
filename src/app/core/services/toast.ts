@@ -27,7 +27,7 @@ export class Toast {
 
     setTimeout(() => {
       this.remove(id);
-    }, 3000);
+    }, 6000);
   }
 
   success(message: string): void {

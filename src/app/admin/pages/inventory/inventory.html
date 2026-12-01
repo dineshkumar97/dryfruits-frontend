@@ -1,82 +1,720 @@
+<div class="inventory-page">
 
-<section class="inventory-page">
-
-  <!-- PAGE HEADING -->
-  <div class="inventory-heading">
-
+  <!-- PAGE HEADER -->
+  <div class="page-header">
     <div>
-      <span class="section-label">STORE MANAGEMENT</span>
-      <h2>Inventory</h2>
-      <p>Monitor product stock and manage availability.</p>
+      <h1>Inventory Management</h1>
+      <p>Manage products, raw materials, purchases and packaging.</p>
+      <p>Products loaded: {{ products().length }}</p>
     </div>
 
-    <button
-      type="button"
-      class="refresh-btn"
-      (click)="loadProducts()">
-      ↻ Refresh Inventory
-    </button>
+    <div class="header-actions">
+      <button type="button" class="refresh-btn" (click)="toggleAllSections()">
+        {{ allSectionsExpanded() ? '− Collapse All' : '+ Expand All' }}
+      </button>
 
+      <button type="button" class="refresh-btn" (click)="refreshInventory()"
+        [disabled]="isLoading() || isBulkStockLoading()">
+        ↻ Refresh Inventory
+      </button>
+    </div>
   </div>
 
-  <!-- SUMMARY CARDS -->
-  <div class="inventory-summary">
+  <!-- INVENTORY SUMMARY -->
+  <section class="inventory-summary">
 
     <div class="summary-card">
-      <span>Total Products</span>
-      <strong>{{ totalProducts() }}</strong>
-    </div>
-
-    <div class="summary-card">
-      <span>Total Stock Units</span>
-      <strong>{{ totalStock() }}</strong>
-    </div>
-
-    <div class="summary-card low-stock-card">
-      <span>Low Stock Products</span>
-      <strong>{{ lowStockCount() }}</strong>
-    </div>
-
-    <div class="summary-card out-stock-card">
-      <span>Out of Stock</span>
-      <strong>{{ outOfStockCount() }}</strong>
-    </div>
-
-  </div>
-
-  <!-- SUCCESS MESSAGE -->
-  @if (successMessage()) {
-    <div class="success-message">
-      {{ successMessage() }}
-    </div>
-  }
-
-  <!-- INVENTORY LIST -->
-  <div class="inventory-list-card">
-
-    <div class="list-heading">
+      <div class="summary-icon">📦</div>
       <div>
-        <h3>Stock Overview</h3>
-        <p>{{ filteredProducts().length }} products found</p>
+        <span>Total Products</span>
+        <h2>{{ totalProducts() }}</h2>
       </div>
     </div>
+
+    <div class="summary-card">
+      <div class="summary-icon">🛍️</div>
+      <div>
+        <span>Total Packed Stock</span>
+        <h2>{{ totalStock() }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card warning-card">
+      <div class="summary-icon">⚠️</div>
+      <div>
+        <span>Low Stock</span>
+        <h2>{{ lowStockCount() }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card danger-card">
+      <div class="summary-icon">❌</div>
+      <div>
+        <span>Out of Stock</span>
+        <h2>{{ outOfStockCount() }}</h2>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- RECORD BULK PURCHASE -->
+  <section class="inventory-section">
+
+    <div class="section-header">
+      <div>
+        <h2>
+          @if (editingPurchaseId()) {
+          Edit Bulk Purchase
+          } @else {
+          Record Bulk Purchase
+          }
+        </h2>
+
+        <p>
+          @if (editingPurchaseId()) {
+          Update the existing purchase details.
+          } @else {
+          Add raw dry fruits purchased from suppliers.
+          }
+        </p>
+      </div>
+
+      <div class="section-actions">
+        @if (editingPurchaseId()) {
+        <span class="edit-status">EDIT MODE</span>
+        }
+
+        <button type="button" class="collapse-btn" (click)="toggleSection('bulkPurchase')"
+          [attr.aria-expanded]="sectionsExpanded().bulkPurchase">
+          {{ sectionsExpanded().bulkPurchase ? '− Collapse' : '+ Expand' }}
+        </button>
+      </div>
+    </div>
+
+    @if (sectionsExpanded().bulkPurchase) {
+
+    <form [formGroup]="bulkPurchaseForm" (ngSubmit)="createBulkPurchase()" class="inventory-form">
+
+      <div class="form-grid">
+
+        <!-- PRODUCT -->
+        <div class="form-group">
+          <label for="purchaseProduct">
+            Product <span class="required">*</span>
+          </label>
+
+          <select id="purchaseProduct" formControlName="productId" [disabled]="!!editingPurchaseId()">
+
+            <option value="">Select Product</option>
+
+            @for (product of rawPurchaseProducts(); track product.mongoId) {
+            <option [value]="product.mongoId">
+              {{ product.name }} ({{ product.category }})
+            </option>
+            }
+
+          </select>
+
+          @if (
+          bulkPurchaseForm.controls.productId.touched &&
+          bulkPurchaseForm.controls.productId.hasError('required')
+          ) {
+          <small class="form-error">
+            Please select a product.
+          </small>
+          }
+
+          @if (isLoading()) {
+          <small class="field-hint">Loading products...</small>
+          } @else if (rawPurchaseProducts().length === 0) {
+          <small class="form-error">
+            No products available. Please check product loading.
+          </small>
+          }
+        </div>
+
+        <!-- SUPPLIER -->
+        <div class="form-group">
+          <label for="supplierName">Supplier Name</label>
+
+          <input id="supplierName" type="text" formControlName="supplierName" maxlength="100"
+            placeholder="Enter supplier name (optional)">
+
+          @if (
+          bulkPurchaseForm.controls.supplierName.touched &&
+          bulkPurchaseForm.controls.supplierName.hasError('maxlength')
+          ) {
+          <small class="form-error">
+            Supplier name cannot exceed 100 characters.
+          </small>
+          }
+        </div>
+
+        <!-- QUANTITY -->
+        <div class="form-group">
+          <label for="quantityKg">
+            Quantity (KG) <span class="required">*</span>
+          </label>
+
+          <input id="quantityKg" type="number" formControlName="quantityKg" min="0.001" step="0.001"
+            placeholder="Enter quantity in KG">
+
+          @if (
+          bulkPurchaseForm.controls.quantityKg.touched &&
+          bulkPurchaseForm.controls.quantityKg.invalid
+          ) {
+          <small class="form-error">
+            Enter a quantity greater than zero.
+          </small>
+          }
+        </div>
+
+        <!-- TOTAL COST -->
+        <div class="form-group">
+          <label for="totalPurchaseCost">
+            Total Purchase Cost (₹) <span class="required">*</span>
+          </label>
+
+          <input id="totalPurchaseCost" type="number" formControlName="totalPurchaseCost" min="0.01" step="0.01"
+            placeholder="Enter total purchase cost">
+
+          @if (
+          bulkPurchaseForm.controls.totalPurchaseCost.touched &&
+          bulkPurchaseForm.controls.totalPurchaseCost.invalid
+          ) {
+          <small class="form-error">
+            Enter a purchase cost greater than zero.
+          </small>
+          }
+        </div>
+
+        <!-- PURCHASE DATE -->
+        <div class="form-group">
+          <label for="purchaseDate">
+            Purchase Date <span class="required">*</span>
+          </label>
+
+          <input id="purchaseDate" type="date" formControlName="purchaseDate">
+
+          @if (
+          bulkPurchaseForm.controls.purchaseDate.touched &&
+          bulkPurchaseForm.controls.purchaseDate.invalid
+          ) {
+          <small class="form-error">
+            Please select a purchase date.
+          </small>
+          }
+        </div>
+
+        <!-- NOTES -->
+        <div class="form-group full-width">
+          <label for="purchaseNotes">Notes</label>
+
+
+          <textarea id="purchaseNotes" formControlName="notes" rows="3" maxlength="500"
+            placeholder="Additional purchase details (optional)"></textarea>
+          <small class="field-hint">
+            Maximum 500 characters.
+          </small>
+        </div>
+
+      </div>
+
+      <!-- PURCHASE CALCULATION -->
+      @if (purchaseQuantityKg() > 0 && purchaseTotalCost() > 0) {
+      <div class="purchase-calculation">
+
+        <div class="calculation-item">
+          <span>Purchase Quantity</span>
+          <strong>
+            {{ purchaseQuantityKg() | number:'1.2-3' }} KG
+          </strong>
+        </div>
+
+        <div class="calculation-item">
+          <span>Cost Per Gram</span>
+          <strong>
+            ₹{{ estimatedPurchaseCostPerGram() | number:'1.2-4' }}
+          </strong>
+        </div>
+
+        <div class="calculation-item">
+          <span>Total Purchase Cost</span>
+          <strong>
+            ₹{{ purchaseTotalCost() | number:'1.2-2' }}
+          </strong>
+        </div>
+
+      </div>
+      }
+
+      <!-- FORM ACTIONS -->
+      <div class="form-actions">
+
+        @if (editingPurchaseId()) {
+
+        <button type="submit" class="primary-btn" [disabled]="
+                bulkPurchaseForm.invalid ||
+                isPurchaseUpdating() ||
+                isBulkPurchaseSaving()
+              ">
+
+          @if (isPurchaseUpdating()) {
+          Updating Purchase...
+          } @else {
+          ✓ Save Changes
+          }
+
+        </button>
+
+        <button type="button" class="secondary-btn" (click)="cancelPurchaseEdit()" [disabled]="isPurchaseUpdating()">
+          Cancel Edit
+        </button>
+
+        } @else {
+
+        <button type="submit" class="primary-btn" [disabled]="
+                bulkPurchaseForm.invalid ||
+                !selectedPurchaseProduct() ||
+                isBulkPurchaseSaving()
+              ">
+
+          @if (isBulkPurchaseSaving()) {
+          Saving Purchase...
+          } @else {
+          + Record Purchase
+          }
+
+        </button>
+
+        }
+
+      </div>
+
+    </form>
+
+    }
+
+  </section>
+  <!-- RAW MATERIAL STOCK -->
+  <section class="inventory-section">
+
+    <div class="section-header">
+      <div>
+        <h2>Raw Material Stock</h2>
+        <p>Available dry fruits before packaging.</p>
+      </div>
+
+      <div class="section-actions">
+        <button type="button" class="refresh-btn" (click)="loadBulkStock()" [disabled]="isBulkStockLoading()">
+          ↻ Refresh
+        </button>
+
+        <button type="button" class="collapse-btn" (click)="toggleSection('rawStock')"
+          [attr.aria-expanded]="sectionsExpanded().rawStock">
+          {{ sectionsExpanded().rawStock ? '− Collapse' : '+ Expand' }}
+        </button>
+      </div>
+    </div>
+
+    @if (sectionsExpanded().rawStock) {
+
+    @if (isBulkStockLoading()) {
+
+    <div class="empty-state">
+      Loading raw material stock...
+    </div>
+
+    } @else if (bulkStocks().length === 0) {
+
+    <div class="empty-state">
+      <div class="empty-icon">📦</div>
+      <h3>No Raw Stock Available</h3>
+      <p>Record your first bulk purchase to add raw material stock.</p>
+    </div>
+
+    } @else {
+
+    <div class="table-wrapper">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Available Stock (KG)</th>
+            <th>Average Cost / Gram</th>
+            <th>Stock Value</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (stock of bulkStocks(); track stock._id) {
+          <tr>
+            <td><strong>{{ stock.productName }}</strong></td>
+            <td>{{ stock.category }}</td>
+            <td>
+              <strong>
+                {{ stock.availableGrams / 1000 | number:'1.2-3' }} KG
+              </strong>
+            </td>
+            <td>
+              ₹{{ stock.averageCostPerGram | number:'1.2-4' }}
+            </td>
+            <td>
+              ₹{{ stock.totalCostValue | number:'1.2-2' }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    }
+
+    }
+
+  </section>
+
+
+
+  <!-- BULK PURCHASE HISTORY -->
+  <section class="inventory-section">
+
+    <div class="section-header">
+      <div>
+        <h2>Bulk Purchase History</h2>
+        <p>View, edit and manage your purchase records.</p>
+      </div>
+
+      <div class="section-actions">
+        <button type="button" class="refresh-btn" (click)="loadBulkPurchases()" [disabled]="isPurchaseHistoryLoading()">
+          ↻ Refresh
+        </button>
+
+        <button type="button" class="collapse-btn" (click)="toggleSection('purchaseHistory')"
+          [attr.aria-expanded]="sectionsExpanded().purchaseHistory">
+          {{ sectionsExpanded().purchaseHistory ? '− Collapse' : '+ Expand' }}
+        </button>
+      </div>
+    </div>
+
+    @if (sectionsExpanded().purchaseHistory) {
+
+    @if (isPurchaseHistoryLoading()) {
+
+    <div class="empty-state">
+      Loading purchase history...
+    </div>
+
+    } @else if (bulkPurchases().length === 0) {
+
+    <div class="empty-state">
+      <div class="empty-icon">🧾</div>
+      <h3>No Purchase History</h3>
+      <p>Your bulk purchases will appear here.</p>
+    </div>
+
+    } @else {
+
+    <div class="table-wrapper">
+      <table class="inventory-table">
+
+        <thead>
+          <tr>
+            <th>Purchase Number</th>
+            <th>Product</th>
+            <th>Supplier</th>
+            <th>Quantity (KG)</th>
+            <th>Total Cost</th>
+            <th>Cost / Gram</th>
+            <th>Purchase Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (purchase of bulkPurchases(); track purchase._id) {
+
+          <tr [class.editing-row]="editingPurchaseId() === purchase._id">
+
+            <td>
+              <strong>{{ purchase.purchaseNumber }}</strong>
+            </td>
+
+            <td>
+              <strong>{{ purchase.productName }}</strong>
+              <small class="sub-text">
+                {{ purchase.category }}
+              </small>
+            </td>
+
+            <td>{{ purchase.supplierName || '—' }}</td>
+
+            <td>
+              <strong>
+                {{ purchase.quantityKg | number:'1.2-3' }} KG
+              </strong>
+            </td>
+
+            <td>
+              <strong>
+                ₹{{ purchase.totalPurchaseCost | number:'1.2-2' }}
+              </strong>
+            </td>
+
+            <td>
+              ₹{{ purchase.costPerGram | number:'1.2-4' }}
+            </td>
+
+            <td>
+              {{ purchase.purchaseDate | date:'dd MMM yyyy' }}
+            </td>
+
+            <td>
+              <div class="table-actions">
+
+                <button type="button" class="edit-btn" (click)="editBulkPurchase(purchase)" [disabled]="
+                          isPurchaseUpdating() ||
+                          isBulkPurchaseSaving() ||
+                          !!deletingPurchaseId()
+                        ">
+                  Edit
+                </button>
+
+                <button type="button" class="delete-btn" (click)="deleteBulkPurchase(purchase)" [disabled]="
+                          deletingPurchaseId() === purchase._id ||
+                          isPurchaseUpdating() ||
+                          isBulkPurchaseSaving()
+                        ">
+
+                  @if (deletingPurchaseId() === purchase._id) {
+                  Deleting...
+                  } @else {
+                  Delete
+                  }
+
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+
+          }
+        </tbody>
+
+      </table>
+    </div>
+
+    }
+
+    }
+
+  </section>
+
+  <!-- PRODUCT PACKAGING -->
+  <section class="inventory-section" id="product-packaging-section">
+
+    <div class="section-header">
+      <div>
+        <h2>Product Packaging</h2>
+        <p>Convert raw materials into saleable product packs.</p>
+      </div>
+
+      <button type="button" class="collapse-btn" (click)="toggleSection('packaging')"
+        [attr.aria-expanded]="sectionsExpanded().packaging">
+        {{ sectionsExpanded().packaging ? '− Collapse' : '+ Expand' }}
+      </button>
+    </div>
+
+    @if (sectionsExpanded().packaging) {
+
+    <form [formGroup]="packagingForm" (ngSubmit)="createPackaging()" class="inventory-form">
+
+      <div class="form-grid">
+
+        <!-- PRODUCT -->
+        <div class="form-group">
+          <label for="packagingProduct">
+            Product <span class="required">*</span>
+          </label>
+
+          <select id="packagingProduct" formControlName="productId">
+
+            <option value="">Select Product</option>
+
+            @for (product of products(); track product.mongoId) {
+            <option [value]="product.mongoId">
+              {{ product.name }} - {{ product.weight }}
+            </option>
+            }
+
+          </select>
+
+          @if (
+          packagingForm.controls.productId.touched &&
+          packagingForm.controls.productId.invalid
+          ) {
+          <small class="form-error">
+            Please select a product.
+          </small>
+          }
+        </div>
+
+        <!-- NUMBER OF PACKS -->
+        <div class="form-group">
+          <label for="numberOfPacks">
+            Number of Packs <span class="required">*</span>
+          </label>
+
+          <input id="numberOfPacks" type="number" formControlName="numberOfPacks" min="1" step="1"
+            placeholder="Enter number of packs">
+
+          @if (
+          packagingForm.controls.numberOfPacks.touched &&
+          packagingForm.controls.numberOfPacks.invalid
+          ) {
+          <small class="form-error">
+            Enter a valid whole number of packs.
+          </small>
+          }
+        </div>
+
+      </div>
+
+      <!-- PACKAGING DETAILS -->
+      @if (selectedPackagingProduct()) {
+
+      <div class="packaging-details">
+
+        <h3>Packaging Details</h3>
+
+        <div class="packaging-info-grid">
+
+          <div class="calculation-item">
+            <span>Selected Product</span>
+            <strong>{{ selectedPackagingProduct()?.name }}</strong>
+          </div>
+
+          <div class="calculation-item">
+            <span>Weight Per Pack</span>
+            <strong>{{ selectedPackagingProduct()?.weight }}</strong>
+          </div>
+
+          <div class="calculation-item">
+            <span>Available Raw Stock</span>
+            <strong>
+              {{ availableBulkGrams() / 1000 | number:'1.2-3' }} KG
+            </strong>
+          </div>
+
+          <div class="calculation-item">
+            <span>Required Raw Stock</span>
+            <strong>
+              {{ requiredGrams() / 1000 | number:'1.2-3' }} KG
+            </strong>
+          </div>
+
+          <div class="calculation-item">
+            <span>Average Raw Cost / Gram</span>
+            <strong>
+              ₹{{ averageCostPerGram() | number:'1.2-4' }}
+            </strong>
+          </div>
+
+          <div class="calculation-item">
+            <span>Estimated Cost Per Pack</span>
+            <strong>
+              ₹{{ estimatedCostPerPack() | number:'1.2-2' }}
+            </strong>
+          </div>
+
+          <div class="calculation-item">
+            <span>Total Packaging Cost</span>
+            <strong>
+              ₹{{ estimatedTotalPackagingCost() | number:'1.2-2' }}
+            </strong>
+          </div>
+
+        </div>
+
+        @if (!selectedBulkStock()) {
+
+        <div class="stock-alert danger-alert">
+          No raw material stock found for this product.
+          Record a bulk purchase first.
+        </div>
+
+        } @else if (!hasEnoughBulkStock()) {
+
+        <div class="stock-alert danger-alert">
+          Insufficient raw material stock.
+          Additional
+          {{ bulkStockShortage() / 1000 | number:'1.2-3' }} KG required.
+        </div>
+
+        } @else {
+
+        <div class="stock-alert success-alert">
+          ✓ Sufficient raw material stock available.
+        </div>
+
+        }
+
+      </div>
+
+      }
+
+      <div class="form-actions">
+        <button type="submit" class="primary-btn" [disabled]="
+              packagingForm.invalid ||
+              isPackagingSaving() ||
+              !selectedPackagingProduct() ||
+              !hasEnoughBulkStock() ||
+              isBulkStockLoading()
+            ">
+
+          @if (isPackagingSaving()) {
+          Processing Packaging...
+          } @else {
+          ✓ Create Packaging Batch
+          }
+
+        </button>
+      </div>
+
+    </form>
+
+    }
+
+  </section>
+
+  <!-- PRODUCT INVENTORY -->
+  <section class="inventory-section">
+
+    <div class="section-header">
+      <div>
+        <h2>Product Inventory</h2>
+        <p>Manage your available packaged products.</p>
+      </div>
+
+      <button type="button" class="collapse-btn" (click)="toggleSection('productInventory')"
+        [attr.aria-expanded]="sectionsExpanded().productInventory">
+        {{ sectionsExpanded().productInventory ? '− Collapse' : '+ Expand' }}
+      </button>
+    </div>
+
+    @if (sectionsExpanded().productInventory) {
 
     <!-- SEARCH AND FILTER -->
     <div class="inventory-toolbar">
 
-      <input
-        type="search"
-        name="search"
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Search product or category...">
+      <input type="search" placeholder="Search product or category..." [value]="searchTerm()"
+        (input)="searchTerm.set($any($event.target).value)">
 
-      <select
-        name="stockFilter"
-        [ngModel]="selectedFilter()"
-        (ngModelChange)="selectedFilter.set($event)">
+      <select [value]="selectedFilter()" (change)="selectedFilter.set($any($event.target).value)">
 
-        <option value="All">All Stock Status</option>
+        <option value="All">All Products</option>
         <option value="In Stock">In Stock</option>
         <option value="Low Stock">Low Stock</option>
         <option value="Out of Stock">Out of Stock</option>
@@ -85,232 +723,106 @@
 
     </div>
 
-    <!-- INVENTORY TABLE -->
     @if (isLoading()) {
 
-      <div class="empty-inventory">
-        <p>Loading inventory...</p>
-      </div>
+    <div class="empty-state">
+      Loading product inventory...
+    </div>
 
-    } @else if (filteredProducts().length > 0) {
+    } @else if (filteredProducts().length === 0) {
 
-      <div class="table-wrapper">
-
-        <table>
-
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Category</th>
-              <th>Weight</th>
-              <th>Available Stock</th>
-              <th>Stock Status</th>
-              <th>Product Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-
-          <tbody>
-
-            @for (product of filteredProducts(); track product.id) {
-
-              <tr>
-
-                <!-- PRODUCT -->
-                <td>
-                  <div class="product-cell">
-
-                    @if (product.image) {
-                      <img
-                        [src]="product.image"
-                        [alt]="product.name">
-                    } @else {
-                      <div class="image-placeholder">N</div>
-                    }
-
-                    <strong>{{ product.name }}</strong>
-
-                  </div>
-                </td>
-
-                <td>{{ product.category }}</td>
-
-                <td>{{ product.weight }}</td>
-
-                <!-- STOCK -->
-                <td>
-                  <strong class="stock-quantity">
-                    {{ product.stock }}
-                  </strong>
-                </td>
-
-                <!-- STOCK STATUS -->
-                <td>
-                  <span
-                    class="stock-status"
-                    [class]="getStockClass(product.stock)">
-                    {{ getStockStatus(product.stock) }}
-                  </span>
-                </td>
-
-                <!-- PRODUCT AVAILABILITY -->
-                <td>
-                  <span
-                    class="availability-status"
-                    [class.inactive]="!product.active">
-                    {{ product.active ? 'Active' : 'Inactive' }}
-                  </span>
-                </td>
-
-                <!-- ACTION -->
-                <td>
-                  <button
-                    type="button"
-                    class="update-btn"
-                    (click)="openStockUpdate(product)">
-                    Update Stock
-                  </button>
-                </td>
-
-              </tr>
-
-            }
-
-          </tbody>
-
-        </table>
-
-      </div>
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h3>No Products Found</h3>
+      <p>Try changing your search or filter.</p>
+    </div>
 
     } @else {
 
-      <div class="empty-inventory">
+   <div class="table-wrapper">
+  <table class="inventory-table">
 
-        <div class="empty-icon">◷</div>
+    <thead>
+      <tr>
+        <!-- <th>Batch Number</th> -->
+        <th>Product</th>
+        <th>Category</th>
+        <th>Weight</th>
+        <th>Selling Price</th>
+        <th>Purchase Cost</th>
+        <th>Available Packs</th>
+        <th>Quantity (KG)</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
 
-        @if (products().length === 0) {
-          <h3>No Products Available</h3>
-          <p>Add products through Admin Product Management to manage their stock.</p>
-        } @else {
-          <h3>No Matching Products</h3>
-          <p>Try changing the search or stock filter.</p>
-        }
+    <tbody>
+      @for (product of filteredProducts(); track product.mongoId) {
 
-      </div>
+        <tr
+          class="clickable-product-row"
+          (click)="selectProductForPackaging(product)"
+          title="Click to select this product for packaging">
+
+          <td>
+            <strong>{{ product.name }}</strong>
+          </td>
+
+          <td>{{ product.category }}</td>
+
+          <td>{{ product.weight }}</td>
+
+          <td>
+            ₹{{ product.price | number:'1.2-2' }}
+          </td>
+
+          <td>
+            ₹{{ product.purchaseCost | number:'1.2-2' }}
+          </td>
+
+          <td>
+            <strong>{{ product.stock }}</strong>
+          </td>
+          <td>
+              {{ product.totalAvailableGrams / 1000 }}kg
+          </td>
+
+          <td>
+            <span
+              class="stock-status"
+              [class]="getStockClass(product.stock)">
+              {{ getStockStatus(product.stock) }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="edit-btn"
+              (click)="editProduct(product); $event.stopPropagation()">
+              Edit
+            </button>
+          </td>
+
+        </tr>
+
+      } @empty {
+        <tr>
+          <td colspan="9" class="empty-state">
+            No packaged inventory found.
+          </td>
+        </tr>
+      }
+
+    </tbody>
+  </table>
+</div>
 
     }
 
-  </div>
+    }
 
-  <!-- UPDATE STOCK POPUP -->
-  @if (selectedProduct(); as product) {
+  </section>
 
-    <div
-      class="inventory-modal-backdrop"
-      (click)="closeStockUpdate()">
-
-      <div
-        class="inventory-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="stockModalTitle"
-        (click)="$event.stopPropagation()">
-
-        <!-- MODAL HEADER -->
-        <div class="modal-heading">
-
-          <div>
-            <span class="section-label">STOCK MANAGEMENT</span>
-            <h3 id="stockModalTitle">Update Stock</h3>
-          </div>
-
-          <button
-            type="button"
-            class="close-btn"
-            aria-label="Close popup"
-            (click)="closeStockUpdate()">
-            ×
-          </button>
-
-        </div>
-
-        <!-- PRODUCT INFORMATION -->
-        <div class="selected-product">
-
-          @if (product.image) {
-            <img
-              [src]="product.image"
-              [alt]="product.name">
-          } @else {
-            <div class="image-placeholder">N</div>
-          }
-
-          <div>
-            <strong>{{ product.name }}</strong>
-            <span>
-              {{ product.category }} · {{ product.weight }}
-            </span>
-          </div>
-
-        </div>
-
-        <!-- CURRENT STOCK -->
-        <div class="current-stock">
-          <span>Current Stock</span>
-          <strong>{{ product.stock }} units</strong>
-        </div>
-
-        <!-- UPDATE FORM -->
-        <form #stockForm="ngForm" (ngSubmit)="updateStock()">
-
-          <div class="form-group">
-
-            <label for="updatedStock">
-              New Stock Quantity *
-            </label>
-
-            <input
-              id="updatedStock"
-              type="number"
-              name="updatedStock"
-              [ngModel]="updatedStock()"
-              (ngModelChange)="updatedStock.set($event)"
-              min="0"
-              step="1"
-              required>
-
-          </div>
-
-          @if (formError()) {
-            <div class="form-error">
-              {{ formError() }}
-            </div>
-          }
-
-          <div class="modal-actions">
-
-            <button
-              type="button"
-              class="cancel-btn"
-              (click)="closeStockUpdate()">
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              class="save-btn"
-              [disabled]="stockForm.invalid || isSaving()">
-              {{ isSaving() ? 'Updating...' : 'Update Stock' }}
-            </button>
-
-          </div>
-
-        </form>
-
-      </div>
-
-    </div>
-
-  }
-
-</section>
+</div>

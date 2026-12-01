@@ -1,13 +1,13 @@
 
 import { Component, OnInit, signal, Inject, PLATFORM_ID } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DatePipe, isPlatformBrowser } from '@angular/common';
+import { DatePipe, isPlatformBrowser, NgClass } from '@angular/common';
 import { OrderService, Order } from '../../../core/services/order';
 
 @Component({
   selector: 'app-my-orders',
   standalone: true,
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe,NgClass],
   templateUrl: './my-orders.html',
   styleUrl: './my-orders.scss'
 })
@@ -29,7 +29,6 @@ export class MyOrders implements OnInit {
 
   ngOnInit(): void {
 
-    // Load orders only in the browser
     if (this.isBrowser) {
       this.loadOrders();
     } else {
@@ -37,6 +36,7 @@ export class MyOrders implements OnInit {
     }
 
   }
+
 
   loadOrders(): void {
 
@@ -65,6 +65,10 @@ export class MyOrders implements OnInit {
       }
 
     });
+
+  }
+   getStatusClass(status: string): string {
+    return status.toLowerCase().replace(/\s+/g, '-');
 
   }
 

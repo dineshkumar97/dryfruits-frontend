@@ -50,7 +50,7 @@ export class AdminLayout implements OnInit, OnDestroy {
 
   // Admin details
   adminName = 'Administrator';
-  adminEmail = 'RATASREE. Store';
+  adminEmail = 'RATA SREE. Store';
   adminInitial = 'A';
 
   private routerSubscription?: Subscription;
@@ -122,7 +122,7 @@ export class AdminLayout implements OnInit, OnDestroy {
 
       this.adminName = user.name || 'Administrator';
 
-      this.adminEmail = user.email || 'RATASREE. Store';
+      this.adminEmail = user.email || 'RATA SREE. Store';
 
       this.adminInitial = this.adminName
         .charAt(0)
@@ -146,7 +146,7 @@ export class AdminLayout implements OnInit, OnDestroy {
 
     this.adminName = 'Administrator';
 
-    this.adminEmail = 'RATASREE. Store';
+    this.adminEmail = 'RATA SREE. Store';
 
     this.adminInitial = 'A';
 

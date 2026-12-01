@@ -6,7 +6,7 @@
     <div>
       <span class="section-label">STORE MANAGEMENT</span>
       <h2>Categories</h2>
-      <p>Organize and manage your RATASREE. product categories.</p>
+      <p>Organize and manage your RATA SREE product categories.</p>
     </div>
 
     <button
@@ -34,16 +34,6 @@
       <strong>{{ inactiveCategories() }}</strong>
     </div>
   </div>
-
-  <!-- API ERROR MESSAGE -->
-  @if (pageError()) {
-    <div class="form-error">
-      <span>{{ pageError() }}</span>
-      <button type="button" (click)="loadCategories()">
-        Retry
-      </button>
-    </div>
-  }
 
   <!-- ADD / EDIT CATEGORY POPUP -->
   @if (isFormOpen) {
@@ -144,8 +134,7 @@
                 id="categoryDescription"
                 formControlName="description"
                 rows="4"
-                placeholder="Enter category description">
-              </textarea>
+                placeholder="Enter category description"></textarea>
             </div>
 
             <!-- STATUS -->
@@ -160,17 +149,12 @@
                 <option [ngValue]="false">Inactive</option>
               </select>
             </div>
-          </div>
 
-          <!-- FORM ERROR -->
-          @if (formError()) {
-            <div class="form-error">
-              {{ formError() }}
-            </div>
-          }
+          </div>
 
           <!-- FORM ACTIONS -->
           <div class="form-actions">
+
             <button
               type="button"
               class="cancel-btn"
@@ -189,7 +173,9 @@
                 : isEditing
                   ? 'Update Category'
                   : 'Save Category' }}
+
             </button>
+
           </div>
         </form>
       </div>
@@ -217,11 +203,13 @@
 
     <!-- CATEGORY LOADING -->
     @if (isLoading()) {
+
       <div class="empty-categories">
         <div class="empty-icon">▤</div>
         <h3>Loading Categories...</h3>
         <p>Please wait while we fetch your categories.</p>
       </div>
+
     } @else {
 
       <!-- CATEGORY GRID -->
@@ -230,10 +218,12 @@
         <div class="category-grid">
 
           @for (category of filteredCategories(); track category.id) {
+
             <div class="category-card">
 
               <!-- CATEGORY IMAGE -->
               <div class="category-image">
+
                 @if (category.image) {
                   <img
                     [src]="category.image"
@@ -247,12 +237,15 @@
                 <span
                   class="category-status"
                   [class.inactive]="!category.active">
+
                   {{ category.active ? 'Active' : 'Inactive' }}
+
                 </span>
               </div>
 
               <!-- CATEGORY INFORMATION -->
               <div class="category-info">
+
                 <h3>{{ category.name }}</h3>
 
                 <p>
@@ -261,6 +254,7 @@
 
                 <!-- CATEGORY ACTIONS -->
                 <div class="category-actions">
+
                   <button
                     type="button"
                     class="edit-btn"
@@ -272,49 +266,140 @@
                     type="button"
                     class="status-btn"
                     (click)="toggleAvailability(category)">
+
                     {{ category.active ? 'Deactivate' : 'Activate' }}
+
                   </button>
 
                   <button
                     type="button"
                     class="delete-btn"
-                    (click)="deleteCategory(category.id)">
+                    (click)="confirmDelete(category)">
                     Delete
                   </button>
+
                 </div>
               </div>
             </div>
           }
+
         </div>
 
       } @else {
 
         <!-- EMPTY CATEGORY STATE -->
         <div class="empty-categories">
+
           <div class="empty-icon">▤</div>
 
           @if (categories().length === 0) {
-            <h3>No Categories Added Yet</h3>
-            <p>
-              Add your first category to organize your RATASREE. products.
-            </p>
-          } @else {
-            <h3>No Matching Categories</h3>
-            <p>
-              Try another category name in the search field.
-            </p>
-          }
 
-          @if (categories().length === 0) {
+            <h3>No Categories Added Yet</h3>
+
+            <p>
+              Add your first category to organize your RATA SREE products.
+            </p>
+
             <button
               type="button"
               class="add-category-btn"
               (click)="addCategory()">
               + Add Your First Category
             </button>
+
+          } @else {
+
+            <h3>No Matching Categories</h3>
+
+            <p>
+              Try another category name in the search field.
+            </p>
+
           }
+
         </div>
       }
+
     }
+
   </div>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  @if (showDeleteModal()) {
+
+    <div
+      class="delete-modal-overlay"
+      (click)="cancelDelete()">
+
+      <div
+        class="delete-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="deleteCategoryTitle"
+        aria-describedby="deleteCategoryDescription"
+        (click)="$event.stopPropagation()">
+
+        <!-- DELETE ICON -->
+        <div class="delete-icon">
+          <span>!</span>
+        </div>
+
+        <span class="delete-modal-label">
+          CATEGORY MANAGEMENT
+        </span>
+
+        <h3 id="deleteCategoryTitle">
+          Delete Category?
+        </h3>
+
+        <p id="deleteCategoryDescription">
+
+          Are you sure you want to delete
+
+          <strong>
+            {{ categoryToDelete()?.name }}
+          </strong>?
+
+        </p>
+
+        <p class="delete-warning">
+          This action cannot be undone.
+        </p>
+
+        <!-- DELETE ACTIONS -->
+        <div class="delete-modal-actions">
+
+          <button
+            type="button"
+            class="cancel-delete-btn"
+            [disabled]="isDeleting()"
+            (click)="cancelDelete()">
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="confirm-delete-btn"
+            [disabled]="isDeleting()"
+            (click)="deleteCategory()">
+
+            @if (isDeleting()) {
+
+              <span class="delete-button-loader"></span>
+              Deleting...
+
+            } @else {
+
+              Yes, Delete
+
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  }
+
 </section>

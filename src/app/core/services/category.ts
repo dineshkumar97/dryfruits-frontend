@@ -17,7 +17,7 @@ interface CategoryApiResponse<T> {
   data: T;
 }
 
-interface CategoryApiItem {
+export interface CategoryApiItem {
   _id: string;
   name: string;
   description: string;

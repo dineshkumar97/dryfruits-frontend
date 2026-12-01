@@ -758,3 +758,28 @@ h1 {
     padding: 15px 10px;
   }
 }
+
+
+// Disabled registered customer fields
+input:disabled {
+  background: #f1f1ed;
+  color: #a5aaa1;
+  border: 1px solid #e5e6df;
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  filter: grayscale(30%);
+  transition: all 0.3s ease;
+}
+
+// Disabled placeholder
+input:disabled::placeholder {
+  color: #b8bcb5;
+}
+
+// No focus effect
+input:disabled:focus {
+  outline: none;
+  border-color: #e5e6df;
+  box-shadow: none;
+}

@@ -35,6 +35,10 @@ export interface Order {
     address: string;
     city: string;
     pincode: string;
+    deliveryPhone?: string;
+    deliveryPersonName?:string;
+    deliveryPersonEmail?:string;
+    uniqueUserId?:string;
   };
   items: {
     productId: string;
@@ -49,11 +53,11 @@ export interface Order {
   paymentMethod: 'COD' | 'ONLINE';
   createdAt: string;
   status: string;
-  deliveryBaseCharge: number;
-  deliveryCharge: number;
-  deliveryDiscount: number;
-  handlingCharge: number;
-  totalAmount: number;
+  deliveryBaseCharge?: number;
+  deliveryCharge?: number;
+  deliveryDiscount?: number;
+  handlingCharge?: number;
+  totalAmount?: number;
 
 }
 
@@ -65,6 +69,21 @@ interface OrderApiItem {
   price: number;
   oldPrice: number;
   quantity: number;
+}
+
+export interface RegisteredCustomer {
+  _id: string;
+  uniqueUserId: string;
+  name: string;
+  phone: string;
+  email: string;
+  status: string;
+  createdAt: string;
+}
+
+interface RegisteredCustomersApiResponse {
+  success: boolean;
+  customers: RegisteredCustomer[];
 }
 
 interface OrderApiResponse {
@@ -217,4 +236,18 @@ export class OrderService {
         map(response => response.orders)
       );
   }
+  // GET REGISTERED CUSTOMERS ONLY
+
+getRegisteredCustomers(): Observable<RegisteredCustomer[]> {
+
+  return this.http.get<RegisteredCustomersApiResponse>(
+    `${this.apiUrl}/admin/registered-customers`,
+    {
+      headers: this.getHeaders()
+    }
+  ).pipe(
+    map(response => response.customers)
+  );
+
+}
 }

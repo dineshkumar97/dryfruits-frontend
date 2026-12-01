@@ -47,7 +47,7 @@ export const routes: Routes = [
           import('./customer/pages/products/products')
             .then(m => m.Products)
       },
-     
+
       {
         path: 'cart',
         loadComponent: () =>
@@ -121,12 +121,12 @@ export const routes: Routes = [
             .then(m => m.Profile)
       },
 
-{
-  path: 'my-enquiries',
-  loadComponent: () =>
-    import('./customer/pages/enquires/enquires')
-      .then(m => m.Enquires)
-},
+      {
+        path: 'my-enquiries',
+        loadComponent: () =>
+          import('./customer/pages/enquires/enquires')
+            .then(m => m.Enquires)
+      },
 
     ]
   },
@@ -190,6 +190,12 @@ export const routes: Routes = [
           import('./admin/pages/enquires/enquires')
             .then(m => m.Enquires)
       },
+      {
+        path: 'reports',
+        loadComponent: () =>
+          import('./admin/pages/reports/reports')
+            .then(m => m.Reports)
+      }
     ]
   },
 

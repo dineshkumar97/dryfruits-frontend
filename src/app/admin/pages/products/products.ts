@@ -19,7 +19,7 @@ import {
   Validators
 } from '@angular/forms';
 
-import { isPlatformBrowser } from '@angular/common';
+import { DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import {
@@ -29,10 +29,16 @@ import {
 
 import {
   CategoryService,
-  StoreCategory
+  StoreCategory,
+  CategoryApiItem
 } from '../../../core/services/category';
 
-// Typed Product Form
+import { Toast } from '../../../core/services/toast';
+
+// =====================================
+// PRODUCT FORM TYPE
+// =====================================
+
 type ProductFormGroup = FormGroup<{
   name: FormControl<string>;
   category: FormControl<string>;
@@ -41,11 +47,13 @@ type ProductFormGroup = FormGroup<{
   weight: FormControl<string>;
   price: FormControl<number>;
   oldPrice: FormControl<number>;
-  stock: FormControl<number>;
   active: FormControl<boolean>;
 }>;
 
-// Original price must be >= selling price
+// =====================================
+// ORIGINAL PRICE VALIDATOR
+// =====================================
+
 const priceValidator: ValidatorFn = (
   control: AbstractControl
 ): ValidationErrors | null => {
@@ -62,12 +70,17 @@ const priceValidator: ValidatorFn = (
     : { invalidPrice: true };
 };
 
+// =====================================
+// PRODUCTS COMPONENT
+// =====================================
+
 @Component({
   selector: 'app-products',
   standalone: true,
   imports: [
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    DecimalPipe
   ],
   templateUrl: './products.html',
   styleUrl: './products.scss'
@@ -76,32 +89,36 @@ export class Products {
 
   private readonly isBrowser: boolean;
 
-  // SIGNALS
+  // =====================================
+  // PRODUCT SIGNALS
+  // =====================================
 
   products = signal<Product[]>([]);
 
-  categories = signal<string[]>([]);
+  // Store complete Category Master objects
+  categories = signal<CategoryApiItem[]>([]);
 
   searchTerm = signal('');
-
   selectedCategory = signal('All');
 
   isLoading = signal(false);
-
   isSaving = signal(false);
 
-  pageError = signal('');
+  // =====================================
+  // DELETE MODAL SIGNALS
+  // =====================================
 
-  formError = signal('');
+  showDeleteModal = signal(false);
+  productToDelete = signal<Product | null>(null);
+  isDeleting = signal(false);
 
-  // COMPUTED PRODUCTS
+  // =====================================
+  // FILTER PRODUCTS
+  // =====================================
 
   filteredProducts = computed(() => {
 
-    const search = this.searchTerm()
-      .toLowerCase()
-      .trim();
-
+    const search = this.searchTerm().toLowerCase().trim();
     const category = this.selectedCategory();
 
     return this.products().filter(product => {
@@ -110,54 +127,52 @@ export class Products {
         product.name.toLowerCase().includes(search);
 
       const matchesCategory =
-        category === 'All' ||
-        product.category === category;
+        category === 'All' || product.category === category;
 
       return matchesSearch && matchesCategory;
-
     });
-
   });
 
-  // COMPUTED SUMMARY
+  // =====================================
+  // SUMMARY CARDS
+  // =====================================
 
   totalProducts = computed(
     () => this.products().length
   );
 
   availableProducts = computed(
-    () => this.products().filter(
-      product => product.active
-    ).length
+    () => this.products().filter(product => product.active).length
   );
 
-  totalStock = computed(
-    () => this.products().reduce(
-      (total, product) => total + product.stock,
-      0
-    )
+  inactiveProducts = computed(
+    () => this.products().filter(product => !product.active).length
   );
 
-  // POPUP STATE
+  // =====================================
+  // PRODUCT FORM STATE
+  // =====================================
 
   isFormOpen = false;
-
   isEditing = false;
-
   editingId: string | null = null;
 
   productForm!: ProductFormGroup;
+
+  // =====================================
+  // CONSTRUCTOR
+  // =====================================
 
   constructor(
     private fb: FormBuilder,
     private productService: ProductService,
     private categoryService: CategoryService,
+    private toast: Toast,
     @Inject(PLATFORM_ID) platformId: object
   ) {
 
     this.isBrowser = isPlatformBrowser(platformId);
 
-    // INITIALIZE REACTIVE FORM
     this.productForm = this.fb.nonNullable.group({
 
       name: ['', [
@@ -170,7 +185,6 @@ export class Products {
       ]],
 
       image: [''],
-
       description: [''],
 
       weight: ['250g', [
@@ -180,17 +194,14 @@ export class Products {
 
       price: [0, [
         Validators.required,
-        Validators.min(1)
+        Validators.min(1),
+        Validators.pattern(/^\d+$/)
       ]],
 
       oldPrice: [0, [
         Validators.required,
-        Validators.min(0)
-      ]],
-
-      stock: [0, [
-        Validators.required,
-        Validators.min(0)
+        Validators.min(0),
+        Validators.pattern(/^\d+$/)
       ]],
 
       active: [true]
@@ -199,52 +210,90 @@ export class Products {
       validators: priceValidator
     });
 
-    // INITIAL DATA LOADING
-    this.loadCategories();
-    this.loadProducts();
-
+    if (this.isBrowser) {
+      this.loadCategories();
+      this.loadProducts();
+    }
   }
 
-  // CATEGORY IMAGE MAPPING
+  // =====================================
+  // NUMBER ONLY INPUT
+  // =====================================
+
+  allowNumberOnly(event: KeyboardEvent): void {
+
+    const allowedKeys = [
+      'Backspace',
+      'Delete',
+      'Tab',
+      'ArrowLeft',
+      'ArrowRight',
+      'Home',
+      'End',
+      'Enter'
+    ];
+
+    if (
+      allowedKeys.includes(event.key) ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return;
+    }
+
+    if (!/^[0-9]$/.test(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  // =====================================
+  // CATEGORY CHANGE
+  // Auto-fill product fields from Category Master
+  // =====================================
 
   onCategoryChange(): void {
 
-    const category =
+    const selectedCategory =
       this.productForm.controls.category.value;
 
-    const categoryImages: Record<string, string> = {
+    const category = this.categories().find(
+      item => item.name === selectedCategory
+    );
 
-      'Premium Seedless Dates': 'images/black_dates.png',
+    if (!category) {
 
-      'Premium Walnut Kernels': 'images/walnuts.png',
+      this.productForm.patchValue({
+        name: '',
+        description: '',
+        image: ''
+      });
 
-      'Golden Raisins': 'images/golden_raisins.png',
-
-      'Premium Iranian Pistachios': 'images/pistachios.png',
-
-      'Premium Whole Cashews': 'images/cashews.png',
-
-      'Dry Mix Fruits': 'images/dry_mix.png'
-
-    };
+      return;
+    }
 
     this.productForm.patchValue({
-      image: categoryImages[category] || ''
-    });
 
+      name: category.name,
+      description: category.description || '',
+      image: category.image || ''
+
+    });
   }
 
+  // =====================================
   // IMAGE PREVIEW ERROR
+  // =====================================
 
   onPreviewError(event: Event): void {
 
     const image = event.target as HTMLImageElement;
-
     image.style.display = 'none';
-
   }
 
+  // =====================================
   // LOAD CATEGORIES
+  // Keep complete API objects
+  // =====================================
 
   loadCategories(): void {
 
@@ -252,44 +301,49 @@ export class Products {
 
     this.categoryService.getAdminCategories().subscribe({
 
-      next: (categories: StoreCategory[]) => {
+      next: (response: StoreCategory[]) => {
 
-        const activeCategories = categories
-          .filter(category => category.active)
-          .map(category => category.name);
+        const activeCategories:any = response.filter(
+          category => category.active
+        );
 
+        // Do not map objects into strings.
         this.categories.set(activeCategories);
 
+        // Set default category only when opening Add Product.
         if (
           this.isFormOpen &&
           !this.isEditing &&
-          !this.productForm.controls.category.value
+          !this.productForm.controls.category.value &&
+          activeCategories.length
         ) {
 
-          this.productForm.controls.category.setValue(
-            activeCategories[0] ?? ''
-          );
+          const firstCategory = activeCategories[0];
 
+          this.productForm.patchValue({
+            category: firstCategory.name,
+            name: firstCategory.name,
+            description: firstCategory.description || '',
+            image: firstCategory.image || ''
+          });
         }
-
       },
 
       error: (error: HttpErrorResponse) => {
 
         console.error('Unable to load categories:', error);
 
-        this.pageError.set(
+        this.toast.error(
           error.error?.message ||
           'Unable to load product categories.'
         );
-
       }
-
     });
-
   }
 
+  // =====================================
   // LOAD PRODUCTS
+  // =====================================
 
   loadProducts(): void {
 
@@ -297,86 +351,73 @@ export class Products {
 
     this.isLoading.set(true);
 
-    this.pageError.set('');
-
     this.productService.getAdminProducts().subscribe({
 
       next: (products: Product[]) => {
 
         this.products.set(products);
-
         this.isLoading.set(false);
-
       },
 
       error: (error: HttpErrorResponse) => {
 
         console.error('Unable to load products:', error);
 
-        this.pageError.set(
+        this.isLoading.set(false);
+
+        this.toast.error(
           error.error?.message ||
           'Unable to load products. Please try again.'
         );
-
-        this.isLoading.set(false);
-
       }
-
     });
-
   }
 
+  // =====================================
   // ADD PRODUCT
+  // =====================================
 
   addProduct(): void {
 
-    this.loadCategories();
-
     this.isEditing = false;
-
     this.editingId = null;
-
-    this.formError.set('');
 
     this.productForm.reset({
 
       name: '',
-      category: this.categories()[0] ?? '',
+      category: '',
       image: '',
       description: '',
       weight: '250g',
       price: 0,
       oldPrice: 0,
-      stock: 0,
       active: true
 
     });
 
     this.isFormOpen = true;
 
+    // Load categories and auto-fill the first one.
+    this.loadCategories();
   }
 
+  // =====================================
   // EDIT PRODUCT
+  // =====================================
 
   editProduct(product: Product): void {
 
-    this.loadCategories();
-
     if (!product.mongoId) {
 
-      this.formError.set(
-        'Invalid MongoDB product ID. Please reload products.'
+      this.toast.error(
+        'Invalid product ID. Please reload products.'
       );
 
       return;
-
     }
 
     this.isEditing = true;
-
     this.editingId = product.mongoId;
-
-    this.formError.set('');
 
     this.productForm.reset({
 
@@ -387,62 +428,59 @@ export class Products {
       weight: product.weight,
       price: product.price,
       oldPrice: product.oldPrice,
-      stock: product.stock,
       active: product.active
 
     });
 
     this.isFormOpen = true;
 
+    this.loadCategories();
   }
 
+  // =====================================
   // SAVE PRODUCT
+  // =====================================
 
   saveProduct(): void {
-
-    this.formError.set('');
 
     if (this.productForm.invalid) {
 
       this.productForm.markAllAsTouched();
 
-      return;
+      this.toast.warning(
+        'Please check all required product fields.'
+      );
 
+      return;
     }
 
     const formValue = this.productForm.getRawValue();
 
-    const productData = {
+    const commonProductData = {
 
       name: formValue.name.trim(),
-
       category: formValue.category,
-
       image: formValue.image.trim(),
-
       description: formValue.description.trim(),
-
       weight: formValue.weight,
-
       price: formValue.price,
-
       oldPrice: formValue.oldPrice,
-
-      stock: formValue.stock,
-
       active: formValue.active
 
     };
 
     this.isSaving.set(true);
 
+    // =====================================
     // UPDATE PRODUCT
+    // Do not update inventory fields.
+    // =====================================
 
     if (this.isEditing && this.editingId !== null) {
 
       this.productService.updateProduct(
         this.editingId,
-        productData
+        commonProductData
       ).subscribe({
 
         next: (updatedProduct) => {
@@ -456,26 +494,34 @@ export class Products {
           );
 
           this.isSaving.set(false);
-
           this.closeForm();
 
+          this.toast.success(
+            'Product updated successfully.'
+          );
         },
 
         error: (error: HttpErrorResponse) => {
-
           this.handleSaveError(error);
-
         }
-
       });
 
     } else {
 
+      // =====================================
       // CREATE PRODUCT
+      // Temporary compatibility with existing
+      // backend required fields.
+      // =====================================
 
-      this.productService.createProduct(
-        productData
-      ).subscribe({
+      this.productService.createProduct({
+
+        ...commonProductData,
+
+        purchaseCost: 0,
+        stock: 0
+
+      }).subscribe({
 
         next: (newProduct) => {
 
@@ -485,61 +531,85 @@ export class Products {
           ]);
 
           this.isSaving.set(false);
-
           this.closeForm();
 
+          this.toast.success(
+            'Product created successfully.'
+          );
         },
 
         error: (error: HttpErrorResponse) => {
-
           this.handleSaveError(error);
-
         }
-
       });
-
     }
-
   }
 
+  // =====================================
   // HANDLE SAVE ERROR
+  // =====================================
 
   private handleSaveError(error: HttpErrorResponse): void {
 
     console.error('Product save error:', error);
 
-    this.formError.set(
+    this.isSaving.set(false);
+
+    this.toast.error(
       error.error?.message ||
       'Unable to save product. Please try again.'
     );
-
-    this.isSaving.set(false);
-
   }
 
+  // =====================================
+  // OPEN DELETE CONFIRMATION
+  // =====================================
+
+  confirmDelete(product: Product): void {
+
+    if (this.isDeleting()) return;
+
+    this.productToDelete.set(product);
+    this.showDeleteModal.set(true);
+  }
+
+  // =====================================
+  // CANCEL DELETE
+  // =====================================
+
+  cancelDelete(): void {
+
+    if (this.isDeleting()) return;
+
+    this.showDeleteModal.set(false);
+    this.productToDelete.set(null);
+  }
+
+  // =====================================
   // DELETE PRODUCT
+  // =====================================
 
-  deleteProduct(id: number): void {
+  deleteProduct(): void {
 
-    const product = this.products().find(
-      item => item.id === id
-    );
+    const product = this.productToDelete();
 
-    if (!product?.mongoId) {
+    if (!product) return;
 
-      window.alert(
-        'Product ID is missing. Please reload the product list.'
+    if (!product.mongoId) {
+
+      this.toast.error(
+        'Product ID is missing. Please reload products.'
       );
 
-      return;
+      this.showDeleteModal.set(false);
+      this.productToDelete.set(null);
 
+      return;
     }
 
-    const confirmed = window.confirm(
-      'Are you sure you want to delete this product?'
-    );
+    if (this.isDeleting()) return;
 
-    if (!confirmed) return;
+    this.isDeleting.set(true);
 
     this.productService.deleteProduct(
       product.mongoId
@@ -553,35 +623,42 @@ export class Products {
           )
         );
 
+        this.isDeleting.set(false);
+        this.showDeleteModal.set(false);
+        this.productToDelete.set(null);
+
+        this.toast.success(
+          'Product deleted successfully.'
+        );
       },
 
       error: (error: HttpErrorResponse) => {
 
         console.error('Delete product error:', error);
 
-        window.alert(
+        this.isDeleting.set(false);
+
+        this.toast.error(
           error.error?.message ||
           'Unable to delete product. Please try again.'
         );
-
       }
-
     });
-
   }
 
+  // =====================================
   // TOGGLE PRODUCT AVAILABILITY
+  // =====================================
 
   toggleAvailability(product: Product): void {
 
     if (!product.mongoId) {
 
-      window.alert(
+      this.toast.error(
         'Product ID is missing. Please reload products.'
       );
 
       return;
-
     }
 
     const updatedStatus = !product.active;
@@ -603,34 +680,34 @@ export class Products {
           )
         );
 
+        this.toast.success(
+          updatedStatus
+            ? 'Product activated successfully.'
+            : 'Product deactivated successfully.'
+        );
       },
 
       error: (error: HttpErrorResponse) => {
 
         console.error('Product status update error:', error);
 
-        window.alert(
+        this.toast.error(
           error.error?.message ||
           'Unable to update product availability.'
         );
-
       }
-
     });
-
   }
 
-  // CLOSE POPUP
+  // =====================================
+  // CLOSE ADD / EDIT POPUP
+  // =====================================
 
   closeForm(): void {
 
     this.isFormOpen = false;
-
     this.isEditing = false;
-
     this.editingId = null;
-
-    this.formError.set('');
 
     this.isSaving.set(false);
 
@@ -643,11 +720,9 @@ export class Products {
       weight: '250g',
       price: 0,
       oldPrice: 0,
-      stock: 0,
       active: true
 
     });
-
   }
 
 }
