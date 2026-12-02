@@ -7,11 +7,11 @@ import { CategoryService } from '../../../core/services/category';
 import { Cart as CartService } from '../../../core/services/cart';
 import { Toast } from '../../../core/services/toast';
 import { Wishlist } from '../../../core/services/wishlist';
-
+import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe,RouterLink],
   templateUrl: './products.html',
   styleUrl: './products.scss'
 })

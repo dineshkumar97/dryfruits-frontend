@@ -1,3 +1,4 @@
+
 <section class="products-page">
 
   <!-- PAGE HEADING -->
@@ -15,6 +16,7 @@
 
   <!-- SUMMARY CARDS -->
   <div class="product-summary">
+
     <div class="summary-card">
       <span>Total Products</span>
       <strong>{{ totalProducts() }}</strong>
@@ -29,177 +31,421 @@
       <span>Inactive Products</span>
       <strong>{{ inactiveProducts() }}</strong>
     </div>
+
   </div>
 
   <!-- ADD / EDIT PRODUCT POPUP -->
   @if (isFormOpen) {
-  <div class="product-modal-backdrop" (click)="closeForm()">
 
-    <div class="product-form-card product-modal" role="dialog" aria-modal="true" aria-labelledby="productFormTitle"
-      (click)="$event.stopPropagation()">
+    <div class="product-modal-backdrop" (click)="closeForm()">
 
-      <div class="form-heading">
-        <div>
-          <span class="section-label">PRODUCT MASTER</span>
+      <div
+        class="product-form-card product-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="productFormTitle"
+        (click)="$event.stopPropagation()">
 
-          <h3 id="productFormTitle">
-            {{ isEditing ? 'Edit Product' : 'Add New Product' }}
-          </h3>
+        <div class="form-heading">
 
-          <p>Enter the product catalogue information below.</p>
+          <div>
+            <span class="section-label">PRODUCT MASTER</span>
+
+            <h3 id="productFormTitle">
+              {{ isEditing ? 'Edit Product' : 'Add New Product' }}
+            </h3>
+
+            <p>Enter the product catalogue information below.</p>
+          </div>
+
+          <button
+            type="button"
+            class="close-btn"
+            aria-label="Close popup"
+            (click)="closeForm()">
+            ×
+          </button>
+
         </div>
 
-        <button type="button" class="close-btn" aria-label="Close popup" (click)="closeForm()">
-          ×
-        </button>
-      </div>
+        <!-- PRODUCT FORM -->
+        <form
+          [formGroup]="productForm"
+          (ngSubmit)="saveProduct()"
+          novalidate>
 
-      <!-- PRODUCT FORM -->
-      <form [formGroup]="productForm" (ngSubmit)="saveProduct()" novalidate>
+          <div class="form-grid">
 
-        <div class="form-grid">
+            <!-- CATEGORY -->
+            <div class="form-group">
 
-          <!-- PRODUCT NAME -->
-         
-          <!-- CATEGORY -->
+              <label for="category">
+                Select Category <span>*</span>
+              </label>
 
-          <div class="form-group">
-            <label for="category">Select Category <span>*</span></label>
+              <select
+                id="category"
+                formControlName="category"
+                (change)="onCategoryChange()">
 
-            <select id="category" formControlName="category" (change)="onCategoryChange()">
-              <option value="">Select Category</option>
+                <option value="">Select Category</option>
 
-              @for (category of categories(); track category._id) {
-              <option [value]="category.name">
-                {{ category.name }}
-              </option>
+                @for (category of categories(); track category._id) {
+                  <option [value]="category.name">
+                    {{ category.name }}
+                  </option>
+                }
+
+              </select>
+
+              @if (
+                productForm.controls.category.touched &&
+                productForm.controls.category.hasError('required')
+              ) {
+                <small class="form-error">
+                  Please select a category.
+                </small>
               }
-            </select>
-            @if (productForm.controls.category.touched &&
-            productForm.controls.category.hasError('required')) {
-            <small class="form-error">Please select a category.</small>
-            }
-          </div>
- <div class="form-group">
-            <label for="name">Product Name *</label>
 
-            <input id="name" type="text" formControlName="name" placeholder="Enter product name">
+            </div>
 
-            @if (productForm.controls.name.touched &&
-            productForm.controls.name.hasError('required')) {
-            <small class="form-error">Product name is required.</small>
-            }
+            <!-- PRODUCT NAME -->
+            <div class="form-group">
 
-            @if (productForm.controls.name.touched &&
-            productForm.controls.name.hasError('minlength')) {
-            <small class="form-error">Minimum 3 characters required.</small>
-            }
-          </div>
+              <label for="name">Product Name *</label>
 
-          <!-- IMAGE -->
-          <div class="form-group full-width">
-            <label for="image">Product Image Path</label>
+              <input
+                id="name"
+                type="text"
+                formControlName="name"
+                placeholder="Enter product name">
 
-            <input id="image" type="text" formControlName="image" placeholder="Example: images/almonds.png">
-          </div>
+              @if (
+                productForm.controls.name.touched &&
+                productForm.controls.name.hasError('required')
+              ) {
+                <small class="form-error">
+                  Product name is required.
+                </small>
+              }
 
-          <!-- DESCRIPTION -->
-          <div class="form-group full-width">
-            <label for="description">Product Description</label>
+              @if (
+                productForm.controls.name.touched &&
+                productForm.controls.name.hasError('minlength')
+              ) {
+                <small class="form-error">
+                  Minimum 3 characters required.
+                </small>
+              }
 
-            <textarea id="description" formControlName="description" rows="3"
-              placeholder="Enter product description"></textarea>
-          </div>
+            </div>
 
-          <!-- WEIGHT -->
-          <div class="form-group">
-            <label for="weight">Weight *</label>
+            <!-- IMAGE -->
+            <div class="form-group full-width">
 
-            <select id="weight" formControlName="weight">
-              <option value="50g">50g</option>
-              <option value="100g">100g</option>
-              <option value="250g">250g</option>
-              <option value="500g">500g</option>
-              <option value="1kg">1kg</option>
-            </select>
+              <label for="image">Product Image Path</label>
 
-            @if (productForm.controls.weight.touched &&
-            productForm.controls.weight.invalid) {
-            <small class="form-error">Please select a valid weight.</small>
-            }
-          </div>
+              <input
+                id="image"
+                type="text"
+                formControlName="image"
+                placeholder="Example: images/almonds.png">
 
-        
+            </div>
 
-          <!-- ORIGINAL PRICE -->
-          <div class="form-group">
-            <label for="oldPrice">Original Price (₹) *</label>
+            <!-- DESCRIPTION -->
+            <div class="form-group full-width">
 
-            <input id="oldPrice" type="number" formControlName="oldPrice" min="0" step="1"
-              placeholder="Enter original price" (keydown)="allowNumberOnly($event)">
+              <label for="description">Product Description</label>
 
-            @if (productForm.controls.oldPrice.touched &&
-            productForm.controls.oldPrice.invalid) {
-            <small class="form-error">
-              Enter a valid original price using whole numbers.
-            </small>
-            }
+              <textarea
+                id="description"
+                formControlName="description"
+                rows="3"
+                placeholder="Enter product description">
+              </textarea>
 
-            @if (productForm.hasError('invalidPrice') &&
-            productForm.controls.oldPrice.touched) {
-            <small class="form-error">
-              Original price must be equal to or greater than selling price.
-            </small>
-            }
-          </div>
+            </div>
+
+            <!-- PRODUCT INFORMATION -->
+            <div class="full-width product-information-section">
+
+              <div class="product-information-heading">
+                <span class="section-label">PRODUCT DETAILS</span>
+                <h4>Additional Product Information</h4>
+                <p>
+                  Manufacturer, ingredients, shelf life and storage details.
+                </p>
+              </div>
+
+              <div class="form-grid">
+
+                <!-- MANUFACTURER NAME -->
+                <div class="form-group">
+
+                  <label for="manufacturerName">
+                    Manufacturer Name
+                  </label>
+
+                  <input
+                    id="manufacturerName"
+                    type="text"
+                    formControlName="manufacturerName"
+                    placeholder="Enter manufacturer name">
+
+                </div>
+
+                <!-- COUNTRY OF ORIGIN -->
+                <div class="form-group">
+
+                  <label for="countryOfOrigin">
+                    Country of Origin
+                  </label>
+
+                  <input
+                    id="countryOfOrigin"
+                    type="text"
+                    formControlName="countryOfOrigin"
+                    placeholder="Example: India">
+
+                </div>
+
+                <!-- MANUFACTURER ADDRESS -->
+                <div class="form-group full-width">
+
+                  <label for="manufacturerAddress">
+                    Manufacturer Address
+                  </label>
+
+                  <textarea
+                    id="manufacturerAddress"
+                    formControlName="manufacturerAddress"
+                    rows="2"
+                    placeholder="Enter manufacturer address">
+                  </textarea>
+
+                </div>
+
+                <!-- INGREDIENTS -->
+                <div class="form-group full-width">
+
+                  <label for="ingredients">Ingredients</label>
+
+                  <textarea
+                    id="ingredients"
+                    formControlName="ingredients"
+                    rows="2"
+                    placeholder="Example: Almonds">
+                  </textarea>
+
+                </div>
+
+                <!-- ALLERGEN INFORMATION -->
+                <div class="form-group full-width">
+
+                  <label for="allergenInformation">
+                    Allergen Information
+                  </label>
+
+                  <textarea
+                    id="allergenInformation"
+                    formControlName="allergenInformation"
+                    rows="2"
+                    placeholder="Enter allergen information">
+                  </textarea>
+
+                </div>
+
+                <!-- SHELF LIFE -->
+                <div class="form-group">
+
+                  <label for="shelfLifeValue">Shelf Life</label>
+
+                  <input
+                    id="shelfLifeValue"
+                    type="number"
+                    formControlName="shelfLifeValue"
+                    min="0"
+                    step="1"
+                    placeholder="Example: 6"
+                    (keydown)="allowNumberOnly($event)">
+
+                  @if (
+                    productForm.controls.shelfLifeValue.touched &&
+                    productForm.controls.shelfLifeValue.invalid
+                  ) {
+                    <small class="form-error">
+                      Enter a valid non-negative whole number.
+                    </small>
+                  }
+
+                </div>
+
+                <!-- SHELF LIFE UNIT -->
+                <div class="form-group">
+
+                  <label for="shelfLifeUnit">
+                    Shelf Life Unit
+                  </label>
+
+                  <select
+                    id="shelfLifeUnit"
+                    formControlName="shelfLifeUnit">
+
+                    <option value="DAYS">Days</option>
+                    <option value="MONTHS">Months</option>
+                    <option value="YEARS">Years</option>
+
+                  </select>
+
+                </div>
+
+                <!-- STORAGE INSTRUCTIONS -->
+                <div class="form-group full-width">
+
+                  <label for="storageInstructions">
+                    Storage Instructions
+                  </label>
+
+                  <textarea
+                    id="storageInstructions"
+                    formControlName="storageInstructions"
+                    rows="3"
+                    placeholder="Example: Store in a cool and dry place. Keep away from direct sunlight.">
+                  </textarea>
+
+                </div>
+
+              </div>
+            </div>
+
+            <!-- WEIGHT -->
+            <div class="form-group">
+
+              <label for="weight">Weight *</label>
+
+              <select id="weight" formControlName="weight">
+                <option value="50g">50g</option>
+                <option value="100g">100g</option>
+                <option value="250g">250g</option>
+                <option value="500g">500g</option>
+                <option value="1kg">1kg</option>
+              </select>
+
+              @if (
+                productForm.controls.weight.touched &&
+                productForm.controls.weight.invalid
+              ) {
+                <small class="form-error">
+                  Please select a valid weight.
+                </small>
+              }
+
+            </div>
+
+            <!-- ORIGINAL PRICE -->
+            <div class="form-group">
+
+              <label for="oldPrice">Original Price (₹) *</label>
+
+              <input
+                id="oldPrice"
+                type="number"
+                formControlName="oldPrice"
+                min="0"
+                step="1"
+                placeholder="Enter original price"
+                (keydown)="allowNumberOnly($event)">
+
+              @if (
+                productForm.controls.oldPrice.touched &&
+                productForm.controls.oldPrice.invalid
+              ) {
+                <small class="form-error">
+                  Enter a valid original price using whole numbers.
+                </small>
+              }
+
+              @if (
+                productForm.hasError('invalidPrice') &&
+                productForm.controls.oldPrice.touched
+              ) {
+                <small class="form-error">
+                  Original price must be equal to or greater than selling price.
+                </small>
+              }
+
+            </div>
+
             <!-- SELLING PRICE -->
-          <div class="form-group">
-            <label for="price">Selling Price (₹) *</label>
+            <div class="form-group">
 
-            <input id="price" type="number" formControlName="price" min="1" step="1" placeholder="Enter selling price"
-              (keydown)="allowNumberOnly($event)">
+              <label for="price">Selling Price (₹) *</label>
 
-            @if (productForm.controls.price.touched &&
-            productForm.controls.price.invalid) {
-            <small class="form-error">
-              Enter a selling price greater than zero using whole numbers.
-            </small>
-            }
+              <input
+                id="price"
+                type="number"
+                formControlName="price"
+                min="1"
+                step="1"
+                placeholder="Enter selling price"
+                (keydown)="allowNumberOnly($event)">
+
+              @if (
+                productForm.controls.price.touched &&
+                productForm.controls.price.invalid
+              ) {
+                <small class="form-error">
+                  Enter a selling price greater than zero using whole numbers.
+                </small>
+              }
+
+            </div>
+
+            <!-- AVAILABILITY -->
+            <div class="form-group">
+
+              <label for="active">Product Availability</label>
+
+              <select id="active" formControlName="active">
+                <option [ngValue]="true">Active</option>
+                <option [ngValue]="false">Inactive</option>
+              </select>
+
+            </div>
+
           </div>
 
-          <!-- AVAILABILITY -->
-          <div class="form-group">
-            <label for="active">Product Availability</label>
+          <!-- FORM ACTIONS -->
+          <div class="form-actions">
 
-            <select id="active" formControlName="active">
-              <option [ngValue]="true">Active</option>
-              <option [ngValue]="false">Inactive</option>
-            </select>
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="closeForm()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="save-btn"
+              [disabled]="productForm.invalid || isSaving()">
+
+              @if (isSaving()) {
+                <span class="button-loader"></span>
+                Saving...
+              } @else {
+                {{ isEditing ? 'Update Product' : 'Save Product' }}
+              }
+
+            </button>
+
           </div>
 
-        </div>
+        </form>
 
-        <!-- FORM ACTIONS -->
-        <div class="form-actions">
-
-          <button type="button" class="cancel-btn" (click)="closeForm()">
-            Cancel
-          </button>
-
-          <button type="submit" class="save-btn" [disabled]="productForm.invalid || isSaving()">
-
-            @if (isSaving()) {
-            <span class="button-loader"></span>
-            Saving...
-            } @else {
-            {{ isEditing ? 'Update Product' : 'Save Product' }}
-            }
-          </button>
-
-        </div>
-      </form>
+      </div>
     </div>
-  </div>
   }
 
   <!-- PRODUCT LIST -->
@@ -216,174 +462,243 @@
     <div class="products-toolbar">
 
       <div class="search-box">
-        <input type="search" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"
+
+        <input
+          type="search"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
           placeholder="Search products...">
+
       </div>
 
-      <select class="category-filter" [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)">
+      <select
+        class="category-filter"
+        [ngModel]="selectedCategory()"
+        (ngModelChange)="selectedCategory.set($event)">
 
         <option value="All">All Categories</option>
 
-        @for (category of categories(); track category) {
-        <option [value]="category">{{ category }}</option>
+        @for (category of categories(); track category._id) {
+          <option [value]="category.name">
+            {{ category.name }}
+          </option>
         }
+
       </select>
+
     </div>
 
     <!-- LOADING -->
     @if (isLoading()) {
-    <div class="empty-products">
-      <p>Loading products...</p>
-    </div>
-    } @else {
 
-    @if (products().length > 0 && filteredProducts().length > 0) {
-
-    <!-- PRODUCT TABLE -->
-    <div class="table-wrapper">
-      <table>
-
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Category</th>
-            <th>Weight</th>
-            <th>Selling Price</th>
-            <th>Original Price</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          @for (product of filteredProducts(); track product.id) {
-          <tr>
-
-            <td>
-              <div class="product-cell">
-
-                @if (product.image) {
-                <img [src]="product.image" [alt]="product.name">
-                } @else {
-                <div class="image-placeholder">N</div>
-                }
-
-                <strong>{{ product.name }}</strong>
-              </div>
-            </td>
-
-            <td>{{ product.category }}</td>
-
-            <td>{{ product.weight }}</td>
-
-            <td>
-              <strong>₹{{ product.price | number:'1.2-2' }}</strong>
-            </td>
-
-            <td>
-              <del>₹{{ product.oldPrice | number:'1.2-2' }}</del>
-            </td>
-
-            <td>
-              <button type="button" class="status-btn" [class.inactive]="!product.active"
-                (click)="toggleAvailability(product)">
-
-                {{ product.active ? 'Active' : 'Inactive' }}
-              </button>
-            </td>
-
-            <td>
-              <div class="action-buttons">
-
-                <button type="button" class="edit-btn" (click)="editProduct(product)">
-                  Edit
-                </button>
-
-                <button type="button" class="delete-btn" (click)="confirmDelete(product)">
-                  Delete
-                </button>
-
-              </div>
-            </td>
-
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+      <div class="empty-products">
+        <p>Loading products...</p>
+      </div>
 
     } @else {
 
-    <!-- EMPTY STATE -->
-    <div class="empty-products">
+      @if (products().length > 0 && filteredProducts().length > 0) {
 
-      <div class="empty-icon">▣</div>
+        <!-- PRODUCT TABLE -->
+        <div class="table-wrapper">
 
-      @if (products().length === 0) {
-      <h3>No Products Added Yet</h3>
-      <p>
-        Start building your product catalogue by adding your first product.
-      </p>
+          <table>
 
-      <button type="button" class="add-product-btn" (click)="addProduct()">
-        + Add Your First Product
-      </button>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Weight</th>
+                <th>Selling Price</th>
+                <th>Original Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (product of filteredProducts(); track product.id) {
+
+                <tr>
+
+                  <td>
+                    <div class="product-cell">
+
+                      @if (product.image) {
+                        <img [src]="product.image" [alt]="product.name">
+                      } @else {
+                        <div class="image-placeholder">N</div>
+                      }
+
+                      <strong>{{ product.name }}</strong>
+
+                    </div>
+                  </td>
+
+                  <td>{{ product.category }}</td>
+
+                  <td>{{ product.weight }}</td>
+
+                  <td>
+                    <strong>
+                      ₹{{ product.price | number:'1.2-2' }}
+                    </strong>
+                  </td>
+
+                  <td>
+                    <del>
+                      ₹{{ product.oldPrice | number:'1.2-2' }}
+                    </del>
+                  </td>
+
+                  <td>
+
+                    <button
+                      type="button"
+                      class="status-btn"
+                      [class.inactive]="!product.active"
+                      (click)="toggleAvailability(product)">
+
+                      {{ product.active ? 'Active' : 'Inactive' }}
+
+                    </button>
+
+                  </td>
+
+                  <td>
+
+                    <div class="action-buttons">
+
+                      <button
+                        type="button"
+                        class="edit-btn"
+                        (click)="editProduct(product)">
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        class="delete-btn"
+                        (click)="confirmDelete(product)">
+                        Delete
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
       } @else {
-      <h3>No Matching Products</h3>
-      <p>Try changing your search or category filter.</p>
+
+        <!-- EMPTY STATE -->
+        <div class="empty-products">
+
+          <div class="empty-icon">▣</div>
+
+          @if (products().length === 0) {
+
+            <h3>No Products Added Yet</h3>
+
+            <p>
+              Start building your product catalogue by adding your first product.
+            </p>
+
+            <button
+              type="button"
+              class="add-product-btn"
+              (click)="addProduct()">
+              + Add Your First Product
+            </button>
+
+          } @else {
+
+            <h3>No Matching Products</h3>
+            <p>Try changing your search or category filter.</p>
+
+          }
+
+        </div>
+
       }
 
-    </div>
-    }
     }
 
   </div>
 
   <!-- DELETE CONFIRMATION MODAL -->
   @if (showDeleteModal()) {
-  <div class="delete-modal-overlay" (click)="cancelDelete()">
 
-    <div class="delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="deleteModalTitle"
-      aria-describedby="deleteModalDescription" (click)="$event.stopPropagation()">
+    <div
+      class="delete-modal-overlay"
+      (click)="cancelDelete()">
 
-      <div class="delete-icon">
-        <span>!</span>
-      </div>
+      <div
+        class="delete-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="deleteModalTitle"
+        aria-describedby="deleteModalDescription"
+        (click)="$event.stopPropagation()">
 
-      <span class="delete-modal-label">PRODUCT MANAGEMENT</span>
+        <div class="delete-icon">
+          <span>!</span>
+        </div>
 
-      <h3 id="deleteModalTitle">Delete Product?</h3>
+        <span class="delete-modal-label">
+          PRODUCT MANAGEMENT
+        </span>
 
-      <p id="deleteModalDescription">
-        Are you sure you want to delete
-        <strong>{{ productToDelete()?.name }}</strong>?
-      </p>
+        <h3 id="deleteModalTitle">Delete Product?</h3>
 
-      <p class="delete-warning">
-        This action cannot be undone.
-      </p>
+        <p id="deleteModalDescription">
+          Are you sure you want to delete
+          <strong>{{ productToDelete()?.name }}</strong>?
+        </p>
 
-      <div class="delete-modal-actions">
+        <p class="delete-warning">
+          This action cannot be undone.
+        </p>
 
-        <button type="button" class="cancel-delete-btn" [disabled]="isDeleting()" (click)="cancelDelete()">
-          Cancel
-        </button>
+        <div class="delete-modal-actions">
 
-        <button type="button" class="confirm-delete-btn" [disabled]="isDeleting()" (click)="deleteProduct()">
+          <button
+            type="button"
+            class="cancel-delete-btn"
+            [disabled]="isDeleting()"
+            (click)="cancelDelete()">
+            Cancel
+          </button>
 
-          @if (isDeleting()) {
-          <span class="delete-button-loader"></span>
-          Deleting...
-          } @else {
-          Yes, Delete
-          }
+          <button
+            type="button"
+            class="confirm-delete-btn"
+            [disabled]="isDeleting()"
+            (click)="deleteProduct()">
 
-        </button>
+            @if (isDeleting()) {
+              <span class="delete-button-loader"></span>
+              Deleting...
+            } @else {
+              Yes, Delete
+            }
+
+          </button>
+
+        </div>
 
       </div>
 
     </div>
-  </div>
   }
 
 </section>

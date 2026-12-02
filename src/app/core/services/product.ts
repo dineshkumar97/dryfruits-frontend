@@ -6,6 +6,28 @@ import { isPlatformBrowser } from '@angular/common';
 import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
+// =====================================
+// PRODUCT INFORMATION
+// =====================================
+
+export interface ProductInformation {
+  manufacturerName: string;
+  manufacturerAddress: string;
+  countryOfOrigin: string;
+  ingredients: string;
+  allergenInformation: string;
+
+  shelfLife: {
+    value: number;
+    unit: 'DAYS' | 'MONTHS' | 'YEARS';
+  };
+
+  storageInstructions: string;
+}
+
+// =====================================
+// BULK PURCHASE TYPES
+// =====================================
 
 export interface BulkPurchase {
   _id: string;
@@ -20,7 +42,7 @@ export interface BulkPurchase {
   purchaseDate: string;
   notes: string;
   createdAt?: string;
-  availableGrams?:any
+  availableGrams?: any;
 }
 
 export interface CreateBulkPurchaseRequest {
@@ -51,8 +73,9 @@ export interface BulkPurchaseHistoryResponse {
   data: BulkPurchase[];
 }
 
-
+// =====================================
 // RAW STOCK ADJUSTMENT TYPES
+// =====================================
 
 export type BulkStockAdjustmentType = 'INCREASE' | 'DECREASE';
 
@@ -102,6 +125,9 @@ export interface BulkStockAdjustmentResponse {
   };
 }
 
+// =====================================
+// BULK STOCK TYPES
+// =====================================
 
 export interface BulkStockItem {
   _id: string;
@@ -125,6 +151,9 @@ export interface BulkStockResponse {
   data: BulkStockItem[];
 }
 
+// =====================================
+// PACKAGING TYPES
+// =====================================
 
 export interface PackagingBatch {
   _id: string;
@@ -171,6 +200,9 @@ export interface PackagingHistoryResponse {
   data: PackagingBatch[];
 }
 
+// =====================================
+// PRODUCT TYPES
+// =====================================
 
 export interface Product {
   id: number;
@@ -185,10 +217,17 @@ export interface Product {
   description: string;
   stock: number;
   active: boolean;
-  productInventoryDetails?:any;
-  batchNumber?:string;
-  totalAvailableGrams?:any
+
+  productInformation?: ProductInformation;
+
+  productInventoryDetails?: any;
+  batchNumber?: string;
+  totalAvailableGrams?: any;
 }
+
+// =====================================
+// PRODUCT API TYPES
+// =====================================
 
 interface ProductApiItem {
   _id: string;
@@ -202,13 +241,20 @@ interface ProductApiItem {
   description: string;
   stock: number;
   active: boolean;
-  totalAvailableGrams?:any
+
+  productInformation?: ProductInformation;
+
+  totalAvailableGrams?: any;
 }
 
 interface ProductApiResponse<T> {
   message: string;
   data: T;
 }
+
+// =====================================
+// INVENTORY TYPES
+// =====================================
 
 export interface PackagedInventory {
   _id: string;
@@ -223,8 +269,8 @@ export interface PackagedInventory {
   sellingPrice: number;
   purchaseCost: number;
   status: 'IN_STOCK' | 'OUT_OF_STOCK';
-  productInventoryDetails?:any;
-  totalAvailableGrams?:any
+  productInventoryDetails?: any;
+  totalAvailableGrams?: any;
 }
 
 export interface InventoryResponse {
@@ -234,10 +280,15 @@ export interface InventoryResponse {
     totalPacks: number;
     totalAvailablePacks: number;
     totalBatches: number;
-    totalAvailableGrams:null
+    totalAvailableGrams: null;
   };
   data: PackagedInventory[];
 }
+
+// =====================================
+// PRODUCT SERVICE
+// =====================================
+
 @Injectable({
   providedIn: 'root'
 })
@@ -246,7 +297,7 @@ export class ProductService {
   private readonly apiUrl = `${environment.apiUrl}/product`;
   private readonly isBrowser: boolean;
 
-  // In-memory cache only. No product localStorage.
+  // In-memory cache only
   private products: Product[] = [];
   private productsLoaded = false;
 
@@ -257,8 +308,12 @@ export class ProductService {
     this.isBrowser = isPlatformBrowser(platformId);
   }
 
+  // =====================================
   // AUTHORIZATION HEADER
+  // =====================================
+
   private getHeaders(): HttpHeaders {
+
     const token = this.isBrowser
       ? localStorage.getItem('nutnest-access-token')
       : null;
@@ -270,91 +325,136 @@ export class ProductService {
       : new HttpHeaders();
   }
 
-  // CONVERT MONGODB PRODUCT TO FRONTEND PRODUCT
+  // =====================================
+  // MAP MONGODB PRODUCT TO FRONTEND
+  // =====================================
+
   private mapProduct(product: ProductApiItem): Product {
+
     return {
       id: Number.parseInt(product._id.slice(-8), 16),
       mongoId: product._id,
+
       name: product.name,
       category: product.category,
       weight: product.weight,
+
       price: product.price,
       purchaseCost: Number(product.purchaseCost ?? 0),
       oldPrice: product.oldPrice,
+
       image: product.image || '',
       description: product.description || '',
+
       stock: Number(product.stock) || 0,
       active: product.active,
-      totalAvailableGrams:product.totalAvailableGrams
+
+      totalAvailableGrams: product.totalAvailableGrams,
+
+      productInformation: product.productInformation
     };
   }
 
+  // =====================================
   // UPDATE IN-MEMORY CACHE
+  // =====================================
+
   private updateCache(products: Product[]): void {
     this.products = [...products];
     this.productsLoaded = true;
   }
 
-  // REFRESH PRODUCTS DIRECTLY FROM MONGODB API
+  // =====================================
+  // REFRESH PRODUCTS
+  // =====================================
+
   refreshProducts(): Observable<Product[]> {
     return this.getActiveProducts();
   }
 
+  // =====================================
   // CACHE STATUS
+  // =====================================
+
   areProductsLoaded(): boolean {
     return this.productsLoaded;
   }
 
+  // =====================================
   // GET CACHED PRODUCTS
+  // =====================================
+
   getProducts(): Product[] {
     return [...this.products];
   }
 
+  // =====================================
   // GET PRODUCT BY FRONTEND ID
+  // =====================================
+
   getProductById(id: number): Product | undefined {
     return this.products.find(product => product.id === id);
   }
 
+  // =====================================
   // GET PRODUCT BY MONGODB ID
+  // =====================================
+
   getProductByMongoId(mongoId: string): Product | undefined {
     return this.products.find(product => product.mongoId === mongoId);
   }
 
-  // GET ACTIVE CUSTOMER PRODUCTS FROM API
+  // =====================================
+  // GET ACTIVE CUSTOMER PRODUCTS
+  // =====================================
+
   getActiveProducts(): Observable<Product[]> {
+
     return this.http.get<ProductApiResponse<ProductApiItem[]>>(
       this.apiUrl
     ).pipe(
+
       map(response =>
         (response.data || []).map(product =>
           this.mapProduct(product)
         )
       ),
+
       tap(products => this.updateCache(products))
     );
   }
 
-  // GET ADMIN PRODUCTS FROM API
+  // =====================================
+  // GET ADMIN PRODUCTS
+  // =====================================
+
   getAdminProducts(): Observable<Product[]> {
+
     return this.http.get<ProductApiResponse<ProductApiItem[]>>(
       `${this.apiUrl}/admin`,
       {
         headers: this.getHeaders()
       }
     ).pipe(
+
       map(response =>
         (response.data || []).map(product =>
           this.mapProduct(product)
         )
       ),
+
       tap(products => this.updateCache(products))
     );
   }
 
+  // =====================================
   // CREATE PRODUCT
+  // =====================================
+
   createProduct(
     product: Omit<Product, 'id' | 'mongoId'>
   ): Observable<Product> {
+
     return this.http.post<ProductApiResponse<ProductApiItem>>(
       this.apiUrl,
       product,
@@ -362,21 +462,29 @@ export class ProductService {
         headers: this.getHeaders()
       }
     ).pipe(
+
       map(response => this.mapProduct(response.data)),
+
       tap(newProduct => {
+
         this.updateCache([
           ...this.products,
           newProduct
         ]);
+
       })
     );
   }
 
+  // =====================================
   // UPDATE PRODUCT
+  // =====================================
+
   updateProduct(
     mongoId: string,
     product: Partial<Omit<Product, 'id' | 'mongoId'>>
   ): Observable<Product> {
+
     return this.http.put<ProductApiResponse<ProductApiItem>>(
       `${this.apiUrl}/${mongoId}`,
       product,
@@ -384,52 +492,76 @@ export class ProductService {
         headers: this.getHeaders()
       }
     ).pipe(
+
       map(response => this.mapProduct(response.data)),
+
       tap(updatedProduct => {
+
         const updatedProducts = this.products.map(item =>
           item.mongoId === mongoId ? updatedProduct : item
         );
 
         this.updateCache(updatedProducts);
+
       })
     );
   }
 
+  // =====================================
   // DELETE PRODUCT
+  // =====================================
+
   deleteProduct(mongoId: string): Observable<void> {
+
     return this.http.delete<ProductApiResponse<unknown>>(
       `${this.apiUrl}/${mongoId}`,
       {
         headers: this.getHeaders()
       }
     ).pipe(
+
       map(() => undefined),
+
       tap(() => {
+
         this.updateCache(
           this.products.filter(item => item.mongoId !== mongoId)
         );
+
       })
     );
   }
 
+  // =====================================
   // CLEAR IN-MEMORY CACHE
+  // =====================================
+
   clearCache(): void {
     this.products = [];
     this.productsLoaded = false;
   }
 
+  // =====================================
   // UPDATE INVENTORY STOCK
+  // =====================================
+
   updateInventoryStock(
     mongoId: string,
     stock: number
   ): Observable<Product> {
+
     return this.http.put<ProductApiResponse<ProductApiItem>>(
       `${environment.apiUrl}/inventory/${mongoId}`,
       { stock },
-      { headers: this.getHeaders() }
+      {
+        headers: this.getHeaders()
+      }
     ).pipe(
+
       map(response => this.mapProduct(response.data)),
+
       tap(updatedProduct =>
+
         this.updateCache(
           this.products.map(product =>
             product.mongoId === mongoId
@@ -437,15 +569,20 @@ export class ProductService {
               : product
           )
         )
+
       )
     );
   }
 
+  // =====================================
   // CREATE PACKAGING
+  // =====================================
+
   createPackaging(
     productId: string,
     numberOfPacks: number
   ): Observable<PackagingResponse> {
+
     return this.http.post<PackagingResponse>(
       `${environment.apiUrl}/inventory/package`,
       {
@@ -458,8 +595,12 @@ export class ProductService {
     );
   }
 
+  // =====================================
   // GET PACKAGING HISTORY
+  // =====================================
+
   getPackagingHistory(): Observable<PackagingHistoryResponse> {
+
     return this.http.get<PackagingHistoryResponse>(
       `${environment.apiUrl}/inventory/packaging`,
       {
@@ -468,8 +609,12 @@ export class ProductService {
     );
   }
 
+  // =====================================
   // GET RAW BULK STOCK
+  // =====================================
+
   getBulkStock(): Observable<BulkStockResponse> {
+
     return this.http.get<BulkStockResponse>(
       `${environment.apiUrl}/bulk-stock`,
       {
@@ -478,10 +623,14 @@ export class ProductService {
     );
   }
 
-  // CREATE BULK PURCHASE AND UPDATE RAW STOCK
+  // =====================================
+  // CREATE BULK PURCHASE
+  // =====================================
+
   createBulkPurchase(
     purchase: CreateBulkPurchaseRequest
   ): Observable<BulkPurchaseResponse> {
+
     return this.http.post<BulkPurchaseResponse>(
       `${environment.apiUrl}/bulk-purchase`,
       purchase,
@@ -491,8 +640,12 @@ export class ProductService {
     );
   }
 
+  // =====================================
   // GET BULK PURCHASE HISTORY
+  // =====================================
+
   getBulkPurchases(): Observable<BulkPurchaseHistoryResponse> {
+
     return this.http.get<BulkPurchaseHistoryResponse>(
       `${environment.apiUrl}/bulk-purchase`,
       {
@@ -501,11 +654,15 @@ export class ProductService {
     );
   }
 
+  // =====================================
   // UPDATE BULK PURCHASE
+  // =====================================
+
   updateBulkPurchase(
     id: string,
     purchase: Partial<CreateBulkPurchaseRequest>
   ): Observable<BulkPurchaseResponse> {
+
     return this.http.put<BulkPurchaseResponse>(
       `${environment.apiUrl}/bulk-purchase/${id}`,
       purchase,
@@ -515,7 +672,10 @@ export class ProductService {
     );
   }
 
+  // =====================================
   // DELETE BULK PURCHASE
+  // =====================================
+
   deleteBulkPurchase(
     id: string
   ): Observable<{
@@ -525,6 +685,7 @@ export class ProductService {
       bulkStock: BulkStockItem | null;
     };
   }> {
+
     return this.http.delete<{
       message: string;
       data: {
@@ -539,11 +700,15 @@ export class ProductService {
     );
   }
 
+  // =====================================
   // CREATE RAW STOCK ADJUSTMENT
+  // =====================================
+
   adjustBulkStock(
     bulkStockId: string,
     adjustment: CreateBulkStockAdjustmentRequest
   ): Observable<BulkStockAdjustmentResponse> {
+
     return this.http.post<BulkStockAdjustmentResponse>(
       `${environment.apiUrl}/bulk-purchase/adjustment/${bulkStockId}`,
       adjustment,
@@ -553,25 +718,33 @@ export class ProductService {
     );
   }
 
-  getInventory() {
-  return this.http.get<InventoryResponse>(
-    `${environment.apiUrl}/inventory`,
-    {
+  // =====================================
+  // GET INVENTORY
+  // =====================================
+
+  getInventory(): Observable<InventoryResponse> {
+
+    return this.http.get<InventoryResponse>(
+      `${environment.apiUrl}/inventory`,
+      {
         headers: this.getHeaders()
       }
-  );
-}
+    );
+  }
 
-updatePackagedStock(productId: string, stock: number) {
-  return this.http.patch(
-    `${environment.apiUrl}/inventory/${productId}/packaged-stock`,
-    { stock },
-     {
+  // =====================================
+  // UPDATE PACKAGED STOCK
+  // =====================================
+
+  updatePackagedStock(productId: string, stock: number) {
+
+    return this.http.patch(
+      `${environment.apiUrl}/inventory/${productId}/packaged-stock`,
+      { stock },
+      {
         headers: this.getHeaders()
       }
-  );
-}
+    );
+  }
 
 }
-
-

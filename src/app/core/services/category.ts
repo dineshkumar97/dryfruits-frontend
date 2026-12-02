@@ -10,6 +10,7 @@ export interface StoreCategory {
   description: string;
   image: string;
   active: boolean;
+  _id?: string; // Optional property for MongoDB ID
 }
 
 interface CategoryApiResponse<T> {

@@ -30,7 +30,7 @@
 
       <div class="product-card">
 
-        <div class="product-image">
+        <div class="product-image" [routerLink]="['/product-details', product.mongoId]">
           <img [src]="product.image" [alt]="product.name">
 
           <span class="discount">Special Price</span>
@@ -43,11 +43,12 @@
 
         <div class="product-info">
 
-          <span class="product-category">
+          <!-- <span class="product-category">
             {{ product.category }}
-          </span>
+          </span> -->
 
           <h3>{{ product.name }}</h3>
+           
 
           <p class="product-description">
             {{ product.description }}

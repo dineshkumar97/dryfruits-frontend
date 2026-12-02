@@ -1,0 +1,302 @@
+
+<section class="store-settings-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">STORE CONFIGURATION</span>
+      <h1>Store Settings</h1>
+      <p>Manage your store information, customer care and seller details.</p>
+    </div>
+
+    <div class="header-status">
+      <span class="status-dot"></span>
+      Store Configuration
+    </div>
+  </div>
+
+  <!-- LOADING STATE -->
+  @if (isLoading()) {
+    <div class="settings-loading">
+      <div class="loading-line"></div>
+      <p>Loading store settings...</p>
+    </div>
+  } @else {
+
+    <form
+      [formGroup]="settingsForm"
+      (ngSubmit)="saveSettings()"
+      class="settings-form"
+    >
+
+      <!-- STORE INFORMATION -->
+      <div class="settings-card">
+
+        <div class="section-heading">
+          <div class="section-icon">🏪</div>
+
+          <div>
+            <h2>Store Information</h2>
+            <p>Basic details about your business.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+
+          <div class="form-group full-width">
+
+            <label for="storeName">
+              Store Name <span>*</span>
+            </label>
+
+            <input
+              id="storeName"
+              type="text"
+              formControlName="storeName"
+              placeholder="Enter your store name"
+              maxlength="100"
+              [class.invalid]="
+                settingsForm.controls.storeName.invalid &&
+                settingsForm.controls.storeName.touched
+              "
+            />
+
+            @if (
+              settingsForm.controls.storeName.touched &&
+              settingsForm.controls.storeName.hasError('required')
+            ) {
+              <small class="error-message">
+                Store name is required.
+              </small>
+            }
+
+            @if (
+              settingsForm.controls.storeName.touched &&
+              settingsForm.controls.storeName.hasError('minlength')
+            ) {
+              <small class="error-message">
+                Store name must contain at least 2 characters.
+              </small>
+            }
+
+            <small class="field-hint">
+              This is your official store display name.
+            </small>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- CUSTOMER CARE -->
+      <div class="settings-card">
+
+        <div class="section-heading">
+          <div class="section-icon">☎</div>
+
+          <div>
+            <h2>Customer Care</h2>
+            <p>Contact details customers can use to reach you.</p>
+          </div>
+        </div>
+
+        <div formGroupName="customerCare" class="form-grid">
+
+          <div class="form-group">
+
+            <label for="customerEmail">
+              Customer Support Email
+            </label>
+
+            <input
+              id="customerEmail"
+              type="email"
+              formControlName="email"
+              placeholder="support@example.com"
+              [class.invalid]="
+                settingsForm.controls.customerCare.controls.email.invalid &&
+                settingsForm.controls.customerCare.controls.email.touched
+              "
+            />
+
+            @if (
+              settingsForm.controls.customerCare.controls.email.touched &&
+              settingsForm.controls.customerCare.controls.email.hasError('email')
+            ) {
+              <small class="error-message">
+                Please enter a valid email address.
+              </small>
+            }
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="customerPhone">
+              Customer Support Phone
+            </label>
+
+            <input
+              id="customerPhone"
+              type="tel"
+              formControlName="phone"
+              placeholder="+91 98765 43210"
+              maxlength="20"
+              [class.invalid]="
+                settingsForm.controls.customerCare.controls.phone.invalid &&
+                settingsForm.controls.customerCare.controls.phone.touched
+              "
+            />
+
+            @if (
+              settingsForm.controls.customerCare.controls.phone.touched &&
+              settingsForm.controls.customerCare.controls.phone.hasError('pattern')
+            ) {
+              <small class="error-message">
+                Enter a valid phone number.
+              </small>
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- SELLER INFORMATION -->
+      <div class="settings-card">
+
+        <div class="section-heading">
+          <div class="section-icon">📋</div>
+
+          <div>
+            <h2>Seller Information</h2>
+            <p>Business and seller information for your store.</p>
+          </div>
+        </div>
+
+        <div formGroupName="seller" class="form-grid">
+
+          <div class="form-group">
+
+            <label for="sellerName">
+              Seller / Business Name
+            </label>
+
+            <input
+              id="sellerName"
+              type="text"
+              formControlName="name"
+              placeholder="Enter seller or business name"
+              maxlength="150"
+            />
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="licenseNumber">
+              License Number
+            </label>
+
+            <input
+              id="licenseNumber"
+              type="text"
+              formControlName="licenseNumber"
+              placeholder="Enter applicable license number"
+              maxlength="100"
+            />
+
+          </div>
+
+          <div class="form-group full-width">
+
+            <label for="sellerAddress">
+              Registered Business Address
+            </label>
+
+            <textarea
+              id="sellerAddress"
+              formControlName="address"
+              rows="4"
+              placeholder="Enter your complete business address"
+              maxlength="500"
+            ></textarea>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- DISCLAIMER -->
+      <div class="settings-card">
+
+        <div class="section-heading">
+          <div class="section-icon">ⓘ</div>
+
+          <div>
+            <h2>Store Disclaimer</h2>
+            <p>Maintain your business disclaimer information.</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+
+          <label for="disclaimer">
+            Disclaimer Content
+          </label>
+
+          <textarea
+            id="disclaimer"
+            formControlName="disclaimer"
+            rows="6"
+            maxlength="2000"
+            placeholder="Enter your store disclaimer..."
+          ></textarea>
+
+          <div class="character-count">
+            {{ settingsForm.controls.disclaimer.value.length }} / 2000
+            characters
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- FORM ACTIONS -->
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="btn-reset"
+          (click)="resetSettings()"
+          [disabled]="isSaving() || isLoading()"
+        >
+          Reset Changes
+        </button>
+
+        <button
+          type="submit"
+          class="btn-save"
+          [disabled]="isSaving() || isLoading()"
+        >
+
+          @if (isSaving()) {
+            <span class="button-loader"></span>
+            Saving...
+          } @else {
+            <span>Save Store Settings</span>
+            <span class="save-arrow">→</span>
+          }
+
+        </button>
+
+      </div>
+
+    </form>
+
+  }
+
+</section>
