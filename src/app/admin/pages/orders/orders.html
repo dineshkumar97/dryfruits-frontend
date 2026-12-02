@@ -316,7 +316,15 @@
                 </strong>
               </div>
             </div>
-
+            <div class="overview-card">
+              <div class="overview-icon">📦</div>
+              <div>
+                <span>Total Quantity</span>
+                <strong>
+                  {{ getTotalQuantity(selectedOrder()?.items || []) }} Packs
+                </strong>
+              </div>
+            </div>
             <div class="overview-card">
               <div class="overview-icon">◷</div>
               <div>

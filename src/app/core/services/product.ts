@@ -20,6 +20,7 @@ export interface BulkPurchase {
   purchaseDate: string;
   notes: string;
   createdAt?: string;
+  availableGrams?:any
 }
 
 export interface CreateBulkPurchaseRequest {
@@ -233,6 +234,7 @@ export interface InventoryResponse {
     totalPacks: number;
     totalAvailablePacks: number;
     totalBatches: number;
+    totalAvailableGrams:null
   };
   data: PackagedInventory[];
 }

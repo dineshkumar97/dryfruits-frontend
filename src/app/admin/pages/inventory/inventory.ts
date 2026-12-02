@@ -37,6 +37,14 @@ type SectionKey =
   | 'packaging'
   | 'productInventory';
 
+interface InventorySummary {
+  totalProducts: number;
+  totalPacks: number;
+  totalAvailablePacks: number;
+  totalAvailableGrams: number;
+  totalBatches: number;
+}
+
 @Component({
   selector: 'app-inventory',
   standalone: true,
@@ -90,17 +98,11 @@ export class Inventory {
     });
   }
 
-  // =====================================
   // PRODUCT MASTER
-  // Used for packaging and bulk purchase
-  // =====================================
 
   products = signal<Product[]>([]);
 
-  // =====================================
   // PACKAGED PRODUCT INVENTORY
-  // Used only for inventory display
-  // =====================================
 
   inventoryProducts = signal<Product[]>([]);
 
@@ -109,6 +111,16 @@ export class Inventory {
 
   isLoading = signal(false);
   isInventoryLoading = signal(false);
+
+  // INVENTORY API SUMMARY
+
+  inventorySummary = signal<InventorySummary>({
+    totalProducts: 0,
+    totalPacks: 0,
+    totalAvailablePacks: 0,
+    totalAvailableGrams: 0,
+    totalBatches: 0
+  });
 
   // UNIQUE PRODUCTS FOR BULK PURCHASE
 
@@ -146,6 +158,14 @@ export class Inventory {
 
   bulkPurchases = signal<BulkPurchase[]>([]);
   isPurchaseHistoryLoading = signal(false);
+
+  // PURCHASE SUMMARY
+
+  purchaseSummary = signal({
+    totalPurchases: 0,
+    totalQuantityKg: 0,
+    totalPurchaseCost: 0
+  });
 
   editingPurchaseId = signal<string | null>(null);
   isPurchaseUpdating = signal(false);
@@ -315,28 +335,50 @@ export class Inventory {
     )
   );
 
-  // =====================================
   // INVENTORY SUMMARY
-  // Uses packaged inventory only
-  // =====================================
 
   totalProducts = computed(() =>
-    this.inventoryProducts().length
+    this.inventorySummary().totalProducts
   );
 
+  // Lifetime total packaged packs.
+  // This value comes from API summary.totalPacks.
+  // It does not decrease when products are sold.
+
   totalStock = computed(() =>
-    this.inventoryProducts().reduce(
-      (total, product) =>
-        total + Number(product.stock || 0),
-      0
+    this.inventorySummary().totalPacks
+  );
+
+  // Currently available packed products.
+
+  remainingPackedCount = computed(() =>
+    this.inventorySummary().totalAvailablePacks
+  );
+
+  // Difference between total packaged and available packs.
+  // This is only an estimated sold count unless all unavailable
+  // packs are confirmed sales.
+
+  soldOutCount = computed(() =>
+    Math.max(
+      0,
+      this.totalStock() - this.remainingPackedCount()
     )
+  );
+
+  totalAvailableGrams = computed(() =>
+    this.inventorySummary().totalAvailableGrams
+  );
+
+  totalBatches = computed(() =>
+    this.inventorySummary().totalBatches
   );
 
   lowStockCount = computed(() =>
     this.inventoryProducts().filter(
       product =>
-        product.stock > 0 &&
-        product.stock <= this.lowStockLimit
+        Number(product.stock || 0) > 0 &&
+        Number(product.stock || 0) <= this.lowStockLimit
     ).length
   );
 
@@ -413,9 +455,7 @@ export class Inventory {
     return `${year}-${month}-${day}`;
   }
 
-  // =====================================
   // LOAD PRODUCT MASTER
-  // =====================================
 
   loadProducts(): void {
     this.isLoading.set(true);
@@ -438,10 +478,7 @@ export class Inventory {
     });
   }
 
-  // =====================================
   // LOAD PACKAGED INVENTORY API
-  // =====================================
-
 
   loadPackagedInventory(): void {
     this.isInventoryLoading.set(true);
@@ -450,9 +487,22 @@ export class Inventory {
       next: response => {
         console.log('Packaged inventory received:', response);
 
+        // Capture summary directly from the API.
+        this.inventorySummary.set({
+          totalProducts: Number(response.summary?.totalProducts || 0),
+          totalPacks: Number(response.summary?.totalPacks || 0),
+          totalAvailablePacks: Number(
+            response.summary?.totalAvailablePacks || 0
+          ),
+          totalAvailableGrams: Number(
+            response.summary?.totalAvailableGrams || 0
+          ),
+          totalBatches: Number(response.summary?.totalBatches || 0)
+        });
+
         const inventoryProducts: Product[] =
           (response.data || []).map(item => ({
-            id: 0, // Numeric ID required by existing Product interface
+            id: 0,
             mongoId: item._id,
             name: item.productName,
             category: item.category,
@@ -467,6 +517,7 @@ export class Inventory {
             totalAvailableGrams: Number(item.totalAvailableGrams || 0),
             productInventoryDetails: item.productInventoryDetails
           }));
+
         this.inventoryProducts.set(inventoryProducts);
         this.isInventoryLoading.set(false);
       },
@@ -482,7 +533,6 @@ export class Inventory {
       }
     });
   }
-
 
   // LOAD BULK STOCK
 
@@ -509,7 +559,7 @@ export class Inventory {
     });
   }
 
-  // LOAD PURCHASE HISTORY
+  // LOAD PURCHASE HISTORY AND SUMMARY
 
   loadBulkPurchases(): void {
     if (!this.isBrowser) return;
@@ -519,6 +569,19 @@ export class Inventory {
     this.productService.getBulkPurchases().subscribe({
       next: response => {
         this.bulkPurchases.set(response.data || []);
+
+        this.purchaseSummary.set({
+          totalPurchases: Number(
+            response.summary?.totalPurchases || 0
+          ),
+          totalQuantityKg: Number(
+            response.summary?.totalQuantityKg || 0
+          ),
+          totalPurchaseCost: Number(
+            response.summary?.totalPurchaseCost || 0
+          )
+        });
+
         this.isPurchaseHistoryLoading.set(false);
       },
 
@@ -965,13 +1028,11 @@ export class Inventory {
       String(product.stock)
     );
 
-    // User cancelled
     if (input === null) {
       return;
     }
 
     const newStock = Number(input);
-    console.log(newStock)
 
     if (
       input.trim() === '' ||
@@ -986,13 +1047,6 @@ export class Inventory {
       return;
     }
 
-    // if (newStock > product.stock) {
-    //   this.toast.error(
-    //     'Stock cannot be increased manually. Please use Packaging.'
-    //   );
-    //   return;
-    // }
-
     this.productService
       .updatePackagedStock(product.mongoId, newStock)
       .subscribe({
@@ -1001,10 +1055,10 @@ export class Inventory {
             response.message || 'Packaged stock updated successfully.'
           );
 
-          // Refresh packaged inventory and raw material stock
           this.refreshInventory();
         },
-        error: (error) => {
+
+        error: error => {
           console.error('Packaged stock update error:', error);
 
           this.toast.error(
@@ -1013,5 +1067,4 @@ export class Inventory {
         }
       });
   }
-
 }

@@ -24,7 +24,21 @@ export interface CreateOrderPayload {
   totalAmount: number;
   paymentMethod: 'COD' | 'ONLINE';
 }
+export interface StockSummary {
+  productId: string;
+  productName: string;
+  category: string;
+  weight: string;
+  sold: number;
+  available: number;
+}
 
+
+interface StockSummaryApiResponse {
+  success: boolean;
+  totalProducts: number;
+  summary: StockSummary[];
+}
 
 export interface Order {
   orderId: string;
@@ -36,18 +50,19 @@ export interface Order {
     city: string;
     pincode: string;
     deliveryPhone?: string;
-    deliveryPersonName?:string;
-    deliveryPersonEmail?:string;
-    uniqueUserId?:string;
+    deliveryPersonName?: string;
+    deliveryPersonEmail?: string;
+    uniqueUserId?: string;
   };
   items: {
-    productId: string;
-    name: string;
-    image: string;
-    weight: string;
-    price: number;
-    oldPrice: number;
-    quantity: number;
+   productId: string;
+  name: string;
+  category?: string;
+  image: string;
+  weight: string;
+  price: number;
+  oldPrice: number;
+  quantity: number;
   }[];
   subtotal: number;
   paymentMethod: 'COD' | 'ONLINE';
@@ -70,19 +85,30 @@ interface OrderApiItem {
   oldPrice: number;
   quantity: number;
 }
-
 export interface RegisteredCustomer {
   _id: string;
   uniqueUserId: string;
   name: string;
-  phone: string;
+  phone?: string;
+  mobile?: string;
   email: string;
   status: string;
   createdAt: string;
+
+  deliveryPersonName?: string;
+  deliveryPhone?: string;
+  deliveryPersonEmail?: string;
+  address?: string;
+  city?: string;
+  pincode?: string;
+
+  totalOrders?: number;
+  totalSpent?: number;
 }
 
-interface RegisteredCustomersApiResponse {
+export interface RegisteredCustomersApiResponse {
   success: boolean;
+  totalRevenue: number;
   customers: RegisteredCustomer[];
 }
 
@@ -238,16 +264,28 @@ export class OrderService {
   }
   // GET REGISTERED CUSTOMERS ONLY
 
-getRegisteredCustomers(): Observable<RegisteredCustomer[]> {
+getRegisteredCustomers(): Observable<RegisteredCustomersApiResponse> {
 
   return this.http.get<RegisteredCustomersApiResponse>(
     `${this.apiUrl}/admin/registered-customers`,
     {
       headers: this.getHeaders()
     }
-  ).pipe(
-    map(response => response.customers)
   );
 
 }
+  // GET ADMIN STOCK SUMMARY
+
+  getAdminStockSummary(): Observable<StockSummary[]> {
+
+    return this.http.get<StockSummaryApiResponse>(
+      `${this.apiUrl}/admin/stock-summary`,
+      {
+        headers: this.getHeaders()
+      }
+    ).pipe(
+      map(response => response.summary)
+    );
+
+  }
 }

@@ -44,79 +44,20 @@ export class Products {
   }
 
   // Load all active admin-created products
-  loadProducts(): void {
+ loadProducts(): void {
     this.productService.getActiveProducts().subscribe({
       next: (products: Product[]) => {
-
-        this.productService.getInventory().subscribe({
-          next: (response) => {
-
-            // Match Product Master with packaged inventory
-            const customerProducts: Product[] = products
-              .filter(product => {
-                const inventory = response.data.find(
-                  (item: any) => item._id === product.mongoId
-                );
-
-                return (
-                  product.active &&
-                  inventory !== undefined &&
-                  Number(inventory.availablePacks) > 0
-                );
-              })
-              .map(product => {
-                const inventory = response.data.find(
-                  (item: any) => item._id === product.mongoId
-                )!;
-
-                return {
-                  ...product,
-
-                  // Actual packaged stock
-                  stock: Number(inventory.availablePacks || 0),
-
-                  // Available grams
-                  totalAvailableGrams: Number(
-                    inventory.totalAvailableGrams || 0
-                  ),
-
-                  // Packaging batch details
-                  productInventoryDetails:
-                    inventory.productInventoryDetails
-                };
-              });
-
-            this.products.set(customerProducts);
-
-            console.log('Customer products:', customerProducts);
-          },
-
-          error: (error) => {
-            console.error('Inventory API error:', error);
-
-            this.products.set([]);
-
-            this.toastService.error(
-              error.error?.message ||
-              'Unable to load product inventory. Please try again.'
-            );
-          }
-        });
+        this.products.set(products.filter(product => product.active));
+        // console.log('Customer products loaded:', this.products());
       },
-
       error: (error) => {
-        console.error('Product API error:', error);
-
+        // console.error('Customer products API error:', error);
         this.products.set([]);
-
-        this.toastService.error(
-          error.error?.message ||
-          'Unable to load products. Please try again.'
-        );
+        this.toastService.error('Unable to load products. Please try again.');
       }
     });
   }
-
+  
 
   // Category filtering
   filteredProducts = computed(() => {

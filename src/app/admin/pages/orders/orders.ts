@@ -69,7 +69,12 @@ export class Orders {
   totalOrders = computed(() =>
     this.orders().length
   );
-
+  getTotalQuantity(items: any[]): number {
+    return items.reduce(
+      (total, item) => total + Number(item.quantity || 0),
+      0
+    );
+  }
   activeOrders = computed(() =>
     this.orders().filter(order =>
       !['Delivered', 'Cancelled'].includes(order.status)
@@ -82,12 +87,15 @@ export class Orders {
     ).length
   );
 
-  totalOrderValue = computed(() =>
-    this.orders()
-      .filter(order => order.status !== 'Cancelled')
-      .reduce((total, order) => total + order.subtotal, 0)
-  );
-
+totalOrderValue = computed(() =>
+  this.orders()
+    .filter(order => order.status !== 'Cancelled')
+    .reduce(
+      (total, order) =>
+        total + Number(order.subtotal || 0) + Number(order.handlingCharge || 0),
+      0
+    )
+);
   // ===============================
   // CONSTRUCTOR
   // ===============================

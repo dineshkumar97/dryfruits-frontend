@@ -1,66 +1,283 @@
 <section class="dashboard-page">
 
-  <!-- PAGE HEADING -->
-  <div class="dashboard-heading">
-    <div>
-      <span class="section-label">OVERVIEW</span>
-      <h2>Dashboard</h2>
-      <p>Welcome back! Here's what's happening with your RATA SREE. store.</p>
+  <!-- PAGE HEADER -->
+  <header class="dashboard-heading">
+    <div class="heading-content">
+      <span class="heading-eyebrow">RATA SREE ADMINISTRATION</span>
+      <h1>Dashboard</h1>
+      <p>Monitor your sales, products, customers and inventory.</p>
     </div>
+
+    <button type="button" class="refresh-btn" (click)="refreshDashboard()"
+      [disabled]="dashboardLoading || productsLoading || stockLoading">
+      <span class="refresh-icon">↻</span>
+      Refresh Dashboard
+    </button>
+  </header>
+
+  <!-- DASHBOARD ERROR -->
+  @if (errorMessage) {
+  <div class="dashboard-alert error-alert">
+    <span>!</span>
+    <p>{{ errorMessage }}</p>
+    <button type="button" (click)="loadDashboardData()">
+      Retry
+    </button>
   </div>
+  }
 
-  <!-- SUMMARY CARDS -->
-  <div class="stats-grid">
-
-    @for (stat of stats; track stat.title) {
-    <div class="stats-card">
-
-      <div class="stats-card-top">
-        <span>{{ stat.title }}</span>
-        <div class="stats-icon">{{ stat.icon }}</div>
-      </div>
-
-      <h3>{{ stat.value }}</h3>
-      <p>{{ stat.description }}</p>
-
-    </div>
-    }
-
-  </div>
-
-  <!-- RECENT ORDERS -->
-  <div class="dashboard-section">
-
+  <!-- BUSINESS OVERVIEW -->
+  <section class="overview-section">
     <div class="section-heading">
       <div>
-        <h3>Recent Orders</h3>
-        <p>Latest customer orders from your store</p>
+        <span class="section-eyebrow">BUSINESS PERFORMANCE</span>
+        <h2>Business Overview</h2>
+        <p>Your business performance at a glance.</p>
       </div>
     </div>
 
-    @if (recentOrders.length > 0) {
+    <div class="stats-grid">
+      @for (stat of stats; track stat.title) {
+      <article class="stats-card">
+        <div class="stats-card-top">
+          <span class="stats-icon">{{ stat.icon }}</span>
+          <span class="stats-indicator"></span>
+        </div>
 
+        <div class="stats-card-content">
+          <p class="stats-title">{{ stat.title }}</p>
+          <h3>{{ stat.value }}</h3>
+          <p class="stats-description">
+            {{ stat.description }}
+          </p>
+        </div>
+      </article>
+      }
+    </div>
+  </section>
+
+  <!-- CATEGORY-WISE SALES -->
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <div>
+        <span class="section-eyebrow">SALES REPORT</span>
+        <h2>Category-wise Sales</h2>
+        <p>Understand which product categories generate revenue.</p>
+      </div>
+    </div>
+
+    @if (dashboardLoading && categorySales.length === 0) {
+    <div class="loading-state">
+      <span class="loading-spinner"></span>
+      <p>Loading category sales...</p>
+    </div>
+    } @else if (categorySales.length > 0) {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product Category</th>
+            <th class="text-center">Packs Sold</th>
+            <th class="text-right">Product Revenue</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (item of categorySales; track trackCategory($index, item)) {
+          <tr>
+            <td>
+              <div class="category-name">
+                <span class="category-dot"></span>
+                <strong>{{ item.category }}</strong>
+              </div>
+            </td>
+
+            <td class="text-center">
+              <span class="quantity-badge">
+                {{ item.quantity }}
+              </span>
+            </td>
+
+            <td class="text-right revenue-value">
+              ₹{{ item.revenue.toLocaleString('en-IN') }}
+            </td>
+          </tr>
+          }
+        </tbody>
+
+        <tfoot>
+          <tr>
+            <td><strong>Total</strong></td>
+            <td class="text-center">
+              <strong>{{ totalCategoryQuantity }}</strong>
+            </td>
+            <td class="text-right revenue-value">
+              <strong>
+                ₹{{ totalCategoryRevenue.toLocaleString('en-IN') }}
+              </strong>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    } @else {
+    <div class="empty-state">
+      <span class="empty-icon">▤</span>
+      <h3>No sales available</h3>
+      <p>Category sales will appear when customers place orders.</p>
+    </div>
+    }
+  </section>
+
+  <!-- INVENTORY SUMMARY -->
+  <section class="dashboard-section stock-summary-section">
+    <div class="section-heading">
+      <div>
+        <span class="section-eyebrow">INVENTORY MANAGEMENT</span>
+        <h2>Packaged Stock Summary</h2>
+        <p>Check how many packs have been sold and how many remain.</p>
+      </div>
+    </div>
+
+    @if (stockLoading) {
+    <div class="loading-state">
+      <span class="loading-spinner"></span>
+      <p>Loading inventory...</p>
+    </div>
+    } @else if (stockError) {
+    <div class="dashboard-alert error-alert">
+      <span>!</span>
+      <p>{{ stockError }}</p>
+      <button type="button" (click)="loadStockSummary()">
+        Retry
+      </button>
+    </div>
+    } @else if (stockSummary.length > 0) {
+    <div class="table-wrapper">
+      <table class="stock-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Pack Weight</th>
+            <th class="text-center">Packs Sold</th>
+            <th class="text-center">Available Packs</th>
+            <th>Stock Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (
+          item of stockSummary;
+          track trackStock($index, item)
+          ) {
+          <tr>
+            <td>
+              <strong class="stock-product-name">
+                {{ item.productName }}
+              </strong>
+            </td>
+
+            <td>
+              <span class="weight-badge">
+                {{ item.weight }}
+              </span>
+            </td>
+
+            <td class="text-center">
+              {{ item.sold }}
+            </td>
+
+            <td class="text-center">
+              <strong [class.stock-zero]="item.available <= 0" [class.stock-positive]="item.available > 0">
+                {{ item.available }}
+              </strong>
+            </td>
+
+            <td>
+              @if (item.available <= 0) { <span class="stock-status out-of-stock">
+                Out of Stock
+                </span>
+                } @else if (item.available <= 5) { <span class="stock-status low-stock">
+                  Low Stock
+                  </span>
+                  } @else {
+                  <span class="stock-status in-stock">
+                    In Stock
+                  </span>
+                  }
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    } @else {
+    <div class="empty-state">
+      <span class="empty-icon">▣</span>
+      <h3>No inventory records</h3>
+      <p>Your packaged stock information will appear here.</p>
+    </div>
+    }
+  </section>
+
+  <!-- RECENT ORDERS -->
+  <section class="dashboard-section recent-orders-section">
+    <div class="section-heading">
+      <div>
+        <span class="section-eyebrow">CUSTOMER ACTIVITY</span>
+        <h2>Recent Customer Orders</h2>
+        <p>Latest five orders received by your business.</p>
+      </div>
+    </div>
+
+    @if (dashboardLoading && recentOrders.length === 0) {
+    <div class="loading-state">
+      <span class="loading-spinner"></span>
+      <p>Loading recent orders...</p>
+    </div>
+    } @else if (recentOrders.length > 0) {
     <div class="table-wrapper">
       <table>
         <thead>
           <tr>
             <th>Order ID</th>
             <th>Customer</th>
-            <th>Date</th>
-            <th>Amount</th>
-            <th>Status</th>
+            <th>Order Date</th>
+            <th class="text-right">Product Amount</th>
+            <th>Order Status</th>
           </tr>
         </thead>
 
         <tbody>
-          @for (order of recentOrders; track order.orderId) {
+          @for (
+          order of recentOrders;
+          track trackOrder($index, order)
+          ) {
           <tr>
-            <td>{{ order.orderId }}</td>
-            <td>{{ order.customer }}</td>
-            <td>{{ order.date }}</td>
-            <td>₹{{ order.amount }}</td>
             <td>
-              <span class="order-status" [class.delivered]="order.status === 'Delivered'">
+              <strong class="order-id">
+                {{ order.orderId }}
+              </strong>
+            </td>
+
+            <td>
+              <strong>{{ order.customer }}</strong>
+            </td>
+
+            <td>{{ order.date }}</td>
+
+            <td class="text-right revenue-value">
+              ₹{{ order.amount.toLocaleString('en-IN') }}
+            </td>
+
+            <td>
+              <span class="status-badge" [class.status-confirmed]="order.status.toLowerCase() === 'confirmed'"
+                [class.status-processing]="order.status.toLowerCase() === 'processing'"
+                [class.status-shipped]="order.status.toLowerCase() === 'shipped'"
+                [class.status-delivered]="order.status.toLowerCase() === 'delivered'"
+                [class.status-cancelled]="order.status.toLowerCase() === 'cancelled'" [class.status-other]="
+                      !['confirmed', 'processing', 'shipped', 'delivered', 'cancelled'].includes(order.status.toLowerCase())
+                    ">
                 {{ order.status }}
               </span>
             </td>
@@ -69,17 +286,24 @@
         </tbody>
       </table>
     </div>
-
     } @else {
-
-    <div class="empty-orders">
-      <div class="empty-icon">▤</div>
-      <h4>No Orders Yet</h4>
-      <p>Customer orders will appear here once they are placed.</p>
+    <div class="empty-state">
+      <span class="empty-icon">▤</span>
+      <h3>No orders received yet</h3>
+      <p>New customer orders will appear here.</p>
     </div>
-
     }
+  </section>
 
+  <!-- PRODUCT API WARNING -->
+  @if (productError) {
+  <div class="dashboard-alert error-alert">
+    <span>!</span>
+    <p>{{ productError }}</p>
+    <button type="button" (click)="loadAdminProducts()">
+      Retry
+    </button>
   </div>
+  }
 
 </section>

@@ -1,17 +1,22 @@
 
-import { Component, Inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+  Component,
+  Inject,
+  PLATFORM_ID,
+  signal,
+  computed
+} from '@angular/core';
+
 import {
   DatePipe,
-  DecimalPipe,
   isPlatformBrowser
 } from '@angular/common';
-import { PLATFORM_ID } from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
 
 import {
   OrderService,
-  Order,
-  RegisteredCustomer
+  RegisteredCustomersApiResponse
 } from '../../../core/services/order';
 
 interface CustomerRecord {
@@ -22,250 +27,174 @@ interface CustomerRecord {
   email: string;
   status: string;
   createdAt: string;
-
+  deliveryPersonName: string;
+  deliveryPhone: string;
+  deliveryPersonEmail: string;
+  address: string;
+  city: string;
+  pincode: string;
   totalOrders: number;
-  totalSpent: number;
-  lastOrderDate: string;
-
-  orders: Order[];
 }
+
+type CustomerStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
 
 @Component({
   selector: 'app-customers',
   standalone: true,
-  imports: [FormsModule, DatePipe, DecimalPipe],
-  providers: [DecimalPipe],
+  imports: [FormsModule, DatePipe],
   templateUrl: './customers.html',
   styleUrl: './customers.scss'
 })
 export class Customers {
 
-  customers: CustomerRecord[] = [];
+  customers = signal<CustomerRecord[]>([]);
+  searchTerm = signal('');
+  statusFilter = signal<CustomerStatusFilter>('ALL');
 
-  searchTerm = '';
-  selectedCustomer: CustomerRecord | null = null;
+  selectedCustomer = signal<CustomerRecord | null>(null);
 
-  isLoading = true;
-  errorMessage = '';
+  isLoading = signal(false);
+  errorMessage = signal('');
 
-  // Pagination
-  currentPage = 1;
+  currentPage = signal(1);
   readonly pageSize = 10;
 
   private readonly isBrowser: boolean;
+
+  totalCustomers = computed(() => this.customers().length);
+
+  filteredCustomers = computed(() => {
+    const search = this.searchTerm().trim().toLowerCase();
+    const status = this.statusFilter();
+
+    return this.customers().filter(customer => {
+      const matchesSearch =
+        !search ||
+        customer.name.toLowerCase().includes(search) ||
+        customer.mobile.includes(search) ||
+        customer.email.toLowerCase().includes(search) ||
+        customer.uniqueUserId.toLowerCase().includes(search);
+
+      const matchesStatus =
+        status === 'ALL' ||
+        customer.status.toUpperCase() === status;
+
+      return matchesSearch && matchesStatus;
+    });
+  });
+
+  totalPages = computed(() =>
+    Math.ceil(this.filteredCustomers().length / this.pageSize)
+  );
+
+  pageNumbers = computed(() =>
+    Array.from({ length: this.totalPages() }, (_, index) => index + 1)
+  );
+
+  paginatedCustomers = computed(() => {
+    const startIndex = (this.currentPage() - 1) * this.pageSize;
+
+    return this.filteredCustomers().slice(
+      startIndex,
+      startIndex + this.pageSize
+    );
+  });
+
+  startItem = computed(() =>
+    this.filteredCustomers().length === 0
+      ? 0
+      : (this.currentPage() - 1) * this.pageSize + 1
+  );
+
+  endItem = computed(() =>
+    Math.min(
+      this.currentPage() * this.pageSize,
+      this.filteredCustomers().length
+    )
+  );
 
   constructor(
     private orderService: OrderService,
     @Inject(PLATFORM_ID) platformId: object
   ) {
-
     this.isBrowser = isPlatformBrowser(platformId);
 
     if (this.isBrowser) {
       this.loadCustomers();
     }
-
   }
 
-  // LOAD REGISTERED CUSTOMERS ONLY
   loadCustomers(): void {
-
     if (!this.isBrowser) return;
 
-    this.isLoading = true;
-    this.errorMessage = '';
-    this.currentPage = 1;
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.currentPage.set(1);
 
     this.orderService.getRegisteredCustomers().subscribe({
-
-      next: (registeredCustomers: RegisteredCustomer[]) => {
-
-        // Registered customers only
-        this.customers = registeredCustomers.map(customer => {
-
-          return {
-
+      next: (response: RegisteredCustomersApiResponse) => {
+        const customerRecords: CustomerRecord[] =
+          (response.customers || []).map(customer => ({
             _id: customer._id,
             uniqueUserId: customer.uniqueUserId || '',
             name: customer.name || '',
-            mobile: customer.phone || '',
+            mobile: customer.mobile || customer.phone || '',
             email: customer.email || '',
             status: customer.status || 'ACTIVE',
             createdAt: customer.createdAt,
+            deliveryPersonName: customer.deliveryPersonName || '',
+            deliveryPhone: customer.deliveryPhone || '',
+            deliveryPersonEmail: customer.deliveryPersonEmail || '',
+            address: customer.address || '',
+            city: customer.city || '',
+            pincode: customer.pincode || '',
+            totalOrders: Number(customer.totalOrders || 0)
+          }));
 
-            // Order information will be loaded separately
-            // when customer details are opened
-            totalOrders: 0,
-            totalSpent: 0,
-            lastOrderDate: '',
-            orders: []
-
-          };
-
-        });
-
-        this.isLoading = false;
-
+        this.customers.set(customerRecords);
+        this.isLoading.set(false);
       },
 
       error: (error) => {
-
         console.error('Error loading registered customers:', error);
 
-        this.errorMessage =
+        this.errorMessage.set(
           error.error?.message ||
-          'Unable to load registered customers.';
+          'Unable to load registered customers.'
+        );
 
-        this.isLoading = false;
-
+        this.isLoading.set(false);
       }
-
     });
-
   }
 
-  // SEARCH CUSTOMERS
-  get filteredCustomers(): CustomerRecord[] {
-
-    const search = this.searchTerm.trim().toLowerCase();
-
-    return this.customers.filter(customer =>
-
-      (customer.name || '').toLowerCase().includes(search) ||
-
-      (customer.mobile || '').includes(search) ||
-
-      (customer.email || '').toLowerCase().includes(search) ||
-
-      (customer.uniqueUserId || '').toLowerCase().includes(search)
-
-    );
-
-  }
-
-  // RESET PAGINATION WHEN SEARCH CHANGES
   onSearchChange(): void {
-    this.currentPage = 1;
+    this.currentPage.set(1);
   }
 
-  // TOTAL PAGES
-  get totalPages(): number {
-
-    return Math.ceil(
-      this.filteredCustomers.length / this.pageSize
-    );
-
+  onStatusChange(status: CustomerStatusFilter): void {
+    this.statusFilter.set(status);
+    this.currentPage.set(1);
   }
 
-  // PAGE NUMBERS
-  get pageNumbers(): number[] {
-
-    return Array.from(
-      { length: this.totalPages },
-      (_, index) => index + 1
-    );
-
-  }
-
-  // CUSTOMERS DISPLAYED ON CURRENT PAGE
-  get paginatedCustomers(): CustomerRecord[] {
-
-    const startIndex =
-      (this.currentPage - 1) * this.pageSize;
-
-    return this.filteredCustomers.slice(
-      startIndex,
-      startIndex + this.pageSize
-    );
-
-  }
-
-  // FIRST CUSTOMER NUMBER
-  get startItem(): number {
-
-    return this.filteredCustomers.length === 0
-      ? 0
-      : (this.currentPage - 1) * this.pageSize + 1;
-
-  }
-
-  // LAST CUSTOMER NUMBER
-  get endItem(): number {
-
-    return Math.min(
-      this.currentPage * this.pageSize,
-      this.filteredCustomers.length
-    );
-
-  }
-
-  // NAVIGATE TO PAGE
   goToPage(page: number): void {
-
-    if (page < 1 || page > this.totalPages) {
-      return;
-    }
-
-    this.currentPage = page;
-
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage.set(page);
   }
 
-  // PREVIOUS PAGE
   previousPage(): void {
-    this.goToPage(this.currentPage - 1);
+    this.goToPage(this.currentPage() - 1);
   }
 
-  // NEXT PAGE
   nextPage(): void {
-    this.goToPage(this.currentPage + 1);
+    this.goToPage(this.currentPage() + 1);
   }
 
-  // SUMMARY
-  get totalCustomers(): number {
-    return this.customers.length;
-  }
-
-  get totalOrders(): number {
-
-    return this.customers.reduce(
-      (total, customer) => total + customer.totalOrders,
-      0
-    );
-
-  }
-
-  get totalRevenue(): number {
-
-    return this.customers.reduce(
-      (total, customer) => total + customer.totalSpent,
-      0
-    );
-
-  }
-
-  // CUSTOMER DETAILS POPUP
   viewCustomer(customer: CustomerRecord): void {
-    this.selectedCustomer = customer;
+    this.selectedCustomer.set(customer);
   }
 
   closeDetails(): void {
-    this.selectedCustomer = null;
+    this.selectedCustomer.set(null);
   }
-
-  // ORDER AMOUNT
-  getOrderAmount(order: Order): number {
-
-    return typeof order.totalAmount === 'number'
-      ? order.totalAmount
-      : order.subtotal;
-
-  }
-
-  // STATUS CLASS
-  getStatusClass(status: string): string {
-
-    return status.toLowerCase().replace(/\s+/g, '-');
-
-  }
-
 }
