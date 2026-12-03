@@ -1,17 +1,25 @@
 
 import { Component, computed, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 import { Product, ProductService } from '../../../core/services/product';
 import { CategoryService } from '../../../core/services/category';
 import { Cart as CartService } from '../../../core/services/cart';
 import { Toast } from '../../../core/services/toast';
 import { Wishlist } from '../../../core/services/wishlist';
-import { RouterLink } from '@angular/router';
+
+interface ProductGroup {
+  key: string;
+  name: string;
+  category: string;
+  variants: Product[];
+}
+
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [DecimalPipe,RouterLink],
+  imports: [DecimalPipe, RouterLink],
   templateUrl: './products.html',
   styleUrl: './products.scss'
 })
@@ -21,6 +29,9 @@ export class Products {
   selectedCategory = signal('All Products');
 
   quantities: Record<number, number> = {};
+
+  // Stores the selected weight variant for each product group.
+  selectedVariants: Record<string, number> = {};
 
   constructor(
     private productService: ProductService,
@@ -43,37 +54,131 @@ export class Products {
     ];
   }
 
-  // Load all active admin-created products
- loadProducts(): void {
+  // Load all active products from the existing API.
+  loadProducts(): void {
     this.productService.getActiveProducts().subscribe({
       next: (products: Product[]) => {
-        this.products.set(products.filter(product => product.active));
-        // console.log('Customer products loaded:', this.products());
+        this.products.set(
+          products.filter(product => product.active)
+        );
+
+        this.selectedVariants = {};
+        this.quantities = {};
       },
-      error: (error) => {
-        // console.error('Customer products API error:', error);
+      error: () => {
         this.products.set([]);
-        this.toastService.error('Unable to load products. Please try again.');
+        this.toastService.error(
+          'Unable to load products. Please try again.'
+        );
       }
     });
   }
-  
 
-  // Category filtering
-  filteredProducts = computed(() => {
+  // Convert weight into grams for sorting.
+  private getWeightInGrams(weight: string): number {
+    const normalizedWeight = String(weight)
+      .toLowerCase()
+      .replace(/\s/g, '');
+
+    if (normalizedWeight.includes('kg')) {
+      return (parseFloat(normalizedWeight) || 0) * 1000;
+    }
+
+    if (normalizedWeight.includes('g')) {
+      return parseFloat(normalizedWeight) || 0;
+    }
+
+    return Number.MAX_SAFE_INTEGER;
+  }
+
+  // Group different weights of the same product.
+  groupedProducts = computed<ProductGroup[]>(() => {
+    const grouped = new Map<string, Product[]>();
+
+    for (const product of this.products()) {
+      const normalizedName = product.name
+        .trim()
+        .toLowerCase();
+
+      const normalizedCategory = product.category
+        .trim()
+        .toLowerCase();
+
+      const key = `${normalizedCategory}::${normalizedName}`;
+
+      if (!grouped.has(key)) {
+        grouped.set(key, []);
+      }
+
+      grouped.get(key)!.push(product);
+    }
+
+    return Array.from(grouped.entries()).map(([key, variants]) => {
+      const sortedVariants = [...variants].sort(
+        (a, b) =>
+          this.getWeightInGrams(a.weight) -
+          this.getWeightInGrams(b.weight)
+      );
+
+      return {
+        key,
+        name: sortedVariants[0].name,
+        category: sortedVariants[0].category,
+        variants: sortedVariants
+      };
+    });
+  });
+
+  // Category filtering works on grouped products.
+  filteredProducts = computed<ProductGroup[]>(() => {
     const category = this.selectedCategory();
 
     if (category === 'All Products') {
-      return this.products();
+      return this.groupedProducts();
     }
 
-    return this.products().filter(
-      product => product.category === category
+    return this.groupedProducts().filter(
+      group => group.category === category
     );
   });
 
   selectCategory(category: string): void {
     this.selectedCategory.set(category);
+  }
+
+  // Get the currently selected weight variant.
+  getSelectedProduct(group: ProductGroup): Product {
+    const selectedId = this.selectedVariants[group.key];
+
+    if (selectedId !== undefined) {
+      const selected = group.variants.find(
+        product => product.id === selectedId
+      );
+
+      if (selected) {
+        return selected;
+      }
+    }
+
+    // Prefer an available weight by default.
+    return (
+      group.variants.find(
+        product => this.getAvailableQuantity(product) > 0
+      ) || group.variants[0]
+    );
+  }
+
+  // Select a weight without changing the original product record.
+  selectWeight(group: ProductGroup, product: Product): void {
+    if (this.getAvailableQuantity(product) <= 0) {
+      this.toastService.warning('This pack size is currently out of stock.');
+      return;
+    }
+
+    this.selectedVariants = {
+      ...this.selectedVariants,
+      [group.key]: product.id
+    };
   }
 
   // Quantity
@@ -108,13 +213,7 @@ export class Products {
     }
   }
 
-  // Stock
-  // getAvailableQuantity(product: Product): number {
-  //   return this.cartService.getAvailableQuantity(
-  //     product.id,
-  //     product.weight
-  //   );
-  // }
+  // Stock - existing stock calculation retained.
   getAvailableQuantity(product: Product): number {
     return Math.max(0, Number(product.stock) || 0);
   }
@@ -149,13 +248,15 @@ export class Products {
     return this.getTotalOldPrice(product) - this.getTotalPrice(product);
   }
 
-  // Add to cart
+  // Add the exact selected variant to the existing cart.
   addToCart(product: Product): void {
     const quantity = this.getQuantity(product);
     const available = this.getAvailableQuantity(product);
 
     if (available <= 0) {
-      this.toastService.warning('Sorry, this product is out of stock.');
+      this.toastService.warning(
+        'Sorry, this product is out of stock.'
+      );
       return;
     }
 
@@ -206,9 +307,13 @@ export class Products {
     this.wishlistService.toggleWishlist(product);
 
     if (alreadyWishlisted) {
-      this.toastService.success('Product removed from wishlist.');
+      this.toastService.success(
+        'Product removed from wishlist.'
+      );
     } else {
-      this.toastService.success('Product added to wishlist.');
+      this.toastService.success(
+        'Product added to wishlist.'
+      );
     }
   }
 

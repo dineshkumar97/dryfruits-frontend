@@ -24,12 +24,24 @@ export interface StoreSettings {
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
+  productInformation?: StoreSettingsProductInformation;
 }
 
 export interface StoreSettingsResponse {
   success: boolean;
   message: string;
   data: StoreSettings;
+}
+
+export interface StoreSettingsProductInformation {
+  countryOfOrigin: string;
+  ingredients: string;
+  allergenInformation: string;
+  shelfLife: {
+    value: number;
+    unit: 'DAYS' | 'MONTHS' | 'YEARS';
+  };
+  storageInstructions: string;
 }
 
 @Injectable({

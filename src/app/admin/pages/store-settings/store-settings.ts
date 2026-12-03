@@ -1,4 +1,3 @@
-
 import {
   Component,
   Inject,
@@ -11,6 +10,7 @@ import { isPlatformBrowser } from '@angular/common';
 
 import {
   FormBuilder,
+  FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators
@@ -27,19 +27,43 @@ import {
 import { Toast } from '../../../core/services/toast';
 import { Loading } from '../../../core/services/loading';
 
+interface CommonProductInformation {
+  countryOfOrigin: string;
+  ingredients: string;
+  allergenInformation: string;
+  shelfLife: {
+    value: number;
+    unit: 'DAYS' | 'MONTHS' | 'YEARS';
+  };
+  storageInstructions: string;
+}
+
 type StoreSettingsForm = FormGroup<{
-  storeName: FormGroup extends never ? never : import('@angular/forms').FormControl<string>;
-  disclaimer: import('@angular/forms').FormControl<string>;
+  storeName: FormControl<string>;
+  disclaimer: FormControl<string>;
 
   customerCare: FormGroup<{
-    email: import('@angular/forms').FormControl<string>;
-    phone: import('@angular/forms').FormControl<string>;
+    email: FormControl<string>;
+    phone: FormControl<string>;
   }>;
 
   seller: FormGroup<{
-    name: import('@angular/forms').FormControl<string>;
-    address: import('@angular/forms').FormControl<string>;
-    licenseNumber: import('@angular/forms').FormControl<string>;
+    name: FormControl<string>;
+    address: FormControl<string>;
+    licenseNumber: FormControl<string>;
+  }>;
+
+  productInformation: FormGroup<{
+    countryOfOrigin: FormControl<string>;
+    ingredients: FormControl<string>;
+    allergenInformation: FormControl<string>;
+
+    shelfLife: FormGroup<{
+      value: FormControl<number>;
+      unit: FormControl<'DAYS' | 'MONTHS' | 'YEARS'>;
+    }>;
+
+    storageInstructions: FormControl<string>;
   }>;
 }>;
 
@@ -56,11 +80,9 @@ export class StoreSettings implements OnInit {
 
   private readonly isBrowser: boolean;
 
-  // SIGNALS
   isLoading = signal(false);
   isSaving = signal(false);
 
-  // STRONGLY TYPED REACTIVE FORM
   settingsForm: StoreSettingsForm;
 
   constructor(
@@ -75,50 +97,89 @@ export class StoreSettings implements OnInit {
 
     this.settingsForm = this.fb.nonNullable.group({
 
-      storeName: [
+      storeName: this.fb.nonNullable.control(
         'RATA SREE',
         [
           Validators.required,
           Validators.minLength(2),
           Validators.maxLength(100)
         ]
-      ],
+      ),
 
-      disclaimer: [
+      disclaimer: this.fb.nonNullable.control(
         '',
         Validators.maxLength(2000)
-      ],
+      ),
 
       customerCare: this.fb.nonNullable.group({
 
-        email: [
+        email: this.fb.nonNullable.control(
           '',
           Validators.email
-        ],
+        ),
 
-        phone: [
+        phone: this.fb.nonNullable.control(
           '',
           Validators.pattern(/^[0-9+\-\s()]{7,20}$/)
-        ]
+        )
 
       }),
 
       seller: this.fb.nonNullable.group({
 
-        name: [
+        name: this.fb.nonNullable.control(
           '',
           Validators.maxLength(150)
-        ],
+        ),
 
-        address: [
+        address: this.fb.nonNullable.control(
           '',
           Validators.maxLength(500)
-        ],
+        ),
 
-        licenseNumber: [
+        licenseNumber: this.fb.nonNullable.control(
           '',
           Validators.maxLength(100)
-        ]
+        )
+
+      }),
+
+      productInformation: this.fb.nonNullable.group({
+
+        countryOfOrigin: this.fb.nonNullable.control(
+          'India',
+          Validators.maxLength(100)
+        ),
+
+        ingredients: this.fb.nonNullable.control(
+          '',
+          Validators.maxLength(500)
+        ),
+
+        allergenInformation: this.fb.nonNullable.control(
+          '',
+          Validators.maxLength(1000)
+        ),
+
+        shelfLife: this.fb.nonNullable.group({
+
+          value: this.fb.nonNullable.control(
+            0,
+            [
+              Validators.min(0)
+            ]
+          ),
+
+          unit: this.fb.nonNullable.control<
+            'DAYS' | 'MONTHS' | 'YEARS'
+          >('MONTHS')
+
+        }),
+
+        storageInstructions: this.fb.nonNullable.control(
+          '',
+          Validators.maxLength(1000)
+        )
 
       })
 
@@ -183,6 +244,12 @@ export class StoreSettings implements OnInit {
   // PATCH SETTINGS
   private patchSettings(data: StoreSettingsModel): void {
 
+    const settings = data as StoreSettingsModel & {
+      productInformation?: CommonProductInformation;
+    };
+
+    const productInfo = settings.productInformation;
+
     this.settingsForm.patchValue({
 
       storeName: data.storeName || 'RATA SREE',
@@ -198,6 +265,27 @@ export class StoreSettings implements OnInit {
         name: data.seller?.name || '',
         address: data.seller?.address || '',
         licenseNumber: data.seller?.licenseNumber || ''
+      },
+
+      productInformation: {
+
+        countryOfOrigin:
+          productInfo?.countryOfOrigin || 'India',
+
+        ingredients:
+          productInfo?.ingredients || '',
+
+        allergenInformation:
+          productInfo?.allergenInformation || '',
+
+        shelfLife: {
+          value: productInfo?.shelfLife?.value ?? 0,
+          unit: productInfo?.shelfLife?.unit || 'MONTHS'
+        },
+
+        storageInstructions:
+          productInfo?.storageInstructions || ''
+
       }
 
     });
@@ -231,7 +319,7 @@ export class StoreSettings implements OnInit {
 
     const formValue = this.settingsForm.getRawValue();
 
-    const payload: Partial<StoreSettingsModel> = {
+    const payload = {
 
       storeName: formValue.storeName.trim(),
 
@@ -246,8 +334,31 @@ export class StoreSettings implements OnInit {
         name: formValue.seller.name.trim(),
         address: formValue.seller.address.trim(),
         licenseNumber: formValue.seller.licenseNumber.trim()
+      },
+
+      productInformation: {
+
+        countryOfOrigin:
+          formValue.productInformation.countryOfOrigin.trim(),
+
+        ingredients:
+          formValue.productInformation.ingredients.trim(),
+
+        allergenInformation:
+          formValue.productInformation.allergenInformation.trim(),
+
+        shelfLife: {
+          value: formValue.productInformation.shelfLife.value,
+          unit: formValue.productInformation.shelfLife.unit
+        },
+
+        storageInstructions:
+          formValue.productInformation.storageInstructions.trim()
+
       }
 
+    } as Partial<StoreSettingsModel> & {
+      productInformation: CommonProductInformation;
     };
 
     this.isSaving.set(true);

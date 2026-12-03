@@ -22,7 +22,7 @@ interface RecentOrder {
 }
 
 interface CategorySales {
-    category: string;
+  category: string;
   quantity: number;
   revenue: number;
   deliveryCharges: number;
@@ -45,6 +45,29 @@ export class Dashboard {
 
   private allOrders: Order[] = [];
   private adminProducts: Product[] = [];
+  outOfStockItems: StockSummary[] = [];
+  lowStockItems: StockSummary[] = [];
+  inStockItems: StockSummary[] = [];
+  businessOverviewExpanded = true;
+  categorySalesExpanded = true;
+  stockSummaryExpanded = true;
+  recentOrdersExpanded = true;
+
+  toggleBusinessOverview(): void {
+    this.businessOverviewExpanded = !this.businessOverviewExpanded;
+  }
+
+  toggleCategorySales(): void {
+    this.categorySalesExpanded = !this.categorySalesExpanded;
+  }
+
+  toggleStockSummary(): void {
+    this.stockSummaryExpanded = !this.stockSummaryExpanded;
+  }
+
+  toggleRecentOrders(): void {
+    this.recentOrdersExpanded = !this.recentOrdersExpanded;
+  }
 
   stats = [
     {
@@ -92,9 +115,7 @@ export class Dashboard {
   ];
 
   recentOrders: RecentOrder[] = [];
-
   categorySales: CategorySales[] = [];
-
   stockSummary: StockSummary[] = [];
 
   totalCategoryQuantity = 0;
@@ -229,6 +250,11 @@ export class Dashboard {
 
         this.updateDashboardStats();
         this.updateCategorySales();
+
+        // Re-sort stock after product data is available
+        if (this.stockSummary.length > 0) {
+          this.sortStockSummary();
+        }
       },
       error: (error) => {
         console.error('Unable to load admin products:', error);
@@ -257,7 +283,6 @@ export class Dashboard {
       order => !this.isCancelled(order)
     );
 
-    // FINAL ORDER VALUE INCLUDING DELIVERY/HANDLING
     const totalSales = validOrders.reduce(
       (total, order) => total + this.getOrderTotal(order),
       0
@@ -359,12 +384,10 @@ export class Dashboard {
   }
 
   // CREATE PRODUCT CATEGORY MAP
-
   private getProductCategoryMap(): Map<string, string> {
     const productCategoryMap = new Map<string, string>();
 
     for (const product of this.adminProducts) {
-      console.log(product)
       if (!product.category) {
         continue;
       }
@@ -383,116 +406,109 @@ export class Dashboard {
     return productCategoryMap;
   }
 
-private updateCategorySales(): void {
-  const categoryMap = new Map<string, CategorySales>();
+  // UPDATE CATEGORY SALES
+  private updateCategorySales(): void {
+    const categoryMap = new Map<string, CategorySales>();
 
-  const productCategoryMap = this.getProductCategoryMap();
+    const productCategoryMap = this.getProductCategoryMap();
 
-  // Product name-to-category mapping
-  const productNameCategoryMap = new Map<string, string>();
+    const productNameCategoryMap = new Map<string, string>();
 
-  for (const product of this.adminProducts) {
-    if (product.name && product.category) {
-      productNameCategoryMap.set(
-        product.name.trim().toLowerCase(),
-        product.category.trim()
-      );
+    for (const product of this.adminProducts) {
+      if (product.name && product.category) {
+        productNameCategoryMap.set(
+          product.name.trim().toLowerCase(),
+          product.category.trim()
+        );
+      }
     }
-  }
 
-  const validOrders = this.allOrders.filter(
-    order => !this.isCancelled(order)
-  );
+    const validOrders = this.allOrders.filter(
+      order => !this.isCancelled(order)
+    );
 
-  for (const order of validOrders) {
+    for (const order of validOrders) {
+      const items = order.items || [];
 
-    const items = order.items || [];
+      const orderSubtotal = Number(order.subtotal || 0);
 
-    const orderSubtotal = Number(order.subtotal || 0);
+      const deliveryCharges = Number(order.deliveryCharge || 0);
+      const handlingCharges = Number(order.handlingCharge || 0);
+      const deliveryDiscount = Number(order.deliveryDiscount || 0);
 
-    const deliveryCharges = Number(order.deliveryCharge || 0);
-    const handlingCharges = Number(order.handlingCharge || 0);
-    const deliveryDiscount = Number(order.deliveryDiscount || 0);
+      for (const item of items) {
+        const categoryFromOrder = item.category?.trim();
 
-    for (const item of items) {
-
-      const categoryFromOrder = item.category?.trim();
-
-      const category =
-        (!categoryFromOrder ||
-          categoryFromOrder.toLowerCase() === 'uncategorized')
-          ? (
+        const category =
+          (!categoryFromOrder ||
+            categoryFromOrder.toLowerCase() === 'uncategorized')
+            ? (
               productCategoryMap.get(String(item.productId)) ||
               productNameCategoryMap.get(
                 item.name?.trim().toLowerCase()
               ) ||
               'Uncategorized'
             )
-          : categoryFromOrder;
+            : categoryFromOrder;
 
-      const categoryKey = category.toLowerCase();
+        const categoryKey = category.toLowerCase();
 
-      const quantity = Number(item.quantity || 0);
-      const itemRevenue = Number(item.price || 0) * quantity;
+        const quantity = Number(item.quantity || 0);
+        const itemRevenue = Number(item.price || 0) * quantity;
 
-      // Allocate order-level amounts proportionally
-      const allocationRatio =
-        orderSubtotal > 0
-          ? itemRevenue / orderSubtotal
-          : 0;
+        const allocationRatio =
+          orderSubtotal > 0
+            ? itemRevenue / orderSubtotal
+            : 0;
 
-      const allocatedDelivery =
-        deliveryCharges * allocationRatio;
+        const allocatedDelivery =
+          deliveryCharges * allocationRatio;
 
-      const allocatedHandling =
-        handlingCharges * allocationRatio;
+        const allocatedHandling =
+          handlingCharges * allocationRatio;
 
-      const allocatedDiscount =
-        deliveryDiscount * allocationRatio;
+        const allocatedDiscount =
+          deliveryDiscount * allocationRatio;
 
-      const allocatedPayable =
-        this.getOrderTotal(order) * allocationRatio;
+        const allocatedPayable =
+          this.getOrderTotal(order) * allocationRatio;
 
-      const existing = categoryMap.get(categoryKey);
+        const existing = categoryMap.get(categoryKey);
 
-      if (existing) {
-        existing.quantity += quantity;
-        existing.revenue += itemRevenue;
-        existing.deliveryCharges += allocatedDelivery;
-        existing.handlingCharges += allocatedHandling;
-        existing.deliveryDiscount += allocatedDiscount;
-        existing.customerPayable += allocatedPayable;
-      } else {
-        categoryMap.set(categoryKey, {
-          category,
-          quantity,
-          revenue: itemRevenue,
-          deliveryCharges: allocatedDelivery,
-          handlingCharges: allocatedHandling,
-          deliveryDiscount: allocatedDiscount,
-          customerPayable: allocatedPayable
-        });
+        if (existing) {
+          existing.quantity += quantity;
+          existing.revenue += itemRevenue;
+          existing.deliveryCharges += allocatedDelivery;
+          existing.handlingCharges += allocatedHandling;
+          existing.deliveryDiscount += allocatedDiscount;
+          existing.customerPayable += allocatedPayable;
+        } else {
+          categoryMap.set(categoryKey, {
+            category,
+            quantity,
+            revenue: itemRevenue,
+            deliveryCharges: allocatedDelivery,
+            handlingCharges: allocatedHandling,
+            deliveryDiscount: allocatedDiscount,
+            customerPayable: allocatedPayable
+          });
+        }
       }
     }
+
+    this.categorySales = Array.from(categoryMap.values())
+      .sort((a, b) => b.revenue - a.revenue);
+
+    this.totalCategoryQuantity = this.categorySales.reduce(
+      (total, item) => total + item.quantity,
+      0
+    );
+
+    this.totalCategoryRevenue = this.categorySales.reduce(
+      (total, item) => total + item.revenue,
+      0
+    );
   }
-
-  this.categorySales = Array.from(categoryMap.values())
-    .sort((a, b) => b.revenue - a.revenue);
-
-  this.totalCategoryQuantity = this.categorySales.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
-
-  this.totalCategoryRevenue = this.categorySales.reduce(
-    (total, item) => total + item.revenue,
-    0
-  );
-
-  console.log('CATEGORY SALES:', this.categorySales);
-}
-
-
 
   // LOAD STOCK SUMMARY
   loadStockSummary(): void {
@@ -501,7 +517,9 @@ private updateCategorySales(): void {
 
     this.orderService.getAdminStockSummary().subscribe({
       next: (summary: StockSummary[]) => {
-        this.stockSummary = summary || [];
+        this.stockSummary = [...(summary || [])];
+
+        this.sortStockSummary();
 
         this.stockLoading = false;
 
@@ -520,6 +538,74 @@ private updateCategorySales(): void {
     });
   }
 
+  // SORT STOCK SUMMARY
+  private sortStockSummary(): void {
+    this.updateStockSections();
+    this.stockSummary = [...this.stockSummary].sort((a, b) => {
+
+      // 1. STOCK STATUS PRIORITY
+      const availableA = Number(a.available ?? 0);
+      const availableB = Number(b.available ?? 0);
+
+      const getStatusPriority = (available: number): number => {
+        if (available <= 0) {
+          return 0; // Out of Stock
+        }
+
+        if (available <= 5) {
+          return 1; // Low Stock
+        }
+
+        return 2; // In Stock
+      };
+
+      const statusCompare =
+        getStatusPriority(availableA) -
+        getStatusPriority(availableB);
+
+      if (statusCompare !== 0) {
+        return statusCompare;
+      }
+
+      // 2. PRODUCT NAME
+      const productCompare = String(a.productName || '').localeCompare(
+        String(b.productName || ''),
+        undefined,
+        { sensitivity: 'base' }
+      );
+
+      if (productCompare !== 0) {
+        return productCompare;
+      }
+
+      // 3. PACK WEIGHT
+      return (
+        this.getWeightInGrams(String(a.weight || '')) -
+        this.getWeightInGrams(String(b.weight || ''))
+      );
+    });
+  }
+
+  // CONVERT WEIGHT TO GRAMS
+  private getWeightInGrams(weight: string): number {
+    const value = String(weight || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '');
+
+    const match = value.match(/^(\d+(?:\.\d+)?)(kg|g)$/);
+
+    if (!match) {
+      return Number.MAX_SAFE_INTEGER;
+    }
+
+    const amount = Number(match[1]);
+
+    return match[2] === 'kg'
+      ? amount * 1000
+      : amount;
+  }
+
   // REFRESH DASHBOARD
   refreshDashboard(): void {
     if (!this.isBrowser) {
@@ -533,7 +619,7 @@ private updateCategorySales(): void {
 
   // TRACK STOCK ROW
   trackStock(index: number, item: StockSummary): string {
-    return `${item.productId}-${item.weight}-${index}`;
+    return `${item.productName}-${item.weight}-${index}`;
   }
 
   // TRACK ORDER ROW
@@ -545,4 +631,42 @@ private updateCategorySales(): void {
   trackCategory(index: number, item: CategorySales): string {
     return `${item.category}-${index}`;
   }
+
+  // SEPARATE STOCK INTO THREE SECTIONS
+  private updateStockSections(): void {
+    this.outOfStockItems = this.stockSummary.filter(
+      item => Number(item.available ?? 0) <= 0
+    );
+
+    this.lowStockItems = this.stockSummary.filter(
+      item => {
+        const available = Number(item.available ?? 0);
+        return available > 0 && available <= 5;
+      }
+    );
+
+    this.inStockItems = this.stockSummary.filter(
+      item => Number(item.available ?? 0) > 5
+    );
+  }
+
+
+// INVENTORY SUBSECTIONS
+outOfStockExpanded = true;
+lowStockExpanded = true;
+inStockExpanded = true;
+
+// INVENTORY SECTION TOGGLES
+toggleOutOfStock(): void {
+  this.outOfStockExpanded = !this.outOfStockExpanded;
+}
+
+toggleLowStock(): void {
+  this.lowStockExpanded = !this.lowStockExpanded;
+}
+
+toggleInStock(): void {
+  this.inStockExpanded = !this.inStockExpanded;
+}
+
 }

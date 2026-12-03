@@ -7,7 +7,40 @@
     position: relative;
     z-index: 1;
 }
+.product-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 15px 0;
 
+  strong {
+    color: #173d2c;
+    font-size: 21px;
+  }
+
+  del {
+    color: #999;
+    font-size: 14px;
+  }
+
+  .discount {
+    background: #e8f3e9;
+    color: #218044;
+    padding: 4px 7px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .savings {
+    margin-left: auto;
+    color: #218044;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
 .container {
   width: min(1200px, 92%);
   margin: 0 auto;
@@ -181,8 +214,7 @@
   h3 {
     color: #173d2c;
     font-size: 17px;
-    line-height: 1.4;
-    min-height: 42px;
+    line-height: 1;
     margin: 8px 0;
     overflow-wrap: anywhere;
   }

@@ -31,6 +31,10 @@ export interface StockSummary {
   weight: string;
   sold: number;
   available: number;
+  availablePacks?: number;
+  totalRevenue: number;
+  totalRevenueWithDelivery: number;
+  totalRevenueWithDeliveryAndHandling: number;
 }
 
 

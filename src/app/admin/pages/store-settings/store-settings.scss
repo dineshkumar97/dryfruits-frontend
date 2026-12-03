@@ -399,3 +399,61 @@
   }
 
 }
+
+/* COMMON PRODUCT INFORMATION */
+
+.form-group {
+
+  select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #e1e5dc;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #263b30;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:focus {
+      border-color: #a68d53;
+      box-shadow: 0 0 0 3px rgba(166, 141, 83, 0.1);
+    }
+  }
+
+}
+
+.shelf-life-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.product-info-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 20px;
+  padding: 13px 15px;
+  border: 1px solid #eee8d7;
+  border-radius: 8px;
+  background: #fbfaf5;
+  color: #77745f;
+  font-size: 12px;
+  line-height: 1.6;
+
+  span {
+    color: #a68d53;
+    font-weight: 800;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .shelf-life-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+}

@@ -11,11 +11,15 @@ import { environment } from '../../../environments/environment';
 // =====================================
 
 export interface ProductInformation {
-  manufacturerName: string;
-  manufacturerAddress: string;
+  // Common details from Store Settings
+  manufacturerName?: string;
+  manufacturerAddress?: string;
+
+  // Product-specific details from Product Master
   countryOfOrigin: string;
   ingredients: string;
   allergenInformation: string;
+  form: string;
 
   shelfLife: {
     value: number;
@@ -329,31 +333,32 @@ export class ProductService {
   // MAP MONGODB PRODUCT TO FRONTEND
   // =====================================
 
-  private mapProduct(product: ProductApiItem): Product {
+private mapProduct(product: ProductApiItem): Product {
+  return {
+    id: Number.parseInt(product._id.slice(-8), 16),
+    mongoId: product._id,
 
-    return {
-      id: Number.parseInt(product._id.slice(-8), 16),
-      mongoId: product._id,
+    name: product.name,
+    category: product.category,
+    weight: product.weight,
 
-      name: product.name,
-      category: product.category,
-      weight: product.weight,
+    price: product.price,
+    purchaseCost: Number(product.purchaseCost ?? 0),
+    oldPrice: product.oldPrice,
 
-      price: product.price,
-      purchaseCost: Number(product.purchaseCost ?? 0),
-      oldPrice: product.oldPrice,
+    image: product.image || '',
+    description: product.description || '',
 
-      image: product.image || '',
-      description: product.description || '',
+    stock: Number(product.stock) || 0,
+    active: product.active,
 
-      stock: Number(product.stock) || 0,
-      active: product.active,
+    totalAvailableGrams: product.totalAvailableGrams,
 
-      totalAvailableGrams: product.totalAvailableGrams,
-
-      productInformation: product.productInformation
-    };
-  }
+    // Product-specific information from Product Master
+    // Manufacturer details are appended by the backend from Store Settings
+    productInformation: product.productInformation
+  };
+}
 
   // =====================================
   // UPDATE IN-MEMORY CACHE

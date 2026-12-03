@@ -341,23 +341,13 @@ export class Inventory {
     this.inventorySummary().totalProducts
   );
 
-  // Lifetime total packaged packs.
-  // This value comes from API summary.totalPacks.
-  // It does not decrease when products are sold.
-
   totalStock = computed(() =>
     this.inventorySummary().totalPacks
   );
 
-  // Currently available packed products.
-
   remainingPackedCount = computed(() =>
     this.inventorySummary().totalAvailablePacks
   );
-
-  // Difference between total packaged and available packs.
-  // This is only an estimated sold count unless all unavailable
-  // packs are confirmed sales.
 
   soldOutCount = computed(() =>
     Math.max(
@@ -388,13 +378,39 @@ export class Inventory {
     ).length
   );
 
-  // SEARCH AND FILTER
+  // WEIGHT SORTING
+  // Converts 100g, 250g, 500g and 1kg into grams.
+
+  private getWeightInGrams(weight: string): number {
+    const value = String(weight || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '');
+
+    const match = value.match(/^(\d+(?:\.\d+)?)(kg|g)$/);
+
+    if (!match) {
+      return Number.MAX_SAFE_INTEGER;
+    }
+
+    const amount = Number(match[1]);
+
+    if (!Number.isFinite(amount)) {
+      return Number.MAX_SAFE_INTEGER;
+    }
+
+    return match[2] === 'kg'
+      ? amount * 1000
+      : amount;
+  }
+
+  // SEARCH, FILTER AND SORT
 
   filteredProducts = computed(() => {
     const search = this.searchTerm().trim().toLowerCase();
     const filter = this.selectedFilter();
 
-    return this.inventoryProducts().filter(product => {
+    const filtered = this.inventoryProducts().filter(product => {
       const matchesSearch =
         (product.name || '').toLowerCase().includes(search) ||
         (product.category || '').toLowerCase().includes(search);
@@ -412,6 +428,27 @@ export class Inventory {
         (filter === 'Out of Stock' && stock === 0);
 
       return matchesSearch && matchesFilter;
+    });
+
+    return filtered.sort((a, b) => {
+      // First sort by product name.
+
+      const nameCompare = (a.name || '').localeCompare(
+        b.name || '',
+        undefined,
+        { sensitivity: 'base' }
+      );
+
+      if (nameCompare !== 0) {
+        return nameCompare;
+      }
+
+      // Then sort weights in ascending order.
+
+      return (
+        this.getWeightInGrams(a.weight) -
+        this.getWeightInGrams(b.weight)
+      );
     });
   });
 
@@ -487,7 +524,6 @@ export class Inventory {
       next: response => {
         console.log('Packaged inventory received:', response);
 
-        // Capture summary directly from the API.
         this.inventorySummary.set({
           totalProducts: Number(response.summary?.totalProducts || 0),
           totalPacks: Number(response.summary?.totalPacks || 0),

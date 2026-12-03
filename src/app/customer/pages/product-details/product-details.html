@@ -1,388 +1,370 @@
 <section class="product-details-page">
+
   <div class="container">
 
-    <!-- Breadcrumb -->
+    <!-- BREADCRUMB -->
     <nav class="breadcrumb">
+
       <a routerLink="/home">Home</a>
+
       <span>›</span>
+
       <a routerLink="/products">All Products</a>
+
       <span>›</span>
-      <strong>{{ product()?.name || 'Product Details' }}</strong>
+
+      <strong>
+        {{ product()?.name || 'Product Details' }}
+      </strong>
+
     </nav>
 
+    <!-- LOADING STATE -->
     @if (isLoading()) {
+
     <div class="loading-state">
+
       <div class="loading-spinner"></div>
+
       <p>Loading product details...</p>
+
     </div>
+
     } @else if (product(); as item) {
 
     <div class="product-layout">
 
-      <!-- LEFT SIDE: PRODUCT IMAGE -->
+      <!-- LEFT: PRODUCT IMAGE -->
       <div class="product-gallery">
 
         <div class="main-product-image">
 
           @if (getDiscountPercentage() > 0) {
+
           <span class="image-discount">
             {{ getDiscountPercentage() }}% OFF
           </span>
+
           }
 
           <img [src]="item.image" [alt]="item.name">
 
-
-
         </div>
-
-
 
       </div>
 
-      <!-- RIGHT SIDE: COMPLETE PRODUCT DETAILS -->
-      <div class="product-right-panel">
-
-        <!-- Product Purchase Details -->
-        <div class="product-purchase">
-
-          <div class="brand-name">
-            RATA SREE
-          </div>
-
-          <h1>{{ item.name }}</h1>
-
-          <p class="product-description">
-            {{ item.description }}
-          </p>
-
-          <div class="product-meta">
-            <span>{{ item.category }}</span>
-            <span class="meta-separator">|</span>
-            <strong>{{ item.weight }}</strong>
-          </div>
-
-          <!-- Stock Information -->
-          <div class="stock-section">
-
-            @if (getAvailableQuantity() > 0) {
-
-            <span class="stock-status in-stock">
-              <span></span>
-              In Stock
-            </span>
-
-            <small>
-              {{ getAvailableQuantity() }} packs available
-            </small>
-
-            } @else {
-
-            <span class="stock-status out-of-stock">
-              <span></span>
-              Out of Stock
-            </span>
-
-            }
-
-          </div>
-
-          <!-- Price Information -->
-          <div class="price-section">
-            <div class="price-details">
-
-              <strong class="selling-price">
-                ₹{{ (item.price * quantity()) | number:'1.0-2' }}
-              </strong>
-
-              @if (item.oldPrice > item.price) {
-
-              <del>
-                ₹{{ (item.oldPrice * quantity()) | number:'1.0-2' }}
-              </del>
-
-              <span class="discount-label">
-                {{ getDiscountPercentage() }}% OFF
-              </span>
-
-              }
-
-            </div>
-
-            @if (item.oldPrice > item.price) {
-
-            <p class="savings">
-              <!-- You save ₹{{ item.oldPrice - item.price | number:'1.0-2' }} -->
-              You save <strong>₹{{ getTotalSavings() }}</strong>
-            </p>
-
-            }
-
-            <small class="tax-note">
-              Inclusive of applicable taxes
-            </small>
-
-          </div>
-
-          <!-- Quantity and Cart -->
-          <div class="purchase-box">
-
-            <div class="quantity-row">
-
-              <div class="quantity-description">
-                <strong>Select Quantity</strong>
-                <small>Number of packs</small>
-              </div>
-
-              <div class="quantity-control">
-
-                <button type="button" (click)="decreaseQuantity()" [disabled]="quantity() <= 1">
-                  −
-                </button>
-
-                <span>{{ quantity() }}</span>
-
-                <button type="button" (click)="increaseQuantity()" [disabled]="quantity() >= getAvailableQuantity()">
-                  +
-                </button>
-
-              </div>
-
-            </div>
-
-            <div class="total-row">
-              <span>Total Amount</span>
-
-              <strong>
-                ₹{{ getTotalPrice() | number:'1.0-2' }}
-              </strong>
-            </div>
-            <!-- 
-              <button
-                type="button"
-                class="add-cart-btn"
-                [disabled]="getAvailableQuantity() <= 0 || quantity() > getAvailableQuantity()"
-                (click)="addToCart()">
-
-                {{ getAvailableQuantity() > 0 ? 'ADD TO CART' : 'OUT OF STOCK' }}
-
-              </button> -->
-
-            <button type="button" class="add-to-cart-btn" [disabled]="getAvailableQuantity() <= 0 && !isProductInCart()"
-              (click)="handleCartAction()">
-              @if (isProductInCart()) {
-              ✓ GO TO CART
-              } @else if (getAvailableQuantity() <= 0) { OUT OF STOCK } @else { ADD TO CART } </button>
-
-          </div>
-
-          <!-- Service Benefits -->
-          <div class="service-benefits">
-
-            <div>
-              <span>✓</span>
-              Quality Products
-            </div>
-
-            <div>
-              <span>✓</span>
-              Secure Checkout
-            </div>
-
-            <div>
-              <span>✓</span>
-              Premium Quality
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- PRODUCT HIGHLIGHTS -->
-        <section class="details-section highlights-section">
-
-          <div class="details-heading">
-            <div>
-              <span class="section-label">PRODUCT DETAILS</span>
-              <h2>Highlights</h2>
-              <p>Everything you need to know about this product</p>
-            </div>
-          </div>
-
-          <div class="highlights-grid">
-
-            <div class="highlight-item">
-              <span>Category</span>
-              <strong>{{ item.category }}</strong>
-            </div>
-
-            <div class="highlight-item">
-              <span>Net Quantity</span>
-              <strong>{{ item.weight }}</strong>
-            </div>
-
-            <div class="highlight-item">
-              <span>Brand</span>
-              <strong>RATA SREE</strong>
-            </div>
-
-            <div class="highlight-item">
-              <span>Country of Origin</span>
-              <strong>
-                {{ item.productInformation?.countryOfOrigin || 'Not specified' }}
-              </strong>
-            </div>
-
-            <div class="highlight-item">
-              <span>Manufacturer</span>
-              <strong>
-                {{ item.productInformation?.manufacturerName || 'Not specified' }}
-              </strong>
-            </div>
-
-            <div class="highlight-item">
-              <span>Allergen Information</span>
-              <strong>
-                {{ item.productInformation?.allergenInformation || 'Not specified' }}
-              </strong>
-            </div>
-
-            <div class="highlight-item">
-              <span>Shelf Life</span>
-              <strong>
-                @if (item.productInformation; as info) {
-                {{ info.shelfLife.value }} {{ info.shelfLife.unit }}
-                } @else {
-                Not specified
-                }
-              </strong>
-            </div>
-
-            <div class="highlight-item">
-              <span>Storage Instructions</span>
-              <strong>
-                {{ item.productInformation?.storageInstructions || 'Not specified' }}
-              </strong>
-            </div>
-
-          </div>
-
-        </section>
-
-        <!-- PRODUCT INFORMATION -->
-        <section class="details-section information-section">
-
-          <div class="details-heading">
-            <div>
-              <span class="section-label">MORE ABOUT THE PRODUCT</span>
-              <h2>Information</h2>
-              <p>Product specifications and manufacturer details</p>
-            </div>
-          </div>
-
-          <div class="information-table">
-
-            <div class="information-row">
-              <span>Product Name</span>
-              <strong>{{ item.name }}</strong>
-            </div>
-
-            <div class="information-row">
-              <span>Brand</span>
-              <strong>RATA SREE</strong>
-            </div>
-
-            <div class="information-row">
-              <span>Category</span>
-              <strong>{{ item.category }}</strong>
-            </div>
-
-            <div class="information-row">
-              <span>Net Quantity</span>
-              <strong>{{ item.weight }}</strong>
-            </div>
-
-            <div class="information-row">
-              <span>Manufacturer Name</span>
-              <strong>
-                {{ item.productInformation?.manufacturerName || 'Not specified' }}
-              </strong>
-            </div>
-
-            <div class="information-row">
-              <span>Manufacturer Address</span>
-              <strong>
-                {{ item.productInformation?.manufacturerAddress || 'Not specified' }}
-              </strong>
-            </div>
-
-            <div class="information-row">
-              <span>Country of Origin</span>
-              <strong>
-                {{ item.productInformation?.countryOfOrigin || 'Not specified' }}
-              </strong>
-            </div>
-
-            <div class="information-row">
-              <span>Ingredients</span>
-              <strong>
-                {{ item.productInformation?.ingredients || 'Not specified' }}
-              </strong>
-            </div>
-
-            <div class="information-row">
-              <span>Allergen Information</span>
-              <strong>
-                {{ item.productInformation?.allergenInformation || 'Not specified' }}
-              </strong>
-            </div>
-
-            <div class="information-row">
-              <span>Shelf Life</span>
-              <strong>
-                @if (item.productInformation; as info) {
-                {{ info.shelfLife.value }} {{ info.shelfLife.unit }}
-                } @else {
-                Not specified
-                }
-              </strong>
-            </div>
-
-            <div class="information-row">
-              <span>Storage Instructions</span>
-              <strong>
-                {{ item.productInformation?.storageInstructions || 'Not specified' }}
-              </strong>
-            </div>
-
-          </div>
-
-          <!-- Disclaimer -->
-          <div class="product-disclaimer">
-            <strong>Disclaimer</strong>
-            <p>
-              Product images are for representation purposes.
-              Actual packaging and appearance may vary.
-              Please refer to the product label for complete information.
-            </p>
-          </div>
-
-        </section>
+      <!-- RIGHT: PRODUCT INFORMATION -->
+      
+<div class="product-right-panel">
+
+  <!-- PURCHASE DETAILS -->
+  <div class="product-purchase">
+
+    <!-- BRAND -->
+    <div class="brand-name">
+      <span class="brand-line"></span>
+      {{ storeName() }}
+    </div>
+
+    <!-- PRODUCT NAME -->
+    <h1>{{ item.name }}</h1>
+
+    <!-- PRICE CARD -->
+<div class="price-card">
+
+  <div class="price-heading">
+    <span>Our Price</span>
+
+    @if (item.oldPrice > item.price) {
+      <span class="discount-badge">
+        {{ getDiscountPercentage() }}% OFF
+      </span>
+    }
+  </div>
+
+  <div class="price-values">
+    <strong class="selling-price">
+      ₹{{ item.price | number:'1.0-2' }}
+    </strong>
+
+    <span class="price-weight">
+      / {{ item.weight }}
+    </span>
+
+    @if (item.oldPrice > item.price) {
+      <del class="old-price">
+        ₹{{ item.oldPrice | number:'1.0-2' }}
+      </del>
+    }
+  </div>
+
+  @if (item.oldPrice > item.price) {
+    <div class="savings-message">
+      <span>✓</span>
+      You save ₹{{ (item.oldPrice - item.price) | number:'1.0-2' }} per pack
+    </div>
+  }
+
+  <small class="tax-note">
+    Inclusive of applicable taxes
+  </small>
+
+</div>
+
+    <!-- QUANTITY SELECTOR -->
+    <div class="quantity-card">
+
+      <div class="quantity-info">
+        <strong>Select Quantity</strong>
+        <small>Choose the number of packs</small>
+      </div>
+
+      <div class="quantity-control">
+
+        <button
+          type="button"
+          (click)="decreaseQuantity()"
+          [disabled]="quantity() <= 1 || getAvailableQuantity() <= 0"
+          aria-label="Decrease quantity">
+          −
+        </button>
+
+        <span>{{ quantity() }}</span>
+
+        <button
+          type="button"
+          (click)="increaseQuantity()"
+          [disabled]="
+            getAvailableQuantity() <= 0 ||
+            quantity() >= getAvailableQuantity()
+          "
+          aria-label="Increase quantity">
+          +
+        </button>
 
       </div>
 
     </div>
 
-    <!-- Continue Shopping -->
+    <!-- ORDER TOTAL -->
+    <div class="order-total">
+      <span>Total Amount</span>
+
+      <strong>
+        ₹{{ getTotalPrice() | number:'1.0-2' }}
+      </strong>
+    </div>
+
+  <!-- PURCHASE ACTIONS -->
+<div class="purchase-actions">
+
+  @if (getAvailableQuantity() > 0) {
+
+    <button
+      type="button"
+      class="purchase-button"
+      (click)="handleCartAction()">
+
+      @if (isProductInCart()) {
+        <span>✓</span>
+        GO TO CART
+      } @else {
+        <span>🛒</span>
+        ADD TO CART
+      }
+
+    </button>
+
+  } @else {
+
+    <button
+      type="button"
+      class="purchase-button unavailable-button"
+      disabled>
+      CURRENTLY UNAVAILABLE
+    </button>
+
+  }
+
+  <a
+    routerLink="/products"
+    class="back-to-products">
+    <span>←</span>
+    BACK TO PRODUCT LIST
+  </a>
+
+</div>
+
+    <!-- PURCHASE BENEFITS -->
+    <div class="purchase-benefits">
+
+      <div>
+        <span>✓</span>
+        Premium Quality
+      </div>
+
+      <div>
+        <span>✓</span>
+        Secure Shopping
+      </div>
+
+      <div>
+        <span>✓</span>
+        Quality Packaging
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- COMPLETE PRODUCT INFORMATION -->
+  <section class="details-section information-section">
+
+    <div class="details-heading">
+
+      <div>
+        <span class="section-label">
+          PRODUCT DETAILS
+        </span>
+
+        <h2>Product Information</h2>
+
+        <p>
+          Product specifications, ingredients and manufacturer details
+        </p>
+      </div>
+
+    </div>
+
+    <div class="information-table">
+
+      <!-- BRAND -->
+      <div class="information-row">
+        <span>Brand</span>
+        <strong>{{ storeName() }}</strong>
+      </div>
+
+      <!-- PRODUCT FORM -->
+      <div class="information-row">
+        <span>Form</span>
+        <strong>
+          {{ item.productInformation?.form || 'Not specified' }}
+        </strong>
+      </div>
+
+      <!-- NET QUANTITY -->
+      <div class="information-row">
+        <span>Net Quantity</span>
+        <strong>{{ item.weight }}</strong>
+      </div>
+
+      <!-- CATEGORY -->
+      <div class="information-row">
+        <span>Category</span>
+        <strong>{{ item.category }}</strong>
+      </div>
+
+      <!-- COUNTRY OF ORIGIN -->
+      <div class="information-row">
+        <span>Country of Origin</span>
+        <strong>
+          {{ item.productInformation?.countryOfOrigin || 'Not specified' }}
+        </strong>
+      </div>
+
+      <!-- SHELF LIFE -->
+      <div class="information-row">
+        <span>Shelf Life</span>
+
+        <strong>
+          @if (item.productInformation?.shelfLife; as shelfLife) {
+            {{ shelfLife.value }} {{ shelfLife.unit }}
+          } @else {
+            Not specified
+          }
+        </strong>
+      </div>
+
+      <!-- PRODUCT NAME -->
+      <div class="information-row">
+        <span>Product Name</span>
+        <strong>{{ item.name }}</strong>
+      </div>
+
+      <!-- INGREDIENTS -->
+      <div class="information-row">
+        <span>Ingredients</span>
+        <strong>
+          {{ item.productInformation?.ingredients || 'Not specified' }}
+        </strong>
+      </div>
+
+      <!-- ALLERGEN INFORMATION -->
+      <div class="information-row">
+        <span>Allergen Information</span>
+        <strong>
+          {{ item.productInformation?.allergenInformation || 'Not specified' }}
+        </strong>
+      </div>
+
+      <!-- STORAGE INSTRUCTIONS -->
+      <div class="information-row">
+        <span>Storage Instructions</span>
+        <strong>
+          {{ item.productInformation?.storageInstructions || 'Not specified' }}
+        </strong>
+      </div>
+
+      <!-- MANUFACTURER NAME -->
+      <div class="information-row">
+        <span>Manufacturer Name</span>
+        <strong>
+          {{ item.productInformation?.manufacturerName || 'Not specified' }}
+        </strong>
+      </div>
+
+      <!-- MANUFACTURER ADDRESS -->
+      <div class="information-row">
+        <span>Manufacturer Address</span>
+        <strong>
+          {{ item.productInformation?.manufacturerAddress || 'Not specified' }}
+        </strong>
+      </div>
+
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="product-disclaimer">
+
+      <strong>Disclaimer</strong>
+
+      <p>
+        Product images are for representation purposes.
+        Actual packaging and appearance may vary.
+        Please refer to the product label for complete information.
+      </p>
+
+    </div>
+
+  </section>
+
+</div>
+
+
+    </div>
+
+    <!-- CONTINUE SHOPPING -->
     <div class="continue-shopping">
+
       <a routerLink="/products">
         ← Continue Shopping
       </a>
+
     </div>
 
     } @else {
 
-    <!-- Product Not Found -->
+    <!-- PRODUCT NOT FOUND -->
     <div class="empty-state">
 
       <div class="empty-icon">!</div>
@@ -402,4 +384,5 @@
     }
 
   </div>
+
 </section>

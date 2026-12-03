@@ -812,3 +812,410 @@
     flex-direction: column;
   }
 }
+
+/* Product Highlights Grid */
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Mobile: One item per row */
+@media (max-width: 767px) {
+  .highlights-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .highlight-item {
+    width: 100%;
+  }
+}
+
+
+
+.product-purchase {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 26px;
+  background: #fff;
+  border: 1px solid #eee9df;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(23, 61, 44, 0.045);
+}
+
+.brand-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #a47d34;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+
+  .brand-line {
+    width: 24px;
+    height: 2px;
+    background: #d5ad57;
+  }
+}
+
+.product-purchase h1 {
+  margin: 0;
+  color: #173d2c;
+  font-size: 30px;
+  line-height: 1.25;
+  font-weight: 750;
+}
+
+.product-description {
+  margin: -8px 0 0;
+  color: #77766f;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.product-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #77766f;
+  font-size: 13px;
+
+  strong {
+    color: #173d2c;
+    font-weight: 700;
+  }
+
+  .meta-dot {
+    color: #d5ad57;
+  }
+}
+
+// STOCK STATUS
+
+.stock-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 11px;
+
+  strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+
+  small {
+    display: block;
+    font-size: 12px;
+  }
+
+  .stock-indicator {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 50%;
+  }
+}
+
+.stock-available {
+  background: #eff7ef;
+  color: #276b37;
+
+  .stock-indicator {
+    background: #319b4c;
+  }
+}
+
+.stock-unavailable {
+  background: #fff4ef;
+  color: #ad5035;
+
+  .stock-indicator {
+    background: #d76a4b;
+  }
+}
+
+// PRICE CARD
+
+.price-card {
+  padding: 18px;
+  background: #faf8f2;
+  border: 1px solid #eee8d9;
+  border-radius: 13px;
+}
+
+.price-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #77766f;
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.discount-badge {
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #173d2c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.price-values {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.selling-price {
+  color: #173d2c;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.old-price {
+  color: #999;
+  font-size: 16px;
+}
+
+.savings-message {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: #367342;
+  font-size: 12px;
+  font-weight: 600;
+
+  span {
+    color: #367342;
+  }
+}
+
+.tax-note {
+  display: block;
+  margin-top: 9px;
+  color: #89877f;
+  font-size: 11px;
+}
+
+// QUANTITY
+
+.quantity-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #eeeae2;
+}
+
+.quantity-info {
+  strong {
+    display: block;
+    color: #173d2c;
+    font-size: 14px;
+  }
+
+  small {
+    display: block;
+    margin-top: 4px;
+    color: #888;
+    font-size: 12px;
+  }
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid #e6e0d5;
+  border-radius: 9px;
+  overflow: hidden;
+
+  button {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    background: #faf8f2;
+    color: #173d2c;
+    font-size: 21px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: #eee8d9;
+    }
+
+    &:disabled {
+      color: #bbb;
+      cursor: not-allowed;
+    }
+  }
+
+  span {
+    min-width: 38px;
+    text-align: center;
+    color: #173d2c;
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
+
+// TOTAL
+
+.order-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #666;
+  font-size: 14px;
+
+  strong {
+    color: #173d2c;
+    font-size: 22px;
+    font-weight: 800;
+  }
+}
+
+// PURCHASE BUTTON
+
+.purchase-button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #173d2c;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: #24583d;
+    transform: translateY(-1px);
+  }
+}
+
+.unavailable-button {
+  background: #e9e7e2;
+  color: #77736b;
+  cursor: not-allowed;
+
+  &:hover {
+    background: #e9e7e2;
+    transform: none;
+  }
+}
+
+// BENEFITS
+
+.purchase-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding-top: 5px;
+
+  div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #77766f;
+    font-size: 11px;
+  }
+
+  span {
+    color: #a47d34;
+    font-weight: 800;
+  }
+}
+
+// RESPONSIVE
+
+@media (max-width: 600px) {
+  .product-purchase {
+    padding: 19px;
+    gap: 15px;
+  }
+
+  .product-purchase h1 {
+    font-size: 25px;
+  }
+
+  .selling-price {
+    font-size: 29px;
+  }
+
+  .quantity-card {
+    align-items: flex-start;
+  }
+
+  .purchase-benefits {
+    gap: 10px;
+  }
+}
+
+.purchase-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+
+  .purchase-button {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .back-to-products {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 10px;
+    border: 1px solid #d5ad57;
+    border-radius: 7px;
+    background: #fffdf8;
+    color: #173d2c;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #173d2c;
+      color: #fff;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .purchase-actions {
+    gap: 6px;
+
+    .purchase-button {
+      font-size: 10px;
+      padding: 12px 6px;
+    }
+
+    .back-to-products {
+      padding: 8px 6px;
+      font-size: 9px;
+    }
+  }
+}

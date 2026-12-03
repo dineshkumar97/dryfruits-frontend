@@ -875,3 +875,56 @@ table {
     }
   }
 }
+
+
+.form-section {
+  padding: 22px 0;
+  border-bottom: 1px solid #e9e5dc;
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+}
+
+.form-section-heading {
+  margin-bottom: 20px;
+
+  h4 {
+    margin: 0 0 6px;
+    color: #173d2c;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.field-hint {
+  display: block;
+  margin-top: 7px;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.shelf-life-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.product-modal {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .shelf-life-fields {
+    grid-template-columns: 1fr;
+  }
+}

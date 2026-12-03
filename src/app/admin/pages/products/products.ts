@@ -24,16 +24,20 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import {
   Product,
-  ProductService
+  ProductService,
+  ProductInformation
 } from '../../../core/services/product';
 
 import {
   CategoryService,
-  StoreCategory,
-  CategoryApiItem
+  StoreCategory
 } from '../../../core/services/category';
 
 import { Toast } from '../../../core/services/toast';
+
+// =====================================
+// PRODUCT FORM TYPES
+// =====================================
 
 type ShelfLifeUnit = 'DAYS' | 'MONTHS' | 'YEARS';
 
@@ -47,15 +51,24 @@ type ProductFormGroup = FormGroup<{
   oldPrice: FormControl<number>;
   active: FormControl<boolean>;
 
-  manufacturerName: FormControl<string>;
-  manufacturerAddress: FormControl<string>;
-  countryOfOrigin: FormControl<string>;
-  ingredients: FormControl<string>;
-  allergenInformation: FormControl<string>;
-  shelfLifeValue: FormControl<number>;
-  shelfLifeUnit: FormControl<ShelfLifeUnit>;
-  storageInstructions: FormControl<string>;
+  productInformation: FormGroup<{
+    form: FormControl<string>;
+    countryOfOrigin: FormControl<string>;
+    ingredients: FormControl<string>;
+    allergenInformation: FormControl<string>;
+
+    shelfLife: FormGroup<{
+      value: FormControl<number>;
+      unit: FormControl<ShelfLifeUnit>;
+    }>;
+
+    storageInstructions: FormControl<string>;
+  }>;
 }>;
+
+// =====================================
+// PRICE VALIDATOR
+// =====================================
 
 const priceValidator: ValidatorFn = (
   control: AbstractControl
@@ -64,7 +77,10 @@ const priceValidator: ValidatorFn = (
   const price = Number(control.get('price')?.value);
   const oldPrice = Number(control.get('oldPrice')?.value);
 
-  if (!price || !Number.isFinite(oldPrice)) {
+  if (
+    !Number.isFinite(price) ||
+    !Number.isFinite(oldPrice)
+  ) {
     return null;
   }
 
@@ -72,6 +88,10 @@ const priceValidator: ValidatorFn = (
     ? null
     : { invalidPrice: true };
 };
+
+// =====================================
+// PRODUCT MASTER COMPONENT
+// =====================================
 
 @Component({
   selector: 'app-products',
@@ -88,6 +108,30 @@ export class Products {
 
   private readonly isBrowser: boolean;
 
+  // =====================================
+  // PRODUCT FORM OPTIONS
+  // =====================================
+
+  productForms: string[] = [
+    'Whole',
+    'Sliced',
+    'Slivered',
+    'Chopped',
+    'Halves',
+    'Pieces',
+    'Powder',
+    'Crushed',
+    'Roasted',
+    'Salted',
+    'Unsalted',
+    'Seedless',
+    'Pitted'
+  ];
+
+  // =====================================
+  // SIGNALS
+  // =====================================
+
   products = signal<Product[]>([]);
   categories = signal<StoreCategory[]>([]);
 
@@ -101,9 +145,16 @@ export class Products {
   productToDelete = signal<Product | null>(null);
   isDeleting = signal(false);
 
+  // =====================================
+  // FILTERED PRODUCTS
+  // =====================================
+
   filteredProducts = computed(() => {
 
-    const search = this.searchTerm().toLowerCase().trim();
+    const search = this.searchTerm()
+      .toLowerCase()
+      .trim();
+
     const category = this.selectedCategory();
 
     return this.products().filter(product => {
@@ -112,13 +163,20 @@ export class Products {
         product.name.toLowerCase().includes(search);
 
       const matchesCategory =
-        category === 'All' || product.category === category;
+        category === 'All' ||
+        product.category === category;
 
       return matchesSearch && matchesCategory;
     });
   });
 
-  totalProducts = computed(() => this.products().length);
+  // =====================================
+  // PRODUCT SUMMARY
+  // =====================================
+
+  totalProducts = computed(
+    () => this.products().length
+  );
 
   availableProducts = computed(
     () => this.products().filter(product => product.active).length
@@ -128,11 +186,19 @@ export class Products {
     () => this.products().filter(product => !product.active).length
   );
 
+  // =====================================
+  // FORM STATE
+  // =====================================
+
   isFormOpen = false;
   isEditing = false;
   editingId: string | null = null;
 
   productForm: ProductFormGroup;
+
+  // =====================================
+  // CONSTRUCTOR
+  // =====================================
 
   constructor(
     private fb: FormBuilder,
@@ -152,7 +218,9 @@ export class Products {
       ]],
 
       category: ['', Validators.required],
+
       image: [''],
+
       description: [''],
 
       weight: ['250g', [
@@ -174,20 +242,35 @@ export class Products {
 
       active: [true],
 
-      manufacturerName: [''],
-      manufacturerAddress: [''],
-      countryOfOrigin: ['India'],
-      ingredients: [''],
-      allergenInformation: [''],
+      // =====================================
+      // PRODUCT-SPECIFIC INFORMATION
+      // =====================================
 
-      shelfLifeValue: [0, [
-        Validators.min(0),
-        Validators.pattern(/^\d+$/)
-      ]],
+      productInformation: this.fb.nonNullable.group({
 
-      shelfLifeUnit: ['DAYS' as ShelfLifeUnit],
+        form: [''],
 
-      storageInstructions: ['']
+        countryOfOrigin: ['India'],
+
+        ingredients: [''],
+
+        allergenInformation: [''],
+
+        shelfLife: this.fb.nonNullable.group({
+
+          value: [6, [
+            Validators.min(0)
+          ]],
+
+          unit: this.fb.nonNullable.control<ShelfLifeUnit>(
+            'MONTHS'
+          )
+
+        }),
+
+        storageInstructions: ['']
+
+      })
 
     }, {
       validators: priceValidator
@@ -199,7 +282,12 @@ export class Products {
     }
   }
 
+  // =====================================
+  // DEFAULT FORM VALUES
+  // =====================================
+
   private getDefaultFormValue() {
+
     return {
       name: '',
       category: '',
@@ -210,16 +298,30 @@ export class Products {
       oldPrice: 0,
       active: true,
 
-      manufacturerName: '',
-      manufacturerAddress: '',
-      countryOfOrigin: 'India',
-      ingredients: '',
-      allergenInformation: '',
-      shelfLifeValue: 0,
-      shelfLifeUnit: 'DAYS' as ShelfLifeUnit,
-      storageInstructions: ''
+      productInformation: {
+
+        form: '',
+
+        countryOfOrigin: 'India',
+
+        ingredients: '',
+
+        allergenInformation: '',
+
+        shelfLife: {
+          value: 6,
+          unit: 'MONTHS' as ShelfLifeUnit
+        },
+
+        storageInstructions: ''
+
+      }
     };
   }
+
+  // =====================================
+  // NUMBER INPUT VALIDATION
+  // =====================================
 
   allowNumberOnly(event: KeyboardEvent): void {
 
@@ -247,6 +349,10 @@ export class Products {
     }
   }
 
+  // =====================================
+  // CATEGORY CHANGE
+  // =====================================
+
   onCategoryChange(): void {
 
     const selectedCategory =
@@ -259,16 +365,30 @@ export class Products {
     if (!category) return;
 
     this.productForm.patchValue({
+
       name: category.name,
+
       description: category.description || '',
+
       image: category.image || ''
+
     });
   }
 
+  // =====================================
+  // IMAGE ERROR HANDLER
+  // =====================================
+
   onPreviewError(event: Event): void {
+
     const image = event.target as HTMLImageElement;
+
     image.style.display = 'none';
   }
+
+  // =====================================
+  // LOAD CATEGORIES
+  // =====================================
 
   loadCategories(): void {
 
@@ -294,10 +414,15 @@ export class Products {
           const firstCategory = activeCategories[0];
 
           this.productForm.patchValue({
+
             category: firstCategory.name,
+
             name: firstCategory.name,
+
             description: firstCategory.description || '',
+
             image: firstCategory.image || ''
+
           });
         }
       },
@@ -314,6 +439,10 @@ export class Products {
     });
   }
 
+  // =====================================
+  // LOAD PRODUCTS
+  // =====================================
+
   loadProducts(): void {
 
     if (!this.isBrowser) return;
@@ -323,7 +452,9 @@ export class Products {
     this.productService.getAdminProducts().subscribe({
 
       next: (products: Product[]) => {
+
         this.products.set(products);
+
         this.isLoading.set(false);
       },
 
@@ -341,53 +472,91 @@ export class Products {
     });
   }
 
+  // =====================================
+  // ADD PRODUCT
+  // =====================================
+
   addProduct(): void {
+
+    if (this.isSaving()) return;
 
     this.isEditing = false;
     this.editingId = null;
 
-    this.productForm.reset(this.getDefaultFormValue());
+    this.productForm.reset(
+      this.getDefaultFormValue()
+    );
 
     this.isFormOpen = true;
 
     this.loadCategories();
   }
 
+  // =====================================
+  // EDIT PRODUCT
+  // =====================================
+
   editProduct(product: Product): void {
 
+    if (this.isSaving()) return;
+
     if (!product.mongoId) {
-      this.toast.error('Invalid product ID. Please reload products.');
+
+      this.toast.error(
+        'Invalid product ID. Please reload products.'
+      );
+
       return;
     }
 
     this.isEditing = true;
     this.editingId = product.mongoId;
 
-    const info = product.productInformation;
+    const information = product.productInformation;
 
     this.productForm.reset({
 
       name: product.name || '',
+
       category: product.category || '',
+
       image: product.image || '',
+
       description: product.description || '',
+
       weight: product.weight || '250g',
+
       price: product.price || 0,
+
       oldPrice: product.oldPrice || 0,
+
       active: product.active,
 
-      manufacturerName: info?.manufacturerName || '',
-      manufacturerAddress: info?.manufacturerAddress || '',
-      countryOfOrigin: info?.countryOfOrigin || 'India',
-      ingredients: info?.ingredients || '',
-      allergenInformation: info?.allergenInformation || '',
+      productInformation: {
 
-      shelfLifeValue: info?.shelfLife?.value || 0,
+        form: information?.form || '',
 
-      shelfLifeUnit:
-        info?.shelfLife?.unit || 'DAYS',
+        countryOfOrigin:
+          information?.countryOfOrigin || 'India',
 
-      storageInstructions: info?.storageInstructions || ''
+        ingredients:
+          information?.ingredients || '',
+
+        allergenInformation:
+          information?.allergenInformation || '',
+
+        shelfLife: {
+
+          value: information?.shelfLife?.value ?? 6,
+
+          unit: information?.shelfLife?.unit || 'MONTHS'
+
+        },
+
+        storageInstructions:
+          information?.storageInstructions || ''
+
+      }
 
     });
 
@@ -396,7 +565,50 @@ export class Products {
     this.loadCategories();
   }
 
+  // =====================================
+  // BUILD PRODUCT INFORMATION
+  // =====================================
+
+  private buildProductInformation(): ProductInformation {
+
+    const information =
+      this.productForm.getRawValue().productInformation;
+
+    return {
+
+      form:
+        information.form.trim(),
+
+      countryOfOrigin:
+        information.countryOfOrigin.trim(),
+
+      ingredients:
+        information.ingredients.trim(),
+
+      allergenInformation:
+        information.allergenInformation.trim(),
+
+      shelfLife: {
+
+        value: information.shelfLife.value,
+
+        unit: information.shelfLife.unit
+
+      },
+
+      storageInstructions:
+        information.storageInstructions.trim()
+
+    };
+  }
+
+  // =====================================
+  // SAVE PRODUCT
+  // =====================================
+
   saveProduct(): void {
+
+    if (this.isSaving()) return;
 
     if (this.productForm.invalid) {
 
@@ -411,50 +623,39 @@ export class Products {
 
     const formValue = this.productForm.getRawValue();
 
-    const commonProductData = {
+    const productData = {
 
       name: formValue.name.trim(),
+
       category: formValue.category,
+
       image: formValue.image.trim(),
+
       description: formValue.description.trim(),
+
       weight: formValue.weight,
+
       price: formValue.price,
+
       oldPrice: formValue.oldPrice,
+
       active: formValue.active,
 
-      productInformation: {
+      productInformation: this.buildProductInformation()
 
-        manufacturerName: formValue.manufacturerName.trim(),
-
-        manufacturerAddress:
-          formValue.manufacturerAddress.trim(),
-
-        countryOfOrigin:
-          formValue.countryOfOrigin.trim() || 'India',
-
-        ingredients:
-          formValue.ingredients.trim(),
-
-        allergenInformation:
-          formValue.allergenInformation.trim(),
-
-        shelfLife: {
-          value: formValue.shelfLifeValue,
-          unit: formValue.shelfLifeUnit
-        },
-
-        storageInstructions:
-          formValue.storageInstructions.trim()
-      }
     };
 
     this.isSaving.set(true);
+
+    // =====================================
+    // UPDATE PRODUCT
+    // =====================================
 
     if (this.isEditing && this.editingId !== null) {
 
       this.productService.updateProduct(
         this.editingId,
-        commonProductData
+        productData
       ).subscribe({
 
         next: (updatedProduct) => {
@@ -468,9 +669,12 @@ export class Products {
           );
 
           this.isSaving.set(false);
+
           this.closeForm();
 
-          this.toast.success('Product updated successfully.');
+          this.toast.success(
+            'Product updated successfully.'
+          );
         },
 
         error: (error: HttpErrorResponse) => {
@@ -480,10 +684,16 @@ export class Products {
 
     } else {
 
+      // =====================================
+      // CREATE PRODUCT
+      // =====================================
+
       this.productService.createProduct({
 
-        ...commonProductData,
+        ...productData,
+
         purchaseCost: 0,
+
         stock: 0
 
       }).subscribe({
@@ -496,9 +706,12 @@ export class Products {
           ]);
 
           this.isSaving.set(false);
+
           this.closeForm();
 
-          this.toast.success('Product created successfully.');
+          this.toast.success(
+            'Product created successfully.'
+          );
         },
 
         error: (error: HttpErrorResponse) => {
@@ -507,6 +720,10 @@ export class Products {
       });
     }
   }
+
+  // =====================================
+  // SAVE ERROR HANDLER
+  // =====================================
 
   private handleSaveError(error: HttpErrorResponse): void {
 
@@ -520,21 +737,35 @@ export class Products {
     );
   }
 
+  // =====================================
+  // CONFIRM DELETE
+  // =====================================
+
   confirmDelete(product: Product): void {
 
     if (this.isDeleting()) return;
 
     this.productToDelete.set(product);
+
     this.showDeleteModal.set(true);
   }
+
+  // =====================================
+  // CANCEL DELETE
+  // =====================================
 
   cancelDelete(): void {
 
     if (this.isDeleting()) return;
 
     this.showDeleteModal.set(false);
+
     this.productToDelete.set(null);
   }
+
+  // =====================================
+  // DELETE PRODUCT
+  // =====================================
 
   deleteProduct(): void {
 
@@ -549,6 +780,7 @@ export class Products {
       );
 
       this.showDeleteModal.set(false);
+
       this.productToDelete.set(null);
 
       return;
@@ -571,10 +803,14 @@ export class Products {
         );
 
         this.isDeleting.set(false);
+
         this.showDeleteModal.set(false);
+
         this.productToDelete.set(null);
 
-        this.toast.success('Product deleted successfully.');
+        this.toast.success(
+          'Product deleted successfully.'
+        );
       },
 
       error: (error: HttpErrorResponse) => {
@@ -591,10 +827,18 @@ export class Products {
     });
   }
 
+  // =====================================
+  // TOGGLE PRODUCT AVAILABILITY
+  // =====================================
+
   toggleAvailability(product: Product): void {
 
     if (!product.mongoId) {
-      this.toast.error('Product ID is missing. Please reload products.');
+
+      this.toast.error(
+        'Product ID is missing. Please reload products.'
+      );
+
       return;
     }
 
@@ -624,7 +868,10 @@ export class Products {
 
       error: (error: HttpErrorResponse) => {
 
-        console.error('Product status update error:', error);
+        console.error(
+          'Product status update error:',
+          error
+        );
 
         this.toast.error(
           error.error?.message ||
@@ -634,14 +881,23 @@ export class Products {
     });
   }
 
+  // =====================================
+  // CLOSE FORM
+  // =====================================
+
   closeForm(): void {
 
+    if (this.isSaving()) return;
+
     this.isFormOpen = false;
+
     this.isEditing = false;
+
     this.editingId = null;
 
-    this.isSaving.set(false);
-
-    this.productForm.reset(this.getDefaultFormValue());
+    this.productForm.reset(
+      this.getDefaultFormValue()
+    );
   }
+
 }
