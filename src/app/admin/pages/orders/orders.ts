@@ -30,9 +30,9 @@ export class Orders {
 
   statusOptions = [
     'Confirmed',
-    'Processing',
+    // 'Processing',
     'Shipped',
-    'Out for Delivery',
+    // 'Out for Delivery',
     'Delivered',
     'Cancelled'
   ];

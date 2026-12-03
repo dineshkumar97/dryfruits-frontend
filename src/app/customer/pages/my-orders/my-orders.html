@@ -1,291 +1,465 @@
-
 <section class="orders-page">
-  <div class="container">
 
-    <!-- PAGE HEADING -->
-    <div class="orders-heading">
-      <span class="section-label">YOUR RATA SREE ACCOUNT</span>
-      <h1>My Orders</h1>
-      <p class="subtitle">
-        View your orders and follow their latest status.
-      </p>
+  <!-- TOAST NOTIFICATION -->
+  @if (showToast()) {
+  <div class="toast-notification" [ngClass]="toastType()" role="alert">
+    <span class="toast-icon">
+      {{ toastType() === 'success' ? '✓' : '!' }}
+    </span>
+    <span>{{ toastMessage() }}</span>
+    <button type="button" (click)="closeToast()">×</button>
+  </div>
+  }
+
+  <div class="orders-container">
+
+    <!-- PREMIUM HEADER -->
+    <header class="orders-header">
+      <div>
+        <span class="brand-label">RATA SREE · MY ACCOUNT</span>
+        <h1>My Orders</h1>
+        <p>Every order, beautifully organised.</p>
+      </div>
+
+      <div class="header-icon">
+        <span>✦</span>
+      </div>
+    </header>
+
+    <!-- DASHBOARD STATISTICS -->
+    <section class="stats-grid">
+
+      <article class="stat-card active-stat">
+        <div class="stat-top">
+          <span>ACTIVE ORDERS</span>
+          <span class="stat-icon">◷</span>
+        </div>
+
+        <strong>{{ getActiveOrdersCount() }}</strong>
+        <small>Currently in progress</small>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>TOTAL ORDERS</span>
+          <span class="stat-icon">▤</span>
+        </div>
+
+        <strong>{{ getTotalOrdersCount() }}</strong>
+        <small>Your purchase history</small>
+      </article>
+
+    </section>
+
+    <!-- SECTION HEADER -->
+    <div class="section-heading">
+      <div>
+        <h2>Recent Purchases</h2>
+        <p>View and manage your purchases</p>
+      </div>
+
+      <span class="order-count">
+        {{ getTotalOrdersCount() }} ORDERS
+      </span>
     </div>
 
     <!-- LOADING -->
     @if (isLoading()) {
-      <div class="orders-loading">
-        <div class="loader"></div>
-        <p>Loading your orders...</p>
-      </div>
+
+    <div class="loading-container">
+      <div class="premium-loader"></div>
+      <p>Preparing your orders...</p>
+    </div>
+
     }
 
     <!-- ERROR -->
     @else if (errorMessage()) {
-      <div class="orders-error">
-        <p>{{ errorMessage() }}</p>
-        <button type="button" (click)="loadOrders()">
-          Try Again
-        </button>
-      </div>
+
+    <div class="empty-state">
+      <div class="empty-icon">!</div>
+      <h3>Unable to load orders</h3>
+      <p>{{ errorMessage() }}</p>
+
+      <button type="button" (click)="loadOrders()">
+        Try Again
+      </button>
+    </div>
+
     }
 
-    <!-- ORDERS -->
+    <!-- ORDER LIST -->
     @else if (orders().length > 0) {
-      <div class="orders-list">
 
-        @for (order of orders(); track order.orderId) {
-          <article class="order-card">
+    <div class="orders-list">
 
-            <!-- ORDER HEADER -->
-            <div class="order-header">
-              <div class="order-heading-info">
-                <span class="order-label">ORDER NUMBER</span>
-                <h3>{{ order.orderId }}</h3>
-                <span class="order-date">
-                  {{ order.createdAt | date:'dd MMM yyyy, hh:mm a' }}
-                </span>
-              </div>
+      @for (order of orders(); track order.orderId) {
 
-              <span
-                class="status-label"
-                [ngClass]="getStatusClass(order.status)">
-                {{ order.status }}
-              </span>
-            </div>
+      <article class="order-card">
 
-            <!-- ORDER SUMMARY -->
-            <div class="order-summary">
-              <div class="summary-item">
-                <span>Payment Method</span>
-                <strong>{{ getPaymentMethod(order.paymentMethod) }}</strong>
-              </div>
+        <!-- ORDER HEADER -->
+        <div class="card-header">
 
-              <div class="summary-item">
-                <span>Products</span>
-                <strong>{{ order.items.length }} items</strong>
-              </div>
+          <div class="order-information">
+            <span class="order-number">
+              ORDER #{{ order.orderId }}
+            </span>
 
-              <div class="summary-item">
-                <span>Total Amount</span>
-                <strong class="order-total">
-                  ₹{{ order.totalAmount }}
-                </strong>
-              </div>
-            </div>
+            <h3>
+              {{ order.items.length || 0 }} Products
+            </h3>
 
-            <!-- EXPAND BUTTON -->
-            <button
-              type="button"
-              class="details-toggle"
-              (click)="toggleOrderDetails(order.orderId)">
+            <span class="order-date">
+              {{ order.createdAt | date:'dd MMM yyyy' }}
+            </span>
+          </div>
+
+          <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+            {{ order.status }}
+          </span>
+
+        </div>
+
+        <!-- TRACKING -->
+        <!-- ORDER TRACKING -->
+<div class="tracking-container">
+
+  <div class="tracking-heading">
+    <h4>Order Tracking</h4>
+
+    @if (order.status !== 'Cancelled') {
+      <span>{{ order.status }}</span>
+    }
+  </div>
+
+  @if (order.status === 'Cancelled') {
+
+    <div class="cancelled-tracking">
+      <span>×</span>
+      <div>
+        <strong>Order Cancelled</strong>
+        <p>This order has been cancelled.</p>
+      </div>
+    </div>
+
+  } @else {
+
+    <div class="tracking-steps">
+
+      <div class="tracking-step"
+        [class.completed]="isStepCompleted(order.status, 1)">
+        <div class="step-circle">✓</div>
+        <small>Confirmed</small>
+      </div>
+
+      <div class="tracking-step"
+        [class.completed]="isStepCompleted(order.status, 2)">
+        <div class="step-circle">✓</div>
+        <small>Shipped</small>
+      </div>
+
+      <div class="tracking-step"
+        [class.completed]="isStepCompleted(order.status, 3)">
+        <div class="step-circle">✓</div>
+        <small>Delivered</small>
+      </div>
+
+    </div>
+
+  }
+
+</div>
+
+        <!-- ORDER FOOTER -->
+        <div class="card-footer">
+
+          <div class="payment-information">
+            <span>Payment Method</span>
+            <strong>{{ getPaymentMethod(order.paymentMethod) }}</strong>
+          </div>
+
+          <div class="order-actions">
+
+            <button type="button" class="view-button" (click)="toggleOrderDetails(order.orderId)">
 
               {{ isOrderExpanded(order.orderId)
-                ? 'Hide Order Details'
-                : 'View Order Details' }}
+              ? 'Hide Details'
+              : 'View Details' }}
 
               <span [class.rotated]="isOrderExpanded(order.orderId)">
-                ▾
+                ⌄
               </span>
             </button>
 
-            <!-- EXPANDED DETAILS -->
-            @if (isOrderExpanded(order.orderId)) {
-              <div class="order-details">
+            @if (order.status === 'Confirmed') {
 
-                <!-- CUSTOMER DETAILS -->
-                <div class="details-section">
-                  <h4>Customer Details</h4>
+            <button type="button" class="cancel-button" (click)="openCancelForm(order.orderId)">
+              Cancel Order
+            </button>
 
-                  <div class="delivery-grid">
-                    <div>
-                      <span>Name</span>
-                      <strong>{{ order.customer.name }}</strong>
-                    </div>
+            }
 
-                    <div>
-                      <span>Mobile</span>
-                      <strong>{{ order.customer.mobile }}</strong>
-                    </div>
+          </div>
 
-                    <div>
-                      <span>Email</span>
-                      <strong>{{ order.customer.email || 'Not provided' }}</strong>
-                    </div>
+        </div>
 
-                    <div>
-                      <span>Address</span>
-                      <strong>{{ order.customer.address }}</strong>
-                    </div>
+        <!-- ORDER DETAILS -->
+        @if (isOrderExpanded(order.orderId)) {
 
-                    <div>
-                      <span>City</span>
-                      <strong>{{ order.customer.city }}</strong>
-                    </div>
+        <div class="expanded-details">
 
-                    <div>
-                      <span>Pincode</span>
-                      <strong>{{ order.customer.pincode }}</strong>
-                    </div>
-                  </div>
-                </div>
+          <!-- CUSTOMER -->
+          <!-- <section class="detail-section">
+            <h4>Customer Information</h4>
 
-                <!-- DELIVERY PERSON DETAILS -->
-                <div class="details-section">
-                  <h4>Delivery Person Details</h4>
+            <div class="detail-grid">
+              <div>
+                <span>Name</span>
+                <strong>{{ order.customer.name }}</strong>
+              </div>
 
-                  <div class="delivery-grid">
-                    <div>
-                      <span>Delivery Person Name</span>
-                      <strong>
-                        {{ order.customer.deliveryPersonName || 'Not provided' }}
-                      </strong>
-                    </div>
+              <div>
+                <span>Mobile</span>
+                <strong>{{ order.customer.mobile }}</strong>
+              </div>
 
-                    <div>
-                      <span>Delivery Phone Number</span>
-                      <strong>
-                        {{ order.customer.deliveryPhone || 'Not provided' }}
-                      </strong>
-                    </div>
-                  </div>
-                </div>
+              <div>
+                <span>Email</span>
+                <strong>{{ order.customer.email || 'Not provided' }}</strong>
+              </div>
 
-                <!-- ORDERED PRODUCTS -->
-                <div class="details-section">
-                  <h4>Ordered Products</h4>
+              <div>
+                <span>Address</span>
+                <strong>{{ order.customer.address }}</strong>
+              </div>
 
-                  <div class="ordered-products">
-                    @for (item of order.items; track $index) {
-                      <div class="ordered-product">
+              <div>
+                <span>City</span>
+                <strong>{{ order.customer.city }}</strong>
+              </div>
 
-                        <img
-                          [src]="item.image"
-                          [alt]="item.name"
-                          class="product-image">
+              <div>
+                <span>Pincode</span>
+                <strong>{{ order.customer.pincode }}</strong>
+              </div>
+            </div>
+          </section> -->
 
-                        <div class="product-info">
-                          <h5>{{ item.name }}</h5>
+          <!-- DELIVERY INFORMATION -->
+          <section class="detail-section delivery-detail-section">
 
-                          <span>Weight: {{ item.weight }}</span>
-                          <span>Quantity: {{ item.quantity }} packs</span>
+            <div class="delivery-heading">
+              <div>
+                <span class="delivery-label">SHIPPING DETAILS</span>
+                <h4>Delivery Information</h4>
+              </div>
 
-                          <div class="product-price">
-                            <strong>₹{{ item.price }}</strong>
+              <span class="delivery-icon">⌖</span>
+            </div>
 
-                            @if (item.oldPrice && item.oldPrice > item.price) {
-                              <del>₹{{ item.oldPrice }}</del>
-                            }
-                          </div>
+            <div class="delivery-details-grid">
 
-                          @if (item.oldPrice && item.oldPrice > item.price) {
-                            <small class="saving-text">
-                              You save ₹{{ getItemDiscount(item.oldPrice, item.price) }}
-                              per pack
-                            </small>
-                          }
-                        </div>
+              <div class="delivery-detail-item">
+                <span>Delivery Person</span>
+                <strong>
+                  {{ order.customer.deliveryPersonName || 'Not assigned yet' }}
+                </strong>
+              </div>
 
-                        <strong class="item-total">
-                          ₹{{ getItemTotal(item.price, item.quantity) }}
-                        </strong>
-                      </div>
+              <div class="delivery-detail-item">
+                <span>Delivery Person Contact</span>
+                <strong>
+                  {{ order.customer.deliveryPhone || 'Not available' }}
+                </strong>
+              </div>
+
+              <div class="delivery-detail-item">
+                <span>Email Address</span>
+                <strong>{{ order.customer.deliveryPersonEmail || 'Not provided' }}</strong>
+              </div>
+
+              <div class="delivery-detail-item">
+                <span>Delivery City</span>
+                <strong>{{ order.customer.city }}</strong>
+              </div>
+
+              <div class="delivery-detail-item full-address">
+                <span>Complete Delivery Address</span>
+                <strong>{{ order.customer.address }}</strong>
+              </div>
+
+              <div class="delivery-detail-item">
+                <span>Postal Code</span>
+                <strong>{{ order.customer.pincode }}</strong>
+              </div>
+
+
+            </div>
+
+          </section>
+
+          <!-- PRODUCTS -->
+          <!-- PRODUCTS -->
+          <section class="detail-section products-detail-section">
+
+            <div class="ordered-products">
+
+              <div class="products-heading">
+                <h4>Ordered Products</h4>
+                <span>{{ order.items.length }} Items</span>
+              </div>
+
+              @for (item of order.items; track $index) {
+              <div class="ordered-product">
+
+                <img [src]="item.image || 'images/placeholder.png'" [alt]="item.name" />
+
+                <div class="item-information">
+                  <strong>{{ item.name }}</strong>
+
+                  <span>{{ item.weight }} · Qty: {{ item.quantity }}</span>
+
+                  <div class="item-price">
+                    <strong>₹{{ item.price }}</strong>
+                    @if (item.oldPrice && item.oldPrice > item.price) {
+                    <del>₹{{ item.oldPrice }}</del>
                     }
                   </div>
                 </div>
 
-                <!-- BILL DETAILS -->
-                <div class="details-section bill-details">
-                  <div class="bill-heading">
-                    <div>
-                      <span class="bill-label">ORDER SUMMARY</span>
-                      <h4>Bill Details</h4>
-                    </div>
-                    <span class="bill-icon">₹</span>
-                  </div>
-
-                  <!-- ITEMS TOTAL -->
-                  <div class="bill-row">
-                    <span>Items total</span>
-
-                    <div class="bill-values">
-                      @if (getOriginalTotal(order) > order.subtotal) {
-                        <del>₹{{ getOriginalTotal(order) }}</del>
-                      }
-                      <strong>₹{{ order.subtotal }}</strong>
-                    </div>
-                  </div>
-
-                  <!-- PRODUCT SAVINGS -->
-                  <div class="bill-row savings-row">
-                    <span>Saved on items</span>
-                    <strong>-₹{{ getTotalDiscount(order) }}</strong>
-                  </div>
-
-                  <!-- DELIVERY CHARGE -->
-                  <div class="bill-row">
-                    <span>Delivery charge</span>
-
-                    <div class="bill-values">
-                      @if ((order.deliveryBaseCharge ?? 0) > (order.deliveryCharge ?? 0)) {
-                        <del>₹{{ order.deliveryBaseCharge ?? 0 }}</del>
-                      }
-
-                      @if ((order.deliveryCharge ?? 0) === 0) {
-                        <strong class="free-text">FREE</strong>
-                      } @else {
-                        <strong>₹{{ order.deliveryCharge }}</strong>
-                      }
-                    </div>
-                  </div>
-
-                  <!-- DELIVERY SAVINGS -->
-                  @if ((order.deliveryDiscount ?? 0) > 0) {
-                    <div class="bill-row savings-row">
-                      <span>Delivery discount</span>
-                      <strong>-₹{{ order.deliveryDiscount }}</strong>
-                    </div>
-                  }
-
-                  <!-- HANDLING CHARGE -->
-                  <div class="bill-row">
-                    <span>Handling charge</span>
-                    <strong>₹{{ order.handlingCharge ?? 0 }}</strong>
-                  </div>
-
-                  <!-- GRAND TOTAL -->
-                  <div class="grand-total">
-                    <span>Grand Total</span>
-                    <strong>₹{{ order.totalAmount }}</strong>
-                  </div>
-
-                  <!-- TOTAL SAVINGS -->
-                  <div class="total-savings-banner">
-                    <span>✓</span>
-                    <strong>
-                      Your total savings ₹{{ getTotalDiscount(order) + (order.deliveryDiscount ?? 0) }}
-                    </strong>
-                  </div>
-                </div>
+                <strong class="item-total">
+                  ₹{{ item.price * item.quantity }}
+                </strong>
 
               </div>
-            }
-          </article>
+              }
+
+            </div>
+
+          </section>
+
+          <!-- BILL -->
+          <section class="bill-section">
+
+            <span class="bill-label">PAYMENT SUMMARY</span>
+            <h4>Bill Details</h4>
+
+            <div class="bill-row">
+              <span>Items Total</span>
+              <strong>₹{{ order.subtotal }}</strong>
+            </div>
+
+            <div class="bill-row saving">
+              <span>Product Savings</span>
+              <strong>-₹{{ getTotalDiscount(order) }}</strong>
+            </div>
+
+            <div class="bill-row">
+              <span>Delivery Charge</span>
+              <strong>
+                {{ (order.deliveryCharge ?? 0) === 0
+                ? 'FREE'
+                : '₹' + order.deliveryCharge }}
+              </strong>
+            </div>
+
+            <div class="bill-row">
+              <span>Handling Charge</span>
+              <strong>₹{{ order.handlingCharge ?? 0 }}</strong>
+            </div>
+
+            <div class="bill-total">
+              <span>Grand Total</span>
+              <strong>₹{{ order.totalAmount }}</strong>
+            </div>
+
+          </section>
+
+        </div>
+
         }
-      </div>
+
+      </article>
+
+      }
+
+    </div>
+
     }
 
-    <!-- EMPTY ORDERS -->
+    <!-- EMPTY STATE -->
     @else {
-      <div class="empty-orders">
-        <div class="empty-icon">🛍️</div>
-        <h2>No Orders Yet</h2>
-        <p>
-          You haven't placed any orders yet.
-          Discover our premium collection of dry fruits.
-        </p>
-        <a routerLink="/products">Start Shopping</a>
-      </div>
+
+    <div class="empty-state">
+      <div class="empty-icon">✦</div>
+      <h3>No Orders Yet</h3>
+      <p>Your premium dry fruits collection is waiting for you.</p>
+
+      <a routerLink="/products">Explore Products</a>
+    </div>
+
     }
 
   </div>
+
+  <!-- CANCELLATION MODAL -->
+  @if (cancelFormOrderId()) {
+
+  <div class="modal-overlay" (click)="closeCancelForm()">
+
+    <div class="cancel-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-icon">!</div>
+
+      <h3 id="cancel-title">Cancel Your Order?</h3>
+
+      <p>Are you sure? Please tell us why you want to cancel.</p>
+
+      <div class="form-group">
+        <label>Cancellation Reason *</label>
+
+        <select [value]="cancelReason()" (change)="cancelReason.set($any($event.target).value)">
+
+          <option value="">Select a reason</option>
+          <option value="Ordered by mistake">Ordered by mistake</option>
+          <option value="Want to change the order">Want to change the order</option>
+          <option value="Found a better price">Found a better price</option>
+          <option value="Delivery time is too long">Delivery time is too long</option>
+          <option value="Other">Other</option>
+
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Additional Comments</label>
+
+        <textarea rows="3" maxlength="1000" placeholder="Optional comments..." [value]="cancelComments()"
+          (input)="cancelComments.set($any($event.target).value)">
+          </textarea>
+      </div>
+
+      <div class="modal-actions">
+
+        <button type="button" class="keep-order" (click)="closeCancelForm()" [disabled]="cancellingOrderId() !== null">
+          Keep Order
+        </button>
+
+        <button type="button" class="confirm-cancel" (click)="confirmCancelOrder(cancelFormOrderId()!)"
+          [disabled]="cancellingOrderId() !== null">
+
+          {{ cancellingOrderId() !== null
+          ? 'Cancelling...'
+          : 'Confirm Cancellation' }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
 </section>

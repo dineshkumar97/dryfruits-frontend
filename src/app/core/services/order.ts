@@ -59,14 +59,14 @@ export interface Order {
     uniqueUserId?: string;
   };
   items: {
-   productId: string;
-  name: string;
-  category?: string;
-  image: string;
-  weight: string;
-  price: number;
-  oldPrice: number;
-  quantity: number;
+    productId: string;
+    name: string;
+    category?: string;
+    image: string;
+    weight: string;
+    price: number;
+    oldPrice: number;
+    quantity: number;
   }[];
   subtotal: number;
   paymentMethod: 'COD' | 'ONLINE';
@@ -77,6 +77,13 @@ export interface Order {
   deliveryDiscount?: number;
   handlingCharge?: number;
   totalAmount?: number;
+
+ cancellation?: {
+  reason?: string;
+  additionalComments?: string;
+  cancelledBy?: 'CUSTOMER' | 'ADMIN' | null;
+  cancelledAt?: string | null;
+};
 
 }
 
@@ -268,16 +275,16 @@ export class OrderService {
   }
   // GET REGISTERED CUSTOMERS ONLY
 
-getRegisteredCustomers(): Observable<RegisteredCustomersApiResponse> {
+  getRegisteredCustomers(): Observable<RegisteredCustomersApiResponse> {
 
-  return this.http.get<RegisteredCustomersApiResponse>(
-    `${this.apiUrl}/admin/registered-customers`,
-    {
-      headers: this.getHeaders()
-    }
-  );
+    return this.http.get<RegisteredCustomersApiResponse>(
+      `${this.apiUrl}/admin/registered-customers`,
+      {
+        headers: this.getHeaders()
+      }
+    );
 
-}
+  }
   // GET ADMIN STOCK SUMMARY
 
   getAdminStockSummary(): Observable<StockSummary[]> {
@@ -292,4 +299,23 @@ getRegisteredCustomers(): Observable<RegisteredCustomersApiResponse> {
     );
 
   }
+
+  // CUSTOMER: CANCEL ORDER
+
+ cancelOrder(
+  orderId: string,
+  reason: string,
+  additionalComments = ''
+) {
+  return this.http.put<{ order: Order }>(
+    `${this.apiUrl}/${orderId}/cancel`,
+    { reason, additionalComments },
+    { headers: this.getHeaders() }
+  );
 }
+
+
+
+
+}
+
