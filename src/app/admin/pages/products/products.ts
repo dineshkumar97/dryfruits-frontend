@@ -223,9 +223,9 @@ export class Products {
 
       description: [''],
 
-      weight: ['250g', [
+      weight: ['200g', [
         Validators.required,
-        Validators.pattern(/^(50g|100g|250g|500g|1kg)$/)
+        Validators.pattern(/^(50g|100g|200g|500g|1kg)$/)
       ]],
 
       price: [0, [
@@ -293,7 +293,7 @@ export class Products {
       category: '',
       image: '',
       description: '',
-      weight: '250g',
+      weight: '200g',
       price: 0,
       oldPrice: 0,
       active: true,
@@ -524,7 +524,7 @@ export class Products {
 
       description: product.description || '',
 
-      weight: product.weight || '250g',
+      weight: product.weight || '200g',
 
       price: product.price || 0,
 

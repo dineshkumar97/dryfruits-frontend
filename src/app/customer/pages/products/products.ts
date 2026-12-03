@@ -26,7 +26,9 @@ interface ProductGroup {
 export class Products {
 
   products = signal<Product[]>([]);
-  selectedCategory = signal('All Products');
+
+  // Multiple category selection.
+  selectedCategories = signal<string[]>(['All Products']);
 
   quantities: Record<number, number> = {};
 
@@ -43,7 +45,7 @@ export class Products {
     this.loadProducts();
   }
 
-  // Available categories
+  // Available categories.
   get categories(): string[] {
     return [
       'All Products',
@@ -129,21 +131,40 @@ export class Products {
     });
   });
 
-  // Category filtering works on grouped products.
-  filteredProducts = computed<ProductGroup[]>(() => {
-    const category = this.selectedCategory();
+  // Filter products by multiple selected categories.
+ filteredProducts = computed<ProductGroup[]>(() => {
+  const selected = this.selectedCategories();
 
+  if (selected.includes('All Products')) {
+    return this.groupedProducts();
+  }
+
+  return this.groupedProducts()
+    .filter(group => selected.includes(group.category))
+    .sort((a, b) =>
+      selected.indexOf(a.category) - selected.indexOf(b.category)
+    );
+});
+
+  // Select or deselect categories.
+  selectCategory(category: string): void {
     if (category === 'All Products') {
-      return this.groupedProducts();
+      this.selectedCategories.set(['All Products']);
+      return;
     }
 
-    return this.groupedProducts().filter(
-      group => group.category === category
-    );
-  });
+    const current = this.selectedCategories()
+      .filter(item => item !== 'All Products');
 
-  selectCategory(category: string): void {
-    this.selectedCategory.set(category);
+    if (current.includes(category)) {
+      const updated = current.filter(item => item !== category);
+
+      this.selectedCategories.set(
+        updated.length ? updated : ['All Products']
+      );
+    } else {
+      this.selectedCategories.set([...current, category]);
+    }
   }
 
   // Get the currently selected weight variant.
@@ -181,7 +202,7 @@ export class Products {
     };
   }
 
-  // Quantity
+  // Quantity.
   getQuantity(product: Product): number {
     return this.quantities[product.id] || 1;
   }
@@ -227,7 +248,7 @@ export class Products {
     return 'In Stock';
   }
 
-  // Price calculations
+  // Price calculations.
   getTotalPrice(product: Product): number {
     return product.price * this.getQuantity(product);
   }
@@ -291,7 +312,7 @@ export class Products {
     }
   }
 
-  // Wishlist
+  // Wishlist.
   toggleWishlist(productId: number, event: Event): void {
     event.stopPropagation();
 

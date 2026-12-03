@@ -171,7 +171,7 @@
 
                 <option value="50g">50g</option>
                 <option value="100g">100g</option>
-                <option value="250g">250g</option>
+                <option value="200g">200g</option>
                 <option value="500g">500g</option>
                 <option value="1kg">1kg</option>
 
@@ -503,8 +503,8 @@
             <th>Product</th>
             <th>Category</th>
             <th>Weight</th>
-            <th>Selling Price</th>
             <th>Original Price</th>
+            <th>Selling Price</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -533,18 +533,18 @@
             <td>{{ product.category }}</td>
 
             <td>{{ product.weight }}</td>
-
+            <td>
+              <del>
+                ₹{{ product.oldPrice | number:'1.2-2' }}
+              </del>
+            </td>
             <td>
               <strong>
                 ₹{{ product.price | number:'1.2-2' }}
               </strong>
             </td>
 
-            <td>
-              <del>
-                ₹{{ product.oldPrice | number:'1.2-2' }}
-              </del>
-            </td>
+
 
             <td>
 

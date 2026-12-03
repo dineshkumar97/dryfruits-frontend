@@ -232,7 +232,7 @@
         </div>
 
         <div class="calculation-item">
-          <span>Cost Per Gram</span>
+          <span>Cost Per Kg</span>
           <strong>
             ₹{{ estimatedPurchaseCostPerGram() | number:'1.2-4' }}
           </strong>
@@ -330,7 +330,7 @@
             <th>Product</th>
             <th>Category</th>
             <th>Available Stock (KG)</th>
-            <th>Average Cost / Gram</th>
+            <th>Average Cost / KG</th>
             <th>Stock Value</th>
           </tr>
         </thead>
@@ -346,7 +346,7 @@
               </strong>
             </td>
             <td>
-              ₹{{ stock.averageCostPerGram | number:'1.2-4' }}
+              ₹{{ stock.totalCostValue/stock.availableGrams * 1000 | number:'1.2-4' }}
             </td>
             <td>
               ₹{{ stock.totalCostValue | number:'1.2-2' }}
@@ -437,6 +437,7 @@
             <th>Product</th>
             <th>Supplier</th>
             <th>Quantity (KG)</th>
+            <th>Per (KG)</th>
             <th>Total Cost</th>
             <th>Available Stock (KG)</th>
             <th>Purchase Date</th>
@@ -452,12 +453,13 @@
 
             <td>
               <strong>{{ purchase.productName }}</strong>
-              <small class="sub-text">{{ purchase.category }}</small>
+              <!-- <small class="sub-text">{{ purchase.category }}</small> -->
             </td>
 
             <td>{{ purchase.supplierName || '—' }}</td>
 
             <td><strong>{{ purchase.quantityKg }} KG</strong></td>
+            <td><strong>₹{{ purchase.costPerKg | number:'1.2-2'}} </strong></td>
 
             <td>
               <strong>
@@ -606,12 +608,12 @@
             </strong>
           </div>
 
-          <div class="calculation-item">
+          <!-- <div class="calculation-item">
             <span>Average Raw Cost / Gram</span>
             <strong>
               ₹{{ averageCostPerGram() | number:'1.2-4' }}
             </strong>
-          </div>
+          </div> -->
 
           <div class="calculation-item">
             <span>Estimated Cost Per Pack</span>

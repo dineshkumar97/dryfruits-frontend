@@ -224,7 +224,7 @@ export class Inventory {
 
     if (quantity <= 0 || cost <= 0) return 0;
 
-    return cost / (quantity * 1000);
+    return cost / quantity;
   });
 
   estimatedPurchaseQuantityGrams = computed(() =>
@@ -268,7 +268,7 @@ export class Inventory {
     const weights: Record<string, number> = {
       '50g': 50,
       '100g': 100,
-      '250g': 250,
+      '200g': 200,
       '500g': 500,
       '1kg': 1000
     };
@@ -379,7 +379,7 @@ export class Inventory {
   );
 
   // WEIGHT SORTING
-  // Converts 100g, 250g, 500g and 1kg into grams.
+  // Converts 100g, 200g, 500g and 1kg into grams.
 
   private getWeightInGrams(weight: string): number {
     const value = String(weight || '')

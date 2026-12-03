@@ -42,7 +42,7 @@ export interface BulkPurchase {
   quantityKg: number;
   quantityGrams: number;
   totalPurchaseCost: number;
-  costPerGram: number;
+  costPerKg: number;
   purchaseDate: string;
   notes: string;
   createdAt?: string;
