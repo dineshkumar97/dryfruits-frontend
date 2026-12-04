@@ -262,6 +262,85 @@
 
     </div>
 
+    <!-- DELIVERY & ORDER CHARGES -->
+    <div class="settings-card">
+
+      <div class="section-heading">
+        <div class="section-icon">🚚</div>
+
+        <div>
+          <h2>Delivery & Order Charges</h2>
+          <p>Manage delivery fees, discounts and handling charges.</p>
+        </div>
+      </div>
+
+      <div formGroupName="charges" class="form-grid">
+
+        <!-- DELIVERY BASE CHARGE -->
+        <div class="form-group">
+          <label for="deliveryBaseCharge">
+            Delivery Base Charge (₹)
+          </label>
+
+          <input id="deliveryBaseCharge" type="number" formControlName="deliveryBaseCharge" min="0" step="0.01"
+            placeholder="Enter delivery charge" />
+
+          <small class="field-hint">
+            Standard delivery charge before discount.
+          </small>
+        </div>
+
+        <!-- DELIVERY DISCOUNT -->
+        <div class="form-group">
+          <label for="deliveryDiscount">
+            Delivery Discount (₹)
+          </label>
+
+          <input id="deliveryDiscount" type="number" formControlName="deliveryDiscount" min="0" step="0.01"
+            placeholder="Enter delivery discount" />
+
+          <small class="field-hint">
+            Discount applied to the base delivery charge.
+          </small>
+        </div>
+
+        <!-- HANDLING CHARGE -->
+        <div class="form-group">
+          <label for="handlingCharge">
+            Handling Charge (₹)
+          </label>
+
+          <input id="handlingCharge" type="number" formControlName="handlingCharge" min="0" step="0.01"
+            placeholder="Enter handling charge" />
+
+          <small class="field-hint">
+            Applied to every order, including free-delivery orders.
+          </small>
+        </div>
+
+        <!-- FREE DELIVERY MINIMUM -->
+        <div class="form-group">
+          <label for="freeDeliveryMinimum">
+            Free Delivery Minimum (₹)
+          </label>
+
+          <input id="freeDeliveryMinimum" type="number" formControlName="freeDeliveryMinimum" min="0" step="0.01"
+            placeholder="Enter minimum order amount" />
+
+          <small class="field-hint">
+            Orders at or above this amount qualify for free delivery.
+          </small>
+        </div>
+
+      </div>
+
+      <div class="product-info-note">
+        <span>ⓘ</span>
+        These charges are managed through Store Settings in MongoDB.
+        The backend calculates the final order amount during checkout.
+      </div>
+
+    </div>
 
     <!-- DISCLAIMER -->
     <div class="settings-card">

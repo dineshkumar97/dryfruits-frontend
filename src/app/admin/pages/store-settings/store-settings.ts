@@ -52,7 +52,12 @@ type StoreSettingsForm = FormGroup<{
     address: FormControl<string>;
     licenseNumber: FormControl<string>;
   }>;
-
+  charges: FormGroup<{
+    deliveryBaseCharge: FormControl<number>;
+    deliveryDiscount: FormControl<number>;
+    handlingCharge: FormControl<number>;
+    freeDeliveryMinimum: FormControl<number>;
+  }>;
   productInformation: FormGroup<{
     countryOfOrigin: FormControl<string>;
     ingredients: FormControl<string>;
@@ -124,7 +129,29 @@ export class StoreSettings implements OnInit {
         )
 
       }),
+      charges: this.fb.nonNullable.group({
 
+        deliveryBaseCharge: this.fb.nonNullable.control(
+          0,
+          [Validators.min(0)]
+        ),
+
+        deliveryDiscount: this.fb.nonNullable.control(
+          0,
+          [Validators.min(0)]
+        ),
+
+        handlingCharge: this.fb.nonNullable.control(
+          0,
+          [Validators.min(0)]
+        ),
+
+        freeDeliveryMinimum: this.fb.nonNullable.control(
+          0,
+          [Validators.min(0)]
+        )
+
+      }),
       seller: this.fb.nonNullable.group({
 
         name: this.fb.nonNullable.control(
@@ -266,6 +293,12 @@ export class StoreSettings implements OnInit {
         address: data.seller?.address || '',
         licenseNumber: data.seller?.licenseNumber || ''
       },
+      charges: {
+        deliveryBaseCharge: data.charges?.deliveryBaseCharge ?? 0,
+        deliveryDiscount: data.charges?.deliveryDiscount ?? 0,
+        handlingCharge: data.charges?.handlingCharge ?? 0,
+        freeDeliveryMinimum: data.charges?.freeDeliveryMinimum ?? 0
+      },
 
       productInformation: {
 
@@ -329,7 +362,12 @@ export class StoreSettings implements OnInit {
         email: formValue.customerCare.email.trim(),
         phone: formValue.customerCare.phone.trim()
       },
-
+      charges: {
+        deliveryBaseCharge: formValue.charges?.deliveryBaseCharge ?? 0,
+        deliveryDiscount: formValue.charges?.deliveryDiscount ?? 0,
+        handlingCharge: formValue.charges?.handlingCharge ?? 0,
+        freeDeliveryMinimum: formValue.charges?.freeDeliveryMinimum ?? 0
+      },
       seller: {
         name: formValue.seller.name.trim(),
         address: formValue.seller.address.trim(),

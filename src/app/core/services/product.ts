@@ -47,6 +47,8 @@ export interface BulkPurchase {
   notes: string;
   createdAt?: string;
   availableGrams?: any;
+  invoiceNumber?: string;
+
 }
 
 export interface CreateBulkPurchaseRequest {
@@ -57,7 +59,24 @@ export interface CreateBulkPurchaseRequest {
   totalPurchaseCost: number;
   purchaseDate?: string;
   notes?: string;
+  invoiceNumber?: string;
 }
+
+
+export interface CreateMultipleBulkPurchaseRequest {
+  invoiceNumber?: string;
+  supplierName: string;
+  purchaseDate?: string;
+  notes?: string;
+
+  items: {
+    productName: string;
+    category: string;
+    quantityKg: number;
+    totalPurchaseCost: number;
+  }[];
+}
+
 
 export interface BulkPurchaseResponse {
   message: string;
@@ -271,6 +290,7 @@ export interface PackagedInventory {
   batchCount: number;
   latestPackagingDate: string;
   sellingPrice: number;
+  oldPrice: number;
   purchaseCost: number;
   status: 'IN_STOCK' | 'OUT_OF_STOCK';
   productInventoryDetails?: any;
@@ -751,5 +771,25 @@ private mapProduct(product: ProductApiItem): Product {
       }
     );
   }
+
+
+
+createMultipleBulkPurchases(
+  purchase: CreateMultipleBulkPurchaseRequest
+): Observable<{
+  message: string;
+  data?: unknown;
+}> {
+  return this.http.post<{
+    message: string;
+    data?: unknown;
+  }>(
+    `${environment.apiUrl}/bulk-purchase/multiple`,
+    purchase,
+    {
+      headers: this.getHeaders()
+    }
+  );
+}
 
 }

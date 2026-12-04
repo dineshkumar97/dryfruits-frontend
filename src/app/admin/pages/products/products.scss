@@ -928,3 +928,70 @@ table {
     grid-template-columns: 1fr;
   }
 }
+.products-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 0 5px;
+  border-top: 1px solid #eee8dc;
+  margin-top: 15px;
+}
+
+.pagination-info {
+  color: #777;
+  font-size: 13px;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pagination-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #e5dfd3;
+  border-radius: 7px;
+  background: #fff;
+  color: #173d2c;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: #f4f0e6;
+  border-color: #d5ad57;
+}
+
+.pagination-btn.active {
+  background: #173d2c;
+  color: #fff;
+  border-color: #173d2c;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .products-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.discount {
+    background: #e8f3e9;
+    color: #218044;
+    padding: 4px 7px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 700;
+  }

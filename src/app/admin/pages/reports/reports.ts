@@ -4,10 +4,10 @@ import {
   OnInit,
   signal,
   computed,
-  inject,PLATFORM_ID
+  inject, PLATFORM_ID
 } from '@angular/core';
 
-import { CommonModule,isPlatformBrowser } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import {
   ReportsService,
   AdminReportsResponse
@@ -90,8 +90,11 @@ interface FinancialAnalytics {
   handlingCharges: number;
   totalRevenue: number;
   totalOrders: number;
+
+  totalPurchaseCost: number | null;
   estimatedProfit: number | null;
   profitMessage: string;
+  grossProfitMargin: number | null;
 }
 
 type ReportsDashboardResponse = AdminReportsResponse & {
@@ -100,6 +103,7 @@ type ReportsDashboardResponse = AdminReportsResponse & {
   customerAnalytics: CustomerAnalytics;
   inventoryAnalytics: InventoryAnalytics;
   financialAnalytics: FinancialAnalytics;
+
 };
 
 // =====================================
@@ -117,7 +121,7 @@ export class Reports implements OnInit {
 
   private reportsService = inject(ReportsService);
   private toast = inject(Toast);
-private platformId = inject(PLATFORM_ID);
+  private platformId = inject(PLATFORM_ID);
   // =====================================
   // BASIC STATE
   // =====================================
@@ -237,10 +241,27 @@ private platformId = inject(PLATFORM_ID);
     () => this.inventoryAnalytics()?.lowStockProducts ?? []
   );
 
-  outOfStockProducts = computed(
-    () => this.inventoryAnalytics()?.outOfStockProducts ?? []
-  );
+  outOfStockProducts = computed(() => {
+    const weightOrder: Record<string, number> = {
+      '100g': 1,
+      '200g': 2,
+      '400g': 3,
+      '500g': 4,
+      '1kg': 5
+    };
 
+    return [...(this.inventoryAnalytics()?.outOfStockProducts ?? [])]
+      .sort((a, b) => {
+        const nameCompare = a.name.localeCompare(b.name);
+
+        if (nameCompare !== 0) {
+          return nameCompare;
+        }
+
+        return (weightOrder[a.weight] ?? 999) -
+          (weightOrder[b.weight] ?? 999);
+      });
+  });
   totalStockUnits = computed(
     () => this.inventoryAnalytics()?.totalStockUnits ?? 0
   );
@@ -262,10 +283,10 @@ private platformId = inject(PLATFORM_ID);
   // =====================================
 
   ngOnInit(): void {
-  if (isPlatformBrowser(this.platformId)) {
-    this.loadReports();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadReports();
+    }
   }
-}
 
   // =====================================
   // DATE HELPERS
@@ -389,7 +410,7 @@ private platformId = inject(PLATFORM_ID);
 
     }
 
-    
+
     this.loadReports();
   }
 
@@ -511,4 +532,7 @@ private platformId = inject(PLATFORM_ID);
     return item.uniqueUserId || item.mobile;
   }
 
+  totalRemainingPacks = computed(() =>
+    (this.reports()?.inventoryAnalytics as any)?.totalStockUnits ?? 0
+  );
 }

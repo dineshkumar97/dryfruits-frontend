@@ -25,7 +25,9 @@ import {
   ProductService,
   BulkStockItem,
   BulkPurchase,
-  CreateBulkPurchaseRequest
+  PackagingBatch,
+  CreateBulkPurchaseRequest,
+  CreateMultipleBulkPurchaseRequest
 } from '../../../core/services/product';
 
 import { Toast } from '../../../core/services/toast';
@@ -35,7 +37,28 @@ type SectionKey =
   | 'bulkPurchase'
   | 'purchaseHistory'
   | 'packaging'
-  | 'productInventory';
+  | 'productInventory'
+  | 'packedVerification';
+
+type PurchaseMode = 'single' | 'multiple';
+interface PackedStockVerification {
+  productName: string;
+  category: string;
+  totalPackedPacks: number;
+  batchRemainingPacks: number;
+  batchRemainingGrams: number;
+  inventoryAvailablePacks: number;
+  inventoryAvailableGrams: number;
+  packDifference: number;
+  gramDifference: number;
+  batchCount: number;
+  isMatched: boolean;
+}
+interface MultiplePurchaseItem {
+  productId: string;
+  quantityKg: number;
+  totalPurchaseCost: number;
+}
 
 interface InventorySummary {
   totalProducts: number;
@@ -65,14 +88,17 @@ export class Inventory {
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly lowStockLimit = 5;
 
+  // =====================================
   // SECTION EXPAND / COLLAPSE
+  // =====================================
 
   sectionsExpanded = signal<Record<SectionKey, boolean>>({
     rawStock: true,
     bulkPurchase: true,
     purchaseHistory: true,
     packaging: true,
-    productInventory: true
+    productInventory: true,
+    packedVerification: true
   });
 
   allSectionsExpanded = computed(() =>
@@ -94,15 +120,20 @@ export class Inventory {
       bulkPurchase: expand,
       purchaseHistory: expand,
       packaging: expand,
-      productInventory: expand
+      productInventory: expand,
+      packedVerification: expand
     });
   }
 
+  // =====================================
   // PRODUCT MASTER
+  // =====================================
 
   products = signal<Product[]>([]);
 
+  // =====================================
   // PACKAGED PRODUCT INVENTORY
+  // =====================================
 
   inventoryProducts = signal<Product[]>([]);
 
@@ -112,7 +143,9 @@ export class Inventory {
   isLoading = signal(false);
   isInventoryLoading = signal(false);
 
+  // =====================================
   // INVENTORY API SUMMARY
+  // =====================================
 
   inventorySummary = signal<InventorySummary>({
     totalProducts: 0,
@@ -122,10 +155,16 @@ export class Inventory {
     totalBatches: 0
   });
 
+  // =====================================
   // UNIQUE PRODUCTS FOR BULK PURCHASE
+  // =====================================
+
+  productPackings: Product[] = [];
 
   rawPurchaseProducts = computed(() => {
     const uniqueProducts = new Map<string, Product>();
+
+    this.setProductPackings();
 
     for (const product of this.products()) {
       const normalizedName = (product.name || '')
@@ -144,12 +183,51 @@ export class Inventory {
     return Array.from(uniqueProducts.values());
   });
 
+  private setProductPackings(): void {
+    const weightOrder: Record<string, number> = {
+      '100g': 1,
+      '200g': 2,
+      '400g': 3,
+      '500g': 4,
+      '1kg': 5
+    };
+
+    this.productPackings = [...this.products()].sort((a, b) => {
+      const nameCompare = a.name.localeCompare(b.name);
+
+      if (nameCompare !== 0) {
+        return nameCompare;
+      }
+
+      return (weightOrder[a.weight] ?? 999) -
+        (weightOrder[b.weight] ?? 999);
+    });
+  }
+
+  // =====================================
   // RAW BULK STOCK
+  // =====================================
 
   bulkStocks = signal<BulkStockItem[]>([]);
   isBulkStockLoading = signal(false);
 
-  // PURCHASE STATE
+  // =====================================
+  // PURCHASE MODE
+  // =====================================
+
+  purchaseMode = signal<PurchaseMode>('single');
+
+  setPurchaseMode(mode: PurchaseMode): void {
+    if (this.editingPurchaseId()) {
+      return;
+    }
+
+    this.purchaseMode.set(mode);
+  }
+
+  // =====================================
+  // SINGLE PURCHASE STATE
+  // =====================================
 
   isBulkPurchaseSaving = signal(false);
   selectedPurchaseProductId = signal('');
@@ -158,8 +236,6 @@ export class Inventory {
 
   bulkPurchases = signal<BulkPurchase[]>([]);
   isPurchaseHistoryLoading = signal(false);
-
-  // PURCHASE SUMMARY
 
   purchaseSummary = signal({
     totalPurchases: 0,
@@ -171,12 +247,22 @@ export class Inventory {
   isPurchaseUpdating = signal(false);
   deletingPurchaseId = signal<string | null>(null);
 
-  // PURCHASE FORM
+  // =====================================
+  // SINGLE PURCHASE FORM
+  // =====================================
 
   bulkPurchaseForm = new FormGroup({
-    productId: new FormControl<string>('', Validators.required),
+    productId: new FormControl<string>(
+      '',
+      Validators.required
+    ),
 
     supplierName: new FormControl<string>(
+      '',
+      Validators.maxLength(100)
+    ),
+
+    invoiceNumber: new FormControl<string>(
       '',
       Validators.maxLength(100)
     ),
@@ -211,7 +297,9 @@ export class Inventory {
   selectedPurchaseProduct = computed(() => {
     const productId = this.selectedPurchaseProductId();
 
-    if (!productId) return null;
+    if (!productId) {
+      return null;
+    }
 
     return this.rawPurchaseProducts().find(
       product => product.mongoId === productId
@@ -222,7 +310,20 @@ export class Inventory {
     const quantity = this.purchaseQuantityKg();
     const cost = this.purchaseTotalCost();
 
-    if (quantity <= 0 || cost <= 0) return 0;
+    if (quantity <= 0 || cost <= 0) {
+      return 0;
+    }
+
+    return cost / (quantity * 1000);
+  });
+
+  estimatedPurchaseCostPerKg = computed(() => {
+    const quantity = this.purchaseQuantityKg();
+    const cost = this.purchaseTotalCost();
+
+    if (quantity <= 0 || cost <= 0) {
+      return 0;
+    }
 
     return cost / quantity;
   });
@@ -231,14 +332,314 @@ export class Inventory {
     Math.round(this.purchaseQuantityKg() * 1000)
   );
 
+  // =====================================
+  // MULTIPLE PURCHASE STATE
+  // =====================================
+
+  multiplePurchaseSaving = signal(false);
+
+  multipleInvoiceNumber = signal('');
+  multipleSupplierName = signal('');
+  multiplePurchaseDate = signal(this.getTodayDate());
+  multiplePurchaseNotes = signal('');
+
+  multiplePurchaseItems = signal<MultiplePurchaseItem[]>([
+    {
+      productId: '',
+      quantityKg: 0,
+      totalPurchaseCost: 0
+    },
+    {
+      productId: '',
+      quantityKg: 0,
+      totalPurchaseCost: 0
+    }
+  ]);
+
+  // =====================================
+  // MULTIPLE PURCHASE CALCULATIONS
+  // =====================================
+
+  multipleTotalQuantityKg = computed(() =>
+    this.multiplePurchaseItems().reduce(
+      (total, item) =>
+        total + (Number(item.quantityKg) || 0),
+      0
+    )
+  );
+
+  multipleTotalPurchaseCost = computed(() =>
+    this.multiplePurchaseItems().reduce(
+      (total, item) =>
+        total + (Number(item.totalPurchaseCost) || 0),
+      0
+    )
+  );
+
+  multipleTotalProducts = computed(() =>
+    this.multiplePurchaseItems().length
+  );
+
+  multiplePurchaseValid = computed(() => {
+    const items = this.multiplePurchaseItems();
+
+    if (items.length < 2) {
+      return false;
+    }
+
+    const productIds = items.map(item => item.productId);
+
+    // Every row must have a product.
+    if (productIds.some(id => !id)) {
+      return false;
+    }
+
+    // Prevent selecting the same product more than once.
+    if (new Set(productIds).size !== productIds.length) {
+      return false;
+    }
+
+    return items.every(item =>
+      Number(item.quantityKg) > 0 &&
+      Number(item.totalPurchaseCost) > 0 &&
+      Number.isFinite(Number(item.quantityKg)) &&
+      Number.isFinite(Number(item.totalPurchaseCost))
+    );
+  });
+
+  multiplePurchaseCostPerKg = (item: MultiplePurchaseItem): number => {
+    const quantity = Number(item.quantityKg) || 0;
+    const cost = Number(item.totalPurchaseCost) || 0;
+
+    if (quantity <= 0 || cost <= 0) {
+      return 0;
+    }
+
+    return cost / quantity;
+  };
+
+  // =====================================
+  // MULTIPLE PURCHASE ROW MANAGEMENT
+  // =====================================
+
+  addMultiplePurchaseItem(): void {
+    if (this.multiplePurchaseSaving()) {
+      return;
+    }
+
+    this.multiplePurchaseItems.update(items => [
+      ...items,
+      {
+        productId: '',
+        quantityKg: 0,
+        totalPurchaseCost: 0
+      }
+    ]);
+  }
+
+  removeMultiplePurchaseItem(index: number): void {
+    if (this.multiplePurchaseSaving()) {
+      return;
+    }
+
+    const items = this.multiplePurchaseItems();
+
+    if (items.length <= 2) {
+      this.toast.warning(
+        'Multiple purchase requires at least two products.'
+      );
+      return;
+    }
+
+    this.multiplePurchaseItems.update(current =>
+      current.filter((_, itemIndex) => itemIndex !== index)
+    );
+  }
+
+  updateMultiplePurchaseItem(
+    index: number,
+    field: keyof MultiplePurchaseItem,
+    value: string | number | null
+  ): void {
+    if (this.multiplePurchaseSaving()) {
+      return;
+    }
+
+    this.multiplePurchaseItems.update(items =>
+      items.map((item, itemIndex) => {
+        if (itemIndex !== index) {
+          return item;
+        }
+
+        if (field === 'productId') {
+          return {
+            ...item,
+            productId: String(value || '')
+          };
+        }
+
+        return {
+          ...item,
+          [field]: value === '' || value === null
+            ? null
+            : Number(value)
+        };
+      })
+    );
+  }
+
+  getMultiplePurchaseProduct(productId: string): Product | null {
+    if (!productId) {
+      return null;
+    }
+
+    return this.rawPurchaseProducts().find(
+      product => product.mongoId === productId
+    ) || null;
+  }
+
+  isMultipleProductAlreadySelected(
+    productId: string,
+    currentIndex: number
+  ): boolean {
+    if (!productId) {
+      return false;
+    }
+
+    return this.multiplePurchaseItems().some(
+      (item, index) =>
+        index !== currentIndex &&
+        item.productId === productId
+    );
+  }
+
+  resetMultiplePurchaseForm(): void {
+    this.multipleInvoiceNumber.set('');
+    this.multipleSupplierName.set('');
+    this.multiplePurchaseDate.set(this.getTodayDate());
+    this.multiplePurchaseNotes.set('');
+
+    this.multiplePurchaseItems.set([
+      {
+        productId: '',
+        quantityKg: 0,
+        totalPurchaseCost: 0
+      },
+      {
+        productId: '',
+        quantityKg: 0,
+        totalPurchaseCost: 0
+      }
+    ]);
+  }
+
+  // =====================================
+  // CREATE MULTIPLE PURCHASE
+  // =====================================
+
+  createMultipleBulkPurchase(): void {
+    if (this.multiplePurchaseSaving()) {
+      return;
+    }
+
+    if (!this.multiplePurchaseValid()) {
+      this.toast.warning(
+        'Please select at least two different products and enter valid quantities and costs.'
+      );
+      return;
+    }
+
+    if (
+      this.multipleSupplierName().trim().length > 100 ||
+      this.multipleInvoiceNumber().trim().length > 100 ||
+      this.multiplePurchaseNotes().trim().length > 500
+    ) {
+      this.toast.warning(
+        'Please check supplier, invoice number and notes length.'
+      );
+      return;
+    }
+
+    const items = this.multiplePurchaseItems();
+
+    const request: CreateMultipleBulkPurchaseRequest = {
+      invoiceNumber: this.multipleInvoiceNumber().trim(),
+      supplierName: this.multipleSupplierName().trim(),
+      purchaseDate: this.multiplePurchaseDate(),
+      notes: this.multiplePurchaseNotes().trim(),
+
+      items: items.map(item => {
+        const product = this.getMultiplePurchaseProduct(
+          item.productId
+        );
+
+        return {
+          productName: product?.name || '',
+          category: product?.category || '',
+          quantityKg: Number(item.quantityKg),
+          totalPurchaseCost: Number(item.totalPurchaseCost)
+        };
+      })
+    };
+
+    if (
+      request.items.some(item =>
+        !item.productName ||
+        !item.category ||
+        item.quantityKg <= 0 ||
+        item.totalPurchaseCost <= 0
+      )
+    ) {
+      this.toast.error(
+        'One or more selected products are invalid.'
+      );
+      return;
+    }
+
+    this.multiplePurchaseSaving.set(true);
+
+    this.productService.createMultipleBulkPurchases(request).subscribe({
+      next: response => {
+        this.multiplePurchaseSaving.set(false);
+
+        this.toast.success(
+          response.message ||
+          'Multiple product purchase recorded successfully.'
+        );
+
+        this.resetMultiplePurchaseForm();
+        this.refreshInventory();
+      },
+
+      error: error => {
+        console.error(
+          'Multiple bulk purchase failed:',
+          error
+        );
+
+        this.multiplePurchaseSaving.set(false);
+
+        this.toast.error(
+          error.error?.message ||
+          'Unable to record multiple product purchase.'
+        );
+      }
+    });
+  }
+
+  // =====================================
   // PACKAGING STATE
+  // =====================================
 
   isPackagingSaving = signal(false);
   selectedPackagingProductId = signal('');
   packagingQuantity = signal(1);
 
   packagingForm = new FormGroup({
-    productId: new FormControl<string>('', Validators.required),
+    productId: new FormControl<string>(
+      '',
+      Validators.required
+    ),
 
     numberOfPacks: new FormControl<number | null>(
       1,
@@ -253,7 +654,9 @@ export class Inventory {
   selectedPackagingProduct = computed(() => {
     const productId = this.selectedPackagingProductId();
 
-    if (!productId) return null;
+    if (!productId) {
+      return null;
+    }
 
     return this.products().find(
       product => product.mongoId === productId
@@ -263,7 +666,9 @@ export class Inventory {
   gramsPerPack = computed(() => {
     const product = this.selectedPackagingProduct();
 
-    if (!product) return 0;
+    if (!product) {
+      return 0;
+    }
 
     const weights: Record<string, number> = {
       '50g': 50,
@@ -289,7 +694,9 @@ export class Inventory {
   selectedBulkStock = computed(() => {
     const product = this.selectedPackagingProduct();
 
-    if (!product) return null;
+    if (!product) {
+      return null;
+    }
 
     const productName = this.normalizeText(product.name);
     const category = this.normalizeText(product.category);
@@ -323,7 +730,9 @@ export class Inventory {
   hasEnoughBulkStock = computed(() => {
     const stock = this.selectedBulkStock();
 
-    if (!stock || this.requiredGrams() <= 0) return false;
+    if (!stock || this.requiredGrams() <= 0) {
+      return false;
+    }
 
     return stock.availableGrams >= this.requiredGrams();
   });
@@ -335,7 +744,9 @@ export class Inventory {
     )
   );
 
+  // =====================================
   // INVENTORY SUMMARY
+  // =====================================
 
   totalProducts = computed(() =>
     this.inventorySummary().totalProducts
@@ -378,8 +789,9 @@ export class Inventory {
     ).length
   );
 
+  // =====================================
   // WEIGHT SORTING
-  // Converts 100g, 200g, 500g and 1kg into grams.
+  // =====================================
 
   private getWeightInGrams(weight: string): number {
     const value = String(weight || '')
@@ -404,7 +816,9 @@ export class Inventory {
       : amount;
   }
 
+  // =====================================
   // SEARCH, FILTER AND SORT
+  // =====================================
 
   filteredProducts = computed(() => {
     const search = this.searchTerm().trim().toLowerCase();
@@ -431,8 +845,6 @@ export class Inventory {
     });
 
     return filtered.sort((a, b) => {
-      // First sort by product name.
-
       const nameCompare = (a.name || '').localeCompare(
         b.name || '',
         undefined,
@@ -443,8 +855,6 @@ export class Inventory {
         return nameCompare;
       }
 
-      // Then sort weights in ascending order.
-
       return (
         this.getWeightInGrams(a.weight) -
         this.getWeightInGrams(b.weight)
@@ -452,7 +862,9 @@ export class Inventory {
     });
   });
 
+  // =====================================
   // CONSTRUCTOR
+  // =====================================
 
   constructor() {
     this.packagingForm.controls.productId.valueChanges.subscribe(
@@ -480,7 +892,9 @@ export class Inventory {
     }
   }
 
+  // =====================================
   // TODAY DATE
+  // =====================================
 
   private getTodayDate(): string {
     const date = new Date();
@@ -492,7 +906,9 @@ export class Inventory {
     return `${year}-${month}-${day}`;
   }
 
+  // =====================================
   // LOAD PRODUCT MASTER
+  // =====================================
 
   loadProducts(): void {
     this.isLoading.set(true);
@@ -515,15 +931,15 @@ export class Inventory {
     });
   }
 
+  // =====================================
   // LOAD PACKAGED INVENTORY API
+  // =====================================
 
   loadPackagedInventory(): void {
     this.isInventoryLoading.set(true);
 
     this.productService.getInventory().subscribe({
       next: response => {
-        console.log('Packaged inventory received:', response);
-
         this.inventorySummary.set({
           totalProducts: Number(response.summary?.totalProducts || 0),
           totalPacks: Number(response.summary?.totalPacks || 0),
@@ -544,7 +960,7 @@ export class Inventory {
             category: item.category,
             weight: item.weight,
             price: Number(item.sellingPrice || 0),
-            oldPrice: 0,
+            oldPrice: Number(item.oldPrice || 0),
             purchaseCost: Number(item.purchaseCost || 0),
             image: '',
             description: '',
@@ -570,10 +986,24 @@ export class Inventory {
     });
   }
 
+  getDiscountPercentage(product: Product): number {
+    if (product.oldPrice <= 0) {
+      return 0;
+    }
+
+    return Math.round(
+      ((product.oldPrice - product.price) / product.oldPrice) * 100
+    );
+  }
+
+  // =====================================
   // LOAD BULK STOCK
+  // =====================================
 
   loadBulkStock(): void {
-    if (!this.isBrowser) return;
+    if (!this.isBrowser) {
+      return;
+    }
 
     this.isBulkStockLoading.set(true);
 
@@ -595,10 +1025,14 @@ export class Inventory {
     });
   }
 
+  // =====================================
   // LOAD PURCHASE HISTORY AND SUMMARY
+  // =====================================
 
   loadBulkPurchases(): void {
-    if (!this.isBrowser) return;
+    if (!this.isBrowser) {
+      return;
+    }
 
     this.isPurchaseHistoryLoading.set(true);
 
@@ -633,16 +1067,21 @@ export class Inventory {
     });
   }
 
+  // =====================================
   // REFRESH INVENTORY
-
+  // =====================================
+readonly Math = Math;
   refreshInventory(): void {
     this.loadProducts();
-    this.loadPackagedInventory();
-    this.loadBulkStock();
-    this.loadBulkPurchases();
+  this.loadPackagedInventory();
+  this.loadBulkStock();
+  this.loadBulkPurchases();
+  this.loadPackagingHistory();
   }
 
-  // CREATE PURCHASE
+  // =====================================
+  // CREATE SINGLE PURCHASE
+  // =====================================
 
   createBulkPurchase(): void {
     if (this.editingPurchaseId()) {
@@ -650,7 +1089,9 @@ export class Inventory {
       return;
     }
 
-    if (this.isBulkPurchaseSaving()) return;
+    if (this.isBulkPurchaseSaving()) {
+      return;
+    }
 
     if (this.bulkPurchaseForm.invalid) {
       this.bulkPurchaseForm.markAllAsTouched();
@@ -689,6 +1130,7 @@ export class Inventory {
       productName: product.name,
       category: product.category,
       supplierName: (form.supplierName || '').trim(),
+      invoiceNumber: (form.invoiceNumber || '').trim(),
       quantityKg,
       totalPurchaseCost,
       purchaseDate: form.purchaseDate || undefined,
@@ -721,12 +1163,15 @@ export class Inventory {
     });
   }
 
+  // =====================================
   // EDIT PURCHASE
+  // =====================================
 
   editBulkPurchase(purchase: BulkPurchase): void {
     if (
       this.isBulkPurchaseSaving() ||
       this.isPurchaseUpdating() ||
+      this.multiplePurchaseSaving() ||
       this.deletingPurchaseId()
     ) {
       return;
@@ -746,11 +1191,13 @@ export class Inventory {
       return;
     }
 
+    this.purchaseMode.set('single');
     this.editingPurchaseId.set(purchase._id);
 
     this.bulkPurchaseForm.patchValue({
       productId: product.mongoId,
       supplierName: purchase.supplierName || '',
+      invoiceNumber: (purchase as any).invoiceNumber || '',
       quantityKg: purchase.quantityKg,
       totalPurchaseCost: purchase.totalPurchaseCost,
       purchaseDate: purchase.purchaseDate
@@ -771,7 +1218,9 @@ export class Inventory {
     );
   }
 
+  // =====================================
   // CANCEL EDIT
+  // =====================================
 
   cancelPurchaseEdit(): void {
     this.editingPurchaseId.set(null);
@@ -779,6 +1228,7 @@ export class Inventory {
     this.bulkPurchaseForm.reset({
       productId: '',
       supplierName: '',
+      invoiceNumber: '',
       quantityKg: null,
       totalPurchaseCost: null,
       purchaseDate: this.getTodayDate(),
@@ -790,7 +1240,9 @@ export class Inventory {
     this.purchaseTotalCost.set(0);
   }
 
+  // =====================================
   // UPDATE PURCHASE
+  // =====================================
 
   updateBulkPurchase(): void {
     const purchaseId = this.editingPurchaseId();
@@ -832,6 +1284,7 @@ export class Inventory {
 
     const purchase: Partial<CreateBulkPurchaseRequest> = {
       supplierName: (form.supplierName || '').trim(),
+      invoiceNumber: (form.invoiceNumber || '').trim(),
       quantityKg,
       totalPurchaseCost,
       purchaseDate: form.purchaseDate || undefined,
@@ -867,24 +1320,31 @@ export class Inventory {
     });
   }
 
+  // =====================================
   // DELETE PURCHASE
+  // =====================================
 
   deleteBulkPurchase(purchase: BulkPurchase): void {
     if (
       this.deletingPurchaseId() ||
       this.isPurchaseUpdating() ||
-      this.isBulkPurchaseSaving()
+      this.isBulkPurchaseSaving() ||
+      this.multiplePurchaseSaving()
     ) {
       return;
     }
 
-    if (!this.isBrowser) return;
+    if (!this.isBrowser) {
+      return;
+    }
 
     const confirmed = window.confirm(
       `Are you sure you want to delete purchase ${purchase.purchaseNumber}?`
     );
 
-    if (!confirmed) return;
+    if (!confirmed) {
+      return;
+    }
 
     this.deletingPurchaseId.set(purchase._id);
 
@@ -915,10 +1375,14 @@ export class Inventory {
     });
   }
 
+  // =====================================
   // CREATE PACKAGING
+  // =====================================
 
   createPackaging(): void {
-    if (this.isPackagingSaving()) return;
+    if (this.isPackagingSaving()) {
+      return;
+    }
 
     if (this.packagingForm.invalid) {
       this.packagingForm.markAllAsTouched();
@@ -1005,24 +1469,42 @@ export class Inventory {
     });
   }
 
+  // =====================================
   // STOCK STATUS
+  // =====================================
 
   getStockStatus(stock: number): string {
-    if (stock === 0) return 'Out of Stock';
-    if (stock <= this.lowStockLimit) return 'Low Stock';
+    if (stock === 0) {
+      return 'Out of Stock';
+    }
+
+    if (stock <= this.lowStockLimit) {
+      return 'Low Stock';
+    }
+
     return 'In Stock';
   }
 
   getStockClass(stock: number): string {
-    if (stock === 0) return 'out-of-stock';
-    if (stock <= this.lowStockLimit) return 'low-stock';
+    if (stock === 0) {
+      return 'out-of-stock';
+    }
+
+    if (stock <= this.lowStockLimit) {
+      return 'low-stock';
+    }
+
     return 'in-stock';
   }
 
+  // =====================================
   // SELECT PRODUCT FOR PACKAGING
+  // =====================================
 
   selectProductForPackaging(product: Product): void {
-    if (!this.isBrowser) return;
+    if (!this.isBrowser) {
+      return;
+    }
 
     if (!product.mongoId) {
       this.toast.error('Invalid product ID.');
@@ -1051,7 +1533,9 @@ export class Inventory {
     }, 100);
   }
 
+  // =====================================
   // EDIT PRODUCT INVENTORY
+  // =====================================
 
   editProduct(product: Product): void {
     if (!product.mongoId) {
@@ -1102,5 +1586,183 @@ export class Inventory {
           );
         }
       });
+  }
+
+  // =====================================
+  // PACKED STOCK VERIFICATION
+  // =====================================
+
+  packagingBatches = signal<PackagingBatch[]>([]);
+  isPackagingHistoryLoading = signal(false);
+
+  packedStockVerification = computed<PackedStockVerification[]>(() => {
+    const batches = this.packagingBatches();
+    const inventory = this.inventoryProducts();
+
+    const verificationMap = new Map<string, PackedStockVerification>();
+
+    const createKey = (name: string, category: string): string =>
+      `${this.normalizeText(name)}_${this.normalizeText(category)}`;
+
+    // First aggregate packaging batch history.
+    for (const batch of batches) {
+      const key = createKey(batch.productName, batch.category);
+
+      if (!verificationMap.has(key)) {
+        verificationMap.set(key, {
+          productName: batch.productName,
+          category: batch.category,
+          totalPackedPacks: 0,
+          batchRemainingPacks: 0,
+          batchRemainingGrams: 0,
+          inventoryAvailablePacks: 0,
+          inventoryAvailableGrams: 0,
+          packDifference: 0,
+          gramDifference: 0,
+          batchCount: 0,
+          isMatched: false
+        });
+      }
+
+      const row = verificationMap.get(key)!;
+
+      const originalPacks = Number(batch.numberOfPacks) || 0;
+      const remainingPacks = Number(batch.remainingPacks) || 0;
+
+      const gramsPerPack =
+        Number(batch.gramsPerPack) > 0
+          ? Number(batch.gramsPerPack)
+          : this.getWeightInGrams(batch.weight);
+
+      row.totalPackedPacks += originalPacks;
+      row.batchRemainingPacks += remainingPacks;
+
+      row.batchRemainingGrams +=
+        remainingPacks *
+        (gramsPerPack === Number.MAX_SAFE_INTEGER ? 0 : gramsPerPack);
+
+      row.batchCount += 1;
+    }
+
+    // Then aggregate the current inventory API quantities.
+    for (const product of inventory) {
+      const key = createKey(product.name, product.category);
+
+      if (!verificationMap.has(key)) {
+        verificationMap.set(key, {
+          productName: product.name,
+          category: product.category,
+          totalPackedPacks: 0,
+          batchRemainingPacks: 0,
+          batchRemainingGrams: 0,
+          inventoryAvailablePacks: 0,
+          inventoryAvailableGrams: 0,
+          packDifference: 0,
+          gramDifference: 0,
+          batchCount: 0,
+          isMatched: false
+        });
+      }
+
+      const row = verificationMap.get(key)!;
+
+      const availablePacks = Number(product.stock) || 0;
+
+      const apiGrams = Number(product.totalAvailableGrams) || 0;
+
+      const gramsPerPack = this.getWeightInGrams(product.weight);
+
+      const availableGrams =
+        apiGrams > 0
+          ? apiGrams
+          : gramsPerPack === Number.MAX_SAFE_INTEGER
+            ? 0
+            : availablePacks * gramsPerPack;
+
+      row.inventoryAvailablePacks += availablePacks;
+      row.inventoryAvailableGrams += availableGrams;
+    }
+
+    // Calculate differences and matching status.
+    return Array.from(verificationMap.values())
+      .map(row => {
+        const packDifference =
+          row.batchRemainingPacks - row.inventoryAvailablePacks;
+
+        const gramDifference =
+          row.batchRemainingGrams - row.inventoryAvailableGrams;
+
+        return {
+          ...row,
+          packDifference,
+          gramDifference,
+          isMatched:
+            packDifference === 0 &&
+            Math.abs(gramDifference) < 0.01
+        };
+      })
+      .sort((a, b) =>
+        a.productName.localeCompare(b.productName)
+      );
+  });
+
+  packedVerificationSummary = computed(() => {
+    const rows = this.packedStockVerification();
+
+    return {
+      totalProducts: rows.length,
+
+      totalPackedPacks: rows.reduce(
+        (sum, row) => sum + row.totalPackedPacks, 0
+      ),
+
+      totalRemainingPacks: rows.reduce(
+        (sum, row) => sum + row.batchRemainingPacks, 0
+      ),
+
+      totalAvailablePacks: rows.reduce(
+        (sum, row) => sum + row.inventoryAvailablePacks, 0
+      ),
+
+      totalAvailableGrams: rows.reduce(
+        (sum, row) => sum + row.inventoryAvailableGrams, 0
+      ),
+
+      matchedProducts: rows.filter(row => row.isMatched).length,
+
+      mismatchedProducts: rows.filter(row => !row.isMatched).length
+    };
+  });
+  // =====================================
+  // LOAD PACKAGING HISTORY FOR VERIFICATION
+  // =====================================
+
+  loadPackagingHistory(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+
+    this.isPackagingHistoryLoading.set(true);
+
+    this.productService.getPackagingHistory().subscribe({
+      next: response => {
+        this.packagingBatches.set(response.data || []);
+        this.isPackagingHistoryLoading.set(false);
+      },
+
+      error: error => {
+        console.error(
+          'Unable to load packaging history for verification:',
+          error
+        );
+
+        this.isPackagingHistoryLoading.set(false);
+
+        this.toast.error(
+          error.error?.message ||
+          'Unable to load packed stock verification.'
+        );
+      }
+    });
   }
 }

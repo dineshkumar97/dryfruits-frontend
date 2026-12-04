@@ -156,7 +156,13 @@ export class Products {
       .trim();
 
     const category = this.selectedCategory();
-
+    const weightOrder: Record<string, number> = {
+      '100g': 1,
+      '200g': 2,
+      '400g': 3,
+      '500g': 4,
+      '1kg': 5
+    };
     return this.products().filter(product => {
 
       const matchesSearch =
@@ -167,8 +173,92 @@ export class Products {
         product.category === category;
 
       return matchesSearch && matchesCategory;
+    }).sort((a, b) => {
+      const nameCompare = a.name.localeCompare(b.name);
+      if (nameCompare !== 0) {
+        return nameCompare;
+      }
+
+      return (weightOrder[a.weight] ?? 999) -
+        (weightOrder[b.weight] ?? 999);
     });
   });
+
+  // PAGINATION
+  getDiscountPercentage(product: Product): number {
+    if (product.oldPrice <= 0) return 0;
+
+    return Math.round(
+      ((product.oldPrice - product.price) / product.oldPrice) * 100
+    );
+  }
+
+  currentPage = signal(1);
+
+  pageSize = 5;
+
+  totalPages = computed(() =>
+    Math.max(1, Math.ceil(
+      this.filteredProducts().length / this.pageSize
+    ))
+  );
+
+  displayPage = computed(() =>
+    Math.min(this.currentPage(), this.totalPages())
+  );
+
+  pageNumbers = computed(() =>
+    Array.from(
+      { length: this.totalPages() },
+      (_, index) => index + 1
+    )
+  );
+
+  paginatedProducts = computed(() => {
+    const start = (this.displayPage() - 1) * this.pageSize;
+
+    return this.filteredProducts().slice(
+      start,
+      start + this.pageSize
+    );
+  });
+
+  startItem = computed(() =>
+    this.filteredProducts().length === 0
+      ? 0
+      : (this.displayPage() - 1) * this.pageSize + 1
+  );
+
+  endItem = computed(() =>
+    Math.min(
+      this.displayPage() * this.pageSize,
+      this.filteredProducts().length
+    )
+  );
+
+  onProductSearchChange(value: string): void {
+    this.searchTerm.set(value);
+    this.currentPage.set(1);
+  }
+
+  onProductCategoryFilterChange(value: string): void {
+    this.selectedCategory.set(value);
+    this.currentPage.set(1);
+  }
+
+  goToPage(page: number): void {
+    if (page >= 1 && page <= this.totalPages()) {
+      this.currentPage.set(page);
+    }
+  }
+
+  previousPage(): void {
+    this.goToPage(this.displayPage() - 1);
+  }
+
+  nextPage(): void {
+    this.goToPage(this.displayPage() + 1);
+  }
 
   // =====================================
   // PRODUCT SUMMARY

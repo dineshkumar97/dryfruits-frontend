@@ -505,6 +505,7 @@
             <th>Weight</th>
             <th>Original Price</th>
             <th>Selling Price</th>
+            <th>Discount Price</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -512,7 +513,7 @@
 
         <tbody>
 
-          @for (product of filteredProducts(); track product.id) {
+          @for (product of paginatedProducts(); track product.id) {
 
           <tr>
 
@@ -543,9 +544,10 @@
                 ₹{{ product.price | number:'1.2-2' }}
               </strong>
             </td>
-
-
-
+            <td>
+              <span class="discount">
+              {{ getDiscountPercentage(product) }}% OFF
+            </span>
             <td>
 
               <button type="button" class="status-btn" [class.inactive]="!product.active"
@@ -582,7 +584,34 @@
       </table>
 
     </div>
+    <!-- PAGINATION -->
 
+    <div class="products-pagination">
+
+      <div class="pagination-info">
+        Showing {{ startItem() }}–{{ endItem() }}
+        of {{ filteredProducts().length }} products
+      </div>
+
+      <div class="pagination-controls">
+
+        <button type="button" class="pagination-btn" [disabled]="displayPage() === 1" (click)="previousPage()">
+          Previous
+        </button>
+
+        @for (page of pageNumbers(); track page) {
+        <button type="button" class="pagination-btn" [class.active]="displayPage() === page" (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        }
+
+        <button type="button" class="pagination-btn" [disabled]="displayPage() === totalPages()" (click)="nextPage()">
+          Next
+        </button>
+
+      </div>
+
+    </div>
     } @else {
 
     <div class="empty-products">

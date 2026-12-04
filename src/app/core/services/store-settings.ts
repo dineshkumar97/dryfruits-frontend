@@ -20,6 +20,12 @@ export interface StoreSettings {
     address: string;
     licenseNumber: string;
   };
+  charges: {
+    deliveryBaseCharge: number;
+    deliveryDiscount: number;
+    handlingCharge: number;
+    freeDeliveryMinimum: number;
+  };
 
   isActive?: boolean;
   createdAt?: string;

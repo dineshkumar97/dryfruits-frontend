@@ -11,6 +11,7 @@ import { DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { Cart as CartService } from '../../../core/services/cart';
 import { OrderService } from '../../../core/services/order';
 import { ProductService } from '../../../core/services/product';
+import { StoreSettingsService } from '../../../core/services/store-settings';
 
 @Component({
   selector: 'app-checkout',
@@ -25,11 +26,18 @@ export class Checkout {
   stockError = '';
   isSubmitting = false;
 
+  isChargesLoading = true;
+  chargesLoaded = false;
+  chargesError = '';
+
   private isBrowser: boolean;
 
-  readonly deliveryCharge = 12;
-  readonly deliveryDiscount = 12;
-  readonly handlingCharge = 2;
+  private storeCharges: {
+    deliveryBaseCharge: number;
+    deliveryDiscount: number;
+    handlingCharge: number;
+    freeDeliveryMinimum: number;
+  } | null = null;
 
   isRegisteredCustomer = false;
 
@@ -39,6 +47,7 @@ export class Checkout {
     private orderService: OrderService,
     private router: Router,
     private productService: ProductService,
+    private storeSettingsService: StoreSettingsService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
 
@@ -65,13 +74,11 @@ export class Checkout {
         Validators.minLength(10)
       ]],
 
-      // Delivery person name
       deliveryPersonName: ['', [
         Validators.required,
         Validators.minLength(3)
       ]],
 
-      // Delivery person email
       deliveryPersonEmail: [''],
 
       city: ['Chennai', [
@@ -96,9 +103,77 @@ export class Checkout {
     });
 
     this.loadCustomerDetails();
+    this.loadStoreCharges();
   }
 
-  // Load registered customer information
+  // LOAD STORE CHARGES FROM MONGODB
+  loadStoreCharges(): void {
+
+    this.isChargesLoading = true;
+    this.chargesLoaded = false;
+    this.chargesError = '';
+
+    this.storeSettingsService.getStoreSettings().subscribe({
+
+      next: (response) => {
+
+        const charges = response?.data?.charges;
+
+        if (!response?.success || !charges) {
+          this.chargesError =
+            'Unable to load delivery charges. Please try again.';
+          this.isChargesLoading = false;
+          return;
+        }
+
+        const values = [
+          charges.deliveryBaseCharge,
+          charges.deliveryDiscount,
+          charges.handlingCharge,
+          charges.freeDeliveryMinimum
+        ];
+
+        if (
+          values.some(
+            value =>
+              value === null ||
+              value === undefined ||
+              !Number.isFinite(Number(value)) ||
+              Number(value) < 0
+          )
+        ) {
+          this.chargesError =
+            'Store charge settings are invalid. Please contact support.';
+          this.isChargesLoading = false;
+          return;
+        }
+
+        this.storeCharges = {
+          deliveryBaseCharge: Number(charges.deliveryBaseCharge),
+          deliveryDiscount: Number(charges.deliveryDiscount),
+          handlingCharge: Number(charges.handlingCharge),
+          freeDeliveryMinimum: Number(charges.freeDeliveryMinimum)
+        };
+
+        this.chargesLoaded = true;
+        this.isChargesLoading = false;
+
+      },
+
+      error: (error) => {
+
+        console.error('Unable to load store charges:', error);
+
+        this.chargesError =
+          'Unable to load delivery charges. Please try again.';
+
+        this.isChargesLoading = false;
+      }
+
+    });
+  }
+
+  // LOAD REGISTERED CUSTOMER INFORMATION
   private loadCustomerDetails(): void {
 
     if (!this.isBrowser) {
@@ -137,7 +212,6 @@ export class Checkout {
 
       });
 
-      // Disable registered customer's contact details
       if (this.isRegisteredCustomer) {
         this.checkoutForm.get('mobile')?.disable();
         this.checkoutForm.get('email')?.disable();
@@ -151,17 +225,17 @@ export class Checkout {
     }
   }
 
-  // Cart items
+  // CART ITEMS
   get cartItems() {
     return this.cartService.getCartItems();
   }
 
-  // Discounted subtotal
+  // DISCOUNTED SUBTOTAL
   get subtotal(): number {
     return this.cartService.getSubtotal();
   }
 
-  // Original subtotal
+  // ORIGINAL SUBTOTAL
   get originalSubtotal(): number {
     return this.cartItems.reduce(
       (total, item) => total + item.oldPrice * item.quantity,
@@ -169,12 +243,12 @@ export class Checkout {
     );
   }
 
-  // Total quantity
+  // TOTAL QUANTITY
   get getTotalQuantity(): number {
     return this.cartService.getTotalQuantity();
   }
 
-  // Product savings
+  // PRODUCT SAVINGS
   get totalSavings(): number {
     return this.cartItems.reduce(
       (total, item) =>
@@ -183,16 +257,63 @@ export class Checkout {
     );
   }
 
-  // Delivery charge after discount
+  // DELIVERY BASE CHARGE FROM STORE SETTINGS
+  get deliveryCharge(): number {
+    return this.storeCharges?.deliveryBaseCharge ?? 0;
+  }
+
+  // CONFIGURED DELIVERY DISCOUNT
+  get deliveryDiscount(): number {
+    return this.storeCharges?.deliveryDiscount ?? 0;
+  }
+
+  // HANDLING CHARGE FROM STORE SETTINGS
+  get handlingCharge(): number {
+    return this.storeCharges?.handlingCharge ?? 0;
+  }
+
+  // FREE DELIVERY MINIMUM FROM STORE SETTINGS
+  get freeDeliveryMinimum(): number {
+    return this.storeCharges?.freeDeliveryMinimum ?? 0;
+  }
+
+  // FREE DELIVERY ELIGIBILITY
+  get isFreeDelivery(): boolean {
+    return (
+      this.chargesLoaded &&
+      this.subtotal >= this.freeDeliveryMinimum
+    );
+  }
+
+  // EFFECTIVE DELIVERY DISCOUNT
+  get finalDeliveryDiscount(): number {
+
+    if (this.isFreeDelivery) {
+      return this.deliveryCharge;
+    }
+
+    return Math.min(
+      this.deliveryCharge,
+      this.deliveryDiscount
+    );
+  }
+
+  // FINAL DELIVERY CHARGE
   get finalDeliveryCharge(): number {
+
+    if (this.isFreeDelivery) {
+      return 0;
+    }
+
     return Math.max(
       0,
       this.deliveryCharge - this.deliveryDiscount
     );
   }
 
-  // Grand total
+  // GRAND TOTAL
   get grandTotal(): number {
+
     return (
       this.subtotal +
       this.finalDeliveryCharge +
@@ -200,8 +321,9 @@ export class Checkout {
     );
   }
 
-  // Savings percentage
+  // SAVINGS PERCENTAGE
   get totalSavingsPercentage(): number {
+
     if (this.originalSubtotal <= 0) {
       return 0;
     }
@@ -211,8 +333,9 @@ export class Checkout {
     );
   }
 
-  // Product discount
+  // PRODUCT DISCOUNT
   getProductDiscount(item: any): number {
+
     if (!item.oldPrice || item.oldPrice <= 0) {
       return 0;
     }
@@ -225,13 +348,15 @@ export class Checkout {
     );
   }
 
-  // Field validation
+  // FIELD VALIDATION
   isFieldInvalid(fieldName: string): boolean {
+
     const field = this.checkoutForm.get(fieldName);
+
     return !!field && field.invalid && field.touched;
   }
 
-  // Field error messages
+  // FIELD ERROR MESSAGES
   getFieldError(fieldName: string): string {
 
     const field = this.checkoutForm.get(fieldName);
@@ -266,7 +391,7 @@ export class Checkout {
     return 'Please enter a valid value.';
   }
 
-  // Place order
+  // PLACE ORDER
   placeOrder(): void {
 
     this.stockError = '';
@@ -275,20 +400,27 @@ export class Checkout {
       return;
     }
 
-    // Validate form
+    // CHARGES MUST BE LOADED
+    if (!this.chargesLoaded) {
+      this.stockError =
+        'Delivery charges are not available. Please try again.';
+      return;
+    }
+
+    // VALIDATE FORM
     if (this.checkoutForm.invalid) {
       this.checkoutForm.markAllAsTouched();
       return;
     }
 
-    // Validate cart
+    // VALIDATE CART
     if (this.cartItems.length === 0) {
       this.stockError =
         'Your cart is empty. Please add products before checkout.';
       return;
     }
 
-    // Validate stock
+    // VALIDATE STOCK
     const stockValidation = this.cartService.validateCart();
 
     if (!stockValidation.success) {
@@ -298,23 +430,17 @@ export class Checkout {
 
     const currentCartItems = this.cartService.getCartItems();
 
-    // Includes disabled mobile and email controls
     const formValue = this.checkoutForm.getRawValue();
 
     this.isSubmitting = true;
 
-    // Calculate subtotal
     const currentSubtotal = currentCartItems.reduce(
       (total, item) => total + item.price * item.quantity,
       0
     );
 
-    // Calculate charges
-    const currentDeliveryCharge = this.finalDeliveryCharge;
-    const currentHandlingCharge = this.handlingCharge;
-
-    // Create order payload
-    const json = {
+    // BACKEND CALCULATES ALL CHARGES USING MONGODB SETTINGS
+    const json:any = {
 
       customer: {
         name: formValue.name!,
@@ -332,18 +458,12 @@ export class Checkout {
 
       items: currentCartItems,
       subtotal: currentSubtotal,
-      deliveryCharge: currentDeliveryCharge,
-      handlingCharge: currentHandlingCharge,
-      totalAmount:
-        currentSubtotal +
-        currentDeliveryCharge +
-        currentHandlingCharge,
 
       paymentMethod: formValue.paymentMethod as 'COD' | 'ONLINE'
 
     };
 
-    console.log(json);
+    console.log('Creating order:', json);
 
     this.orderService.createOrder(json).subscribe({
 
@@ -351,7 +471,7 @@ export class Checkout {
 
         this.cartService.clearCart();
 
-        // Refresh inventory
+        // REFRESH INVENTORY
         this.productService.getActiveProducts().subscribe({
 
           next: () => {
