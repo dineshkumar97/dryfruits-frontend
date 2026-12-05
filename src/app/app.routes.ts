@@ -47,12 +47,12 @@ export const routes: Routes = [
           import('./customer/pages/products/products')
             .then(m => m.Products)
       },
-{
-  path: 'product-details/:id',
-  loadComponent: () =>
-    import('./customer/pages/product-details/product-details')
-      .then(m => m.ProductDetails)
-},
+      {
+        path: 'product-details/:id',
+        loadComponent: () =>
+          import('./customer/pages/product-details/product-details')
+            .then(m => m.ProductDetails)
+      },
       {
         path: 'cart',
         loadComponent: () =>
@@ -184,6 +184,12 @@ export const routes: Routes = [
             .then(m => m.Inventory)
       },
       {
+        path: 'packing-management',
+        loadComponent: () =>
+          import('./admin/pages/packing-management/packing-management')
+            .then(m => m.PackingManagement)
+      },
+      {
         path: 'profile',
         loadComponent: () =>
           import('./shared/pages/profile/profile')
@@ -202,11 +208,11 @@ export const routes: Routes = [
             .then(m => m.Reports)
       },
       {
-  path: 'store-settings',
-  loadComponent: () =>
-    import('./admin/pages/store-settings/store-settings')
-      .then(m => m.StoreSettings)
-}
+        path: 'store-settings',
+        loadComponent: () =>
+          import('./admin/pages/store-settings/store-settings')
+            .then(m => m.StoreSettings)
+      }
     ]
   },
 

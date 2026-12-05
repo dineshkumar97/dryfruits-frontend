@@ -14,6 +14,16 @@
     </button>
   </header>
 
+  <!-- EXPAND / COLLAPSE ALL -->
+  <div class="report-expand-controls">
+    <button type="button" (click)="toggleAllSections(true)">
+      Expand All
+    </button>
+    <button type="button" (click)="toggleAllSections(false)">
+      Collapse All
+    </button>
+  </div>
+
   <!-- DATE FILTER -->
   <div class="filter-card">
     <div class="filter-heading">
@@ -41,28 +51,29 @@
       </div>
 
       <div class="quick-filters">
-        <span>Quick Filters</span>
-
-        <button type="button" (click)="setDateRange('today')">
+        <button type="button" [class.active]="selectedQuickFilter === 'today'" (click)="applyQuickFilter('today')">
           Today
         </button>
 
-        <button type="button" (click)="setDateRange('7days')">
+        <button type="button" [class.active]="selectedQuickFilter === 'last7Days'"
+          (click)="applyQuickFilter('last7Days')">
           Last 7 Days
         </button>
 
-        <button type="button" (click)="setDateRange('30days')">
+        <button type="button" [class.active]="selectedQuickFilter === 'last30Days'"
+          (click)="applyQuickFilter('last30Days')">
           Last 30 Days
         </button>
 
-        <button type="button" (click)="setDateRange('thisMonth')">
+        <button type="button" [class.active]="selectedQuickFilter === 'thisMonth'"
+          (click)="applyQuickFilter('thisMonth')">
           This Month
         </button>
       </div>
     </div>
   </div>
 
-  <!-- LOADING STATE -->
+  <!-- LOADING -->
   @if (isLoading()) {
   <div class="reports-loading">
     <div class="reports-loader"></div>
@@ -73,15 +84,20 @@
 
   @if (!isLoading() && reports(); as report) {
 
-  <!-- SUMMARY CARDS -->
+  <!-- 1. BUSINESS OVERVIEW -->
   <div class="summary-section">
-    <div class="section-heading">
+
+    <div class="section-heading collapsible-heading">
       <div>
         <h2>Business Overview</h2>
         <p>Your business performance for the selected period.</p>
       </div>
+      <button type="button" class="collapse-btn" (click)="toggleSection('overview')">
+        {{ isSectionExpanded('overview') ? 'Collapse −' : 'Expand +' }}
+      </button>
     </div>
 
+    @if (isSectionExpanded('overview')) {
     <div class="summary-grid">
 
       <div class="summary-card revenue-card">
@@ -139,36 +155,37 @@
       </div>
 
     </div>
+    }
   </div>
 
-  <!-- DAILY SALES -->
+  <!-- 2. DAILY SALES -->
   <div class="report-section">
-    <div class="section-heading">
+
+    <div class="section-heading collapsible-heading">
       <div>
         <h3>Daily Sales Performance</h3>
         <p>Revenue generated each day during the selected period.</p>
       </div>
+      <button type="button" class="collapse-btn" (click)="toggleSection('dailySales')">
+        {{ isSectionExpanded('dailySales') ? 'Collapse −' : 'Expand +' }}
+      </button>
     </div>
 
+    @if (isSectionExpanded('dailySales')) {
     @if (dailySales().length > 0) {
     <div class="sales-chart">
-      <div class="chart-y-label">
-        <span>Revenue</span>
-      </div>
-
+      <div class="chart-y-label"><span>Revenue</span></div>
       <div class="chart-columns">
         @for (item of dailySales(); track item._id) {
         <div class="chart-column">
           <div class="chart-value">
             ₹{{ item.revenue | number:'1.0-0' }}
           </div>
-
           <div class="chart-bar-area">
             <div class="chart-bar" [style.height.%]="getDailyBarHeight(item.revenue)"
               [title]="'Revenue: ₹' + item.revenue">
             </div>
           </div>
-
           <span class="chart-date">{{ item._id }}</span>
           <small>{{ item.orders }} orders</small>
         </div>
@@ -180,20 +197,24 @@
       <p>No daily sales data available for this period.</p>
     </div>
     }
+    }
   </div>
 
-  <!-- ORDER STATUS AND PAYMENT -->
+  <!-- 3. ORDER STATUS -->
   <div class="report-two-columns">
 
-    <!-- ORDER STATUS -->
     <div class="report-section">
-      <div class="section-heading">
+      <div class="section-heading collapsible-heading">
         <div>
           <h3>Order Status Report</h3>
           <p>Distribution of orders by status.</p>
         </div>
+        <button type="button" class="collapse-btn" (click)="toggleSection('orderStatus')">
+          {{ isSectionExpanded('orderStatus') ? 'Collapse −' : 'Expand +' }}
+        </button>
       </div>
 
+      @if (isSectionExpanded('orderStatus')) {
       @if (statusSummary().length > 0) {
       <div class="report-list">
         @for (item of statusSummary(); track item._id) {
@@ -202,7 +223,6 @@
             <strong>{{ getStatusLabel(item._id) }}</strong>
             <span>{{ item.count }} orders</span>
           </div>
-
           <div class="progress-track">
             <div class="progress-fill" [style.width.%]="getStatusPercentage(item.count)">
             </div>
@@ -215,17 +235,22 @@
         <p>No order status data available.</p>
       </div>
       }
+      }
     </div>
 
-    <!-- PAYMENT SUMMARY -->
+    <!-- 4. PAYMENT SUMMARY -->
     <div class="report-section">
-      <div class="section-heading">
+      <div class="section-heading collapsible-heading">
         <div>
           <h3>Payment Summary</h3>
           <p>Revenue and orders by payment method.</p>
         </div>
+        <button type="button" class="collapse-btn" (click)="toggleSection('payment')">
+          {{ isSectionExpanded('payment') ? 'Collapse −' : 'Expand +' }}
+        </button>
       </div>
 
+      @if (isSectionExpanded('payment')) {
       @if (paymentSummary().length > 0) {
       <div class="report-list">
         @for (item of paymentSummary(); track item._id) {
@@ -237,7 +262,6 @@
             </div>
             <strong>₹{{ item.revenue | number:'1.0-2' }}</strong>
           </div>
-
           <div class="progress-track">
             <div class="progress-fill payment-progress" [style.width.%]="getPaymentPercentage(item.orders)">
             </div>
@@ -250,19 +274,23 @@
         <p>No payment data available.</p>
       </div>
       }
+      }
     </div>
-
   </div>
 
-  <!-- TOP SELLING PRODUCTS -->
+  <!-- 5. TOP SELLING PRODUCTS -->
   <div class="report-section">
-    <div class="section-heading">
+    <div class="section-heading collapsible-heading">
       <div>
         <h3>Top Selling Products</h3>
         <p>Best-performing products ranked by sales revenue.</p>
       </div>
+      <button type="button" class="collapse-btn" (click)="toggleSection('topProducts')">
+        {{ isSectionExpanded('topProducts') ? 'Collapse −' : 'Expand +' }}
+      </button>
     </div>
 
+    @if (isSectionExpanded('topProducts')) {
     @if (topProducts().length > 0) {
     <div class="table-responsive">
       <table>
@@ -274,7 +302,6 @@
             <th>Revenue</th>
           </tr>
         </thead>
-
         <tbody>
           @for (product of topProducts(); track product.productId) {
           <tr>
@@ -294,21 +321,22 @@
       <p>No product sales available for this period.</p>
     </div>
     }
+    }
   </div>
 
-  <!-- ================================= -->
-  <!-- 1. SALES ANALYTICS -->
-  <!-- ================================= -->
-
+  <!-- 6. SALES ANALYTICS -->
   <div class="report-section analytics-section">
-    <div class="section-heading">
+    <div class="section-heading collapsible-heading">
       <div>
         <h3>Sales Analytics</h3>
         <p>Category-wise product sales performance.</p>
       </div>
-      <span class="analytics-badge">SALES</span>
+      <button type="button" class="collapse-btn" (click)="toggleSection('salesAnalytics')">
+        {{ isSectionExpanded('salesAnalytics') ? 'Collapse −' : 'Expand +' }}
+      </button>
     </div>
 
+    @if (isSectionExpanded('salesAnalytics')) {
     <div class="analytics-highlight">
       <div>
         <span>Total Category Revenue</span>
@@ -331,7 +359,6 @@
           </div>
           <strong>₹{{ item.revenue | number:'1.0-2' }}</strong>
         </div>
-
         <div class="progress-track">
           <div class="progress-fill category-progress" [style.width.%]="getCategoryPercentage(item.revenue)">
           </div>
@@ -344,109 +371,65 @@
       <p>No category sales available.</p>
     </div>
     }
+    }
   </div>
 
-  <!-- ================================= -->
-  <!-- 2. PRODUCT ANALYTICS -->
-  <!-- ================================= -->
-
+  <!-- 7. PRODUCT ANALYTICS -->
   <div class="report-section analytics-section">
-    <div class="section-heading">
+    <div class="section-heading collapsible-heading">
       <div>
         <h3>Product Analytics</h3>
         <p>Product performance and slow-moving products.</p>
       </div>
-      <span class="analytics-badge">PRODUCTS</span>
+      <button type="button" class="collapse-btn" (click)="toggleSection('productAnalytics')">
+        {{ isSectionExpanded('productAnalytics') ? 'Collapse −' : 'Expand +' }}
+      </button>
     </div>
 
+    @if (isSectionExpanded('productAnalytics')) {
     <div class="mini-stats-grid">
       <div class="mini-stat">
         <span>Product Variants Sold</span>
         <strong>{{ totalProductsSold() }}</strong>
       </div>
-
       <div class="mini-stat">
         <span>Total Units Sold</span>
         <strong>{{ totalQuantitySold() }}</strong>
       </div>
-
       <div class="mini-stat">
         <span>Top Product Entries</span>
         <strong>{{ topProducts().length }}</strong>
       </div>
     </div>
-
-    <!-- <div class="subsection-heading">
-        <h4>Slow-Moving Products</h4>
-        <p>Five active products with the lowest sales in this period.</p>
-      </div>
-
-      @if (slowMovingProducts().length > 0) {
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Category</th>
-                <th>Weight</th>
-                <th>Stock</th>
-                <th>Units Sold</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              @for (product of slowMovingProducts(); track product.productId) {
-                <tr>
-                  <td class="product-name">{{ product.name }}</td>
-                  <td>{{ product.category }}</td>
-                  <td>{{ product.weight }}</td>
-                  <td>{{ product.stock }}</td>
-                  <td>
-                    <span class="quantity-pill">
-                      {{ product.quantitySold }}
-                    </span>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <div class="empty-report">
-          <p>No slow-moving product data available.</p>
-        </div>
-      } -->
+    }
   </div>
 
-  <!-- ================================= -->
-  <!-- 3. CUSTOMER ANALYTICS -->
-  <!-- ================================= -->
-
+  <!-- 8. CUSTOMER ANALYTICS -->
   <div class="report-section analytics-section">
-    <div class="section-heading">
+    <div class="section-heading collapsible-heading">
       <div>
         <h3>Customer Analytics</h3>
         <p>Customer acquisition and repeat purchase performance.</p>
       </div>
-      <span class="analytics-badge">CUSTOMERS</span>
+      <button type="button" class="collapse-btn" (click)="toggleSection('customerAnalytics')">
+        {{ isSectionExpanded('customerAnalytics') ? 'Collapse −' : 'Expand +' }}
+      </button>
     </div>
 
+    @if (isSectionExpanded('customerAnalytics')) {
     <div class="mini-stats-grid">
       <div class="mini-stat">
         <span>Total Customers</span>
         <strong>{{ customerAnalytics()?.totalCustomers ?? 0 }}</strong>
       </div>
-
       <div class="mini-stat">
         <span>New Registrations</span>
         <strong>{{ newCustomers() }}</strong>
       </div>
-
       <div class="mini-stat">
         <span>Repeat Customers</span>
         <strong>{{ repeatCustomers() }}</strong>
       </div>
-
       <div class="mini-stat">
         <span>Single-Order Customers</span>
         <strong>{{ singleOrderCustomers() }}</strong>
@@ -458,24 +441,15 @@
         <strong>Customer Distribution</strong>
         <span>{{ customerAnalytics()?.totalCustomers ?? 0 }} customers</span>
       </div>
-
       <div class="customer-bar">
         <div class="customer-bar-new" [style.width.%]="getCustomerPercentage(singleOrderCustomers())">
         </div>
-
         <div class="customer-bar-repeat" [style.width.%]="getCustomerPercentage(repeatCustomers())">
         </div>
       </div>
-
       <div class="customer-legend">
-        <span>
-          <i class="legend-dot new-dot"></i>
-          Single-order
-        </span>
-        <span>
-          <i class="legend-dot repeat-dot"></i>
-          Repeat
-        </span>
+        <span><i class="legend-dot new-dot"></i> Single-order</span>
+        <span><i class="legend-dot repeat-dot"></i> Repeat</span>
       </div>
     </div>
 
@@ -496,7 +470,6 @@
             <th>Total Spent</th>
           </tr>
         </thead>
-
         <tbody>
           @for (customer of topCustomers(); track customer.uniqueUserId || customer.mobile) {
           <tr>
@@ -517,37 +490,35 @@
       <p>No customer purchase data available.</p>
     </div>
     }
+    }
   </div>
 
-  <!-- ================================= -->
-  <!-- 4. INVENTORY ANALYTICS -->
-  <!-- ================================= -->
-
+  <!-- 9. INVENTORY ANALYTICS -->
   <div class="report-section analytics-section">
-    <div class="section-heading">
+    <div class="section-heading collapsible-heading">
       <div>
         <h3>Inventory Analytics</h3>
         <p>Current product stock and inventory valuation.</p>
       </div>
-      <span class="analytics-badge">INVENTORY</span>
+      <button type="button" class="collapse-btn" (click)="toggleSection('inventoryAnalytics')">
+        {{ isSectionExpanded('inventoryAnalytics') ? 'Collapse −' : 'Expand +' }}
+      </button>
     </div>
 
+    @if (isSectionExpanded('inventoryAnalytics')) {
     <div class="mini-stats-grid">
       <div class="mini-stat">
         <span>Active Products</span>
         <strong>{{ inventoryAnalytics()?.activeProducts ?? 0 }}</strong>
       </div>
-
       <div class="mini-stat">
         <span>Total Stock Units</span>
         <strong>{{ totalStockUnits() }}</strong>
       </div>
-
       <div class="mini-stat warning-stat">
         <span>Low Stock</span>
         <strong>{{ inventoryAnalytics()?.lowStockCount ?? 0 }}</strong>
       </div>
-
       <div class="mini-stat danger-stat">
         <span>Out of Stock</span>
         <strong>{{ inventoryAnalytics()?.outOfStockCount ?? 0 }}</strong>
@@ -580,7 +551,6 @@
             <th>Status</th>
           </tr>
         </thead>
-
         <tbody>
           @for (product of lowStockProducts(); track product.productId) {
           <tr>
@@ -588,9 +558,7 @@
             <td>{{ product.category }}</td>
             <td>{{ product.weight }}</td>
             <td>{{ product.stock }}</td>
-            <td>
-              <span class="stock-status low-stock">Low Stock</span>
-            </td>
+            <td><span class="stock-status low-stock">Low Stock</span></td>
           </tr>
           }
         </tbody>
@@ -618,16 +586,13 @@
             <th>Status</th>
           </tr>
         </thead>
-
         <tbody>
           @for (product of outOfStockProducts(); track product.productId) {
           <tr>
             <td class="product-name">{{ product.name }}</td>
             <td>{{ product.category }}</td>
             <td>{{ product.weight }}</td>
-            <td>
-              <span class="stock-status out-stock">Out of Stock</span>
-            </td>
+            <td><span class="stock-status out-stock">Out of Stock</span></td>
           </tr>
           }
         </tbody>
@@ -638,21 +603,22 @@
       <p>No out-of-stock products.</p>
     </div>
     }
+    }
   </div>
 
-  <!-- ================================= -->
-  <!-- 5. FINANCIAL ANALYTICS -->
-  <!-- ================================= -->
-
+  <!-- 10. FINANCIAL ANALYTICS -->
   <div class="report-section analytics-section">
-    <div class="section-heading">
+    <div class="section-heading collapsible-heading">
       <div>
         <h3>Financial Analytics</h3>
         <p>Revenue, discounts and order charges.</p>
       </div>
-      <span class="analytics-badge">FINANCIAL</span>
+      <button type="button" class="collapse-btn" (click)="toggleSection('financialAnalytics')">
+        {{ isSectionExpanded('financialAnalytics') ? 'Collapse −' : 'Expand +' }}
+      </button>
     </div>
 
+    @if (isSectionExpanded('financialAnalytics')) {
     @if (financialAnalytics(); as financial) {
     <div class="financial-main-card">
       <span>Total Revenue</span>
@@ -661,49 +627,30 @@
     </div>
 
     <div class="financial-grid">
-
       <div class="financial-item">
         <span>Product Sales</span>
-        <strong>
-          ₹{{ financial.productSales | number:'1.0-2' }}
-        </strong>
+        <strong>₹{{ financial.productSales | number:'1.0-2' }}</strong>
       </div>
-
       <div class="financial-item">
         <span>Total Purchase Cost</span>
-        <strong>
-          ₹{{ (financial.totalPurchaseCost ?? 0) | number:'1.0-2' }}
-        </strong>
+        <strong>₹{{ (financial.totalPurchaseCost ?? 0) | number:'1.0-2' }}</strong>
       </div>
-
       <div class="financial-item">
         <span>Original Delivery Charges</span>
-        <strong>
-          ₹{{ financial.deliveryBaseCharges | number:'1.0-2' }}
-        </strong>
+        <strong>₹{{ financial.deliveryBaseCharges | number:'1.0-2' }}</strong>
       </div>
-
       <div class="financial-item discount-item">
         <span>Delivery Discounts</span>
-        <strong>
-          -₹{{ financial.deliveryDiscounts | number:'1.0-2' }}
-        </strong>
+        <strong>-₹{{ financial.deliveryDiscounts | number:'1.0-2' }}</strong>
       </div>
-
       <div class="financial-item">
         <span>Actual Delivery Charges</span>
-        <strong>
-          ₹{{ financial.deliveryCharges | number:'1.0-2' }}
-        </strong>
+        <strong>₹{{ financial.deliveryCharges | number:'1.0-2' }}</strong>
       </div>
-
       <div class="financial-item">
         <span>Handling Charges</span>
-        <strong>
-          ₹{{ financial.handlingCharges | number:'1.0-2' }}
-        </strong>
+        <strong>₹{{ financial.handlingCharges | number:'1.0-2' }}</strong>
       </div>
-
     </div>
 
     @if (financial.estimatedProfit !== null) {
@@ -712,14 +659,8 @@
         <span>Estimated Gross Profit</span>
         <span class="profit-icon">₹</span>
       </div>
-
-      <h2>
-        ₹{{ financial.estimatedProfit | number:'1.0-2' }}
-      </h2>
-
-      <p>
-        Product sales minus the purchase cost of products sold.
-      </p>
+      <h2>₹{{ financial.estimatedProfit | number:'1.0-2' }}</h2>
+      <p>Product sales minus the purchase cost of products sold.</p>
     </div>
     } @else {
     <div class="profit-notice">
@@ -735,52 +676,39 @@
       <p>Financial analytics are not available.</p>
     </div>
     }
+    }
   </div>
 
-  <!-- ================================= -->
-  <!-- 6. PROFIT & BUSINESS SUMMARY -->
-  <!-- ================================= -->
-
+  <!-- 11. PROFIT & BUSINESS SUMMARY -->
   <div class="report-section analytics-section">
-
-    <div class="section-heading">
+    <div class="section-heading collapsible-heading">
       <div>
         <h3>Profit & Business Summary</h3>
         <p>Overall business profitability and stock performance.</p>
       </div>
-      <span class="analytics-badge">PROFIT REPORT</span>
+      <button type="button" class="collapse-btn" (click)="toggleSection('profitSummary')">
+        {{ isSectionExpanded('profitSummary') ? 'Collapse −' : 'Expand +' }}
+      </button>
     </div>
 
+    @if (isSectionExpanded('profitSummary')) {
     <div class="profit-summary-grid">
-
       <div class="profit-summary-card">
         <span>Product Sales</span>
-        <h2>
-          ₹{{ financialAnalytics()?.productSales ?? 0 | number:'1.0-2' }}
-        </h2>
+        <h2>₹{{ financialAnalytics()?.productSales ?? 0 | number:'1.0-2' }}</h2>
       </div>
-
       <div class="profit-summary-card">
         <span>Purchase Cost</span>
-        <h2>
-          ₹{{ financialAnalytics()?.totalPurchaseCost ?? 0 | number:'1.0-2' }}
-        </h2>
+        <h2>₹{{ financialAnalytics()?.totalPurchaseCost ?? 0 | number:'1.0-2' }}</h2>
       </div>
-
       <div class="profit-summary-card profit-highlight">
         <span>Gross Profit</span>
-        <h2>
-          ₹{{ financialAnalytics()?.estimatedProfit ?? 0 | number:'1.0-2' }}
-        </h2>
+        <h2>₹{{ financialAnalytics()?.estimatedProfit ?? 0 | number:'1.0-2' }}</h2>
       </div>
-
       <div class="profit-summary-card">
         <span>Gross Margin</span>
-        <h2>
-          {{ financialAnalytics()?.grossProfitMargin ?? 0 | number:'1.2-2' }}%
-        </h2>
+        <h2>{{ financialAnalytics()?.grossProfitMargin ?? 0 | number:'1.2-2' }}%</h2>
       </div>
-
     </div>
 
     <div class="subsection-heading">
@@ -795,46 +723,31 @@
             <th>Value</th>
           </tr>
         </thead>
-
         <tbody>
           <tr>
             <td>Total Orders</td>
             <td>{{ financialAnalytics()?.totalOrders ?? 0 }}</td>
           </tr>
-
           <tr>
             <td>Total Units Sold</td>
             <td>{{ totalQuantitySold() }}</td>
           </tr>
-
           <tr>
             <td>Total Revenue</td>
-            <td>
-              ₹{{ financialAnalytics()?.totalRevenue ?? 0 | number:'1.0-2' }}
-            </td>
+            <td>₹{{ financialAnalytics()?.totalRevenue ?? 0 | number:'1.0-2' }}</td>
           </tr>
-
           <tr>
             <td>Product Sales</td>
-            <td>
-              ₹{{ financialAnalytics()?.productSales ?? 0 | number:'1.0-2' }}
-            </td>
+            <td>₹{{ financialAnalytics()?.productSales ?? 0 | number:'1.0-2' }}</td>
           </tr>
-
           <tr>
             <td>Total Purchase Cost</td>
-            <td>
-              ₹{{ financialAnalytics()?.totalPurchaseCost ?? 0 | number:'1.0-2' }}
-            </td>
+            <td>₹{{ financialAnalytics()?.totalPurchaseCost ?? 0 | number:'1.0-2' }}</td>
           </tr>
-
           <tr>
             <td>Gross Profit</td>
-            <td>
-              ₹{{ financialAnalytics()?.estimatedProfit ?? 0 | number:'1.0-2' }}
-            </td>
+            <td>₹{{ financialAnalytics()?.estimatedProfit ?? 0 | number:'1.0-2' }}</td>
           </tr>
-
           <tr>
             <td>Remaining Packs</td>
             <td>{{ totalRemainingPacks() }}</td>
@@ -842,7 +755,7 @@
         </tbody>
       </table>
     </div>
-
+    }
   </div>
 
   }

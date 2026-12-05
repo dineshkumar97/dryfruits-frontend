@@ -4,15 +4,19 @@ import {
   OnInit,
   signal,
   computed,
-  inject, PLATFORM_ID
+  inject,
+  PLATFORM_ID
 } from '@angular/core';
 
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+
 import {
   ReportsService,
   AdminReportsResponse
 } from '../../../core/services/reports';
+
 import { Toast } from '../../../core/services/toast';
+
 // =====================================
 // ADDITIONAL REPORT INTERFACES
 // =====================================
@@ -90,7 +94,6 @@ interface FinancialAnalytics {
   handlingCharges: number;
   totalRevenue: number;
   totalOrders: number;
-
   totalPurchaseCost: number | null;
   estimatedProfit: number | null;
   profitMessage: string;
@@ -103,7 +106,6 @@ type ReportsDashboardResponse = AdminReportsResponse & {
   customerAnalytics: CustomerAnalytics;
   inventoryAnalytics: InventoryAnalytics;
   financialAnalytics: FinancialAnalytics;
-
 };
 
 // =====================================
@@ -122,6 +124,40 @@ export class Reports implements OnInit {
   private reportsService = inject(ReportsService);
   private toast = inject(Toast);
   private platformId = inject(PLATFORM_ID);
+
+  // =====================================
+  // EXPAND / COLLAPSE SECTIONS
+  // =====================================
+
+  expandedSections: Record<string, boolean> = {
+    overview: true,
+    dailySales: true,
+    orderStatus: true,
+    payment: true,
+    topProducts: true,
+    salesAnalytics: true,
+    productAnalytics: true,
+    customerAnalytics: true,
+    inventoryAnalytics: true,
+    financialAnalytics: true,
+    profitSummary: true
+  };
+
+  toggleSection(section: string): void {
+    this.expandedSections[section] =
+      !this.expandedSections[section];
+  }
+
+  isSectionExpanded(section: string): boolean {
+    return this.expandedSections[section] ?? true;
+  }
+
+  toggleAllSections(expand: boolean): void {
+    Object.keys(this.expandedSections).forEach(key => {
+      this.expandedSections[key] = expand;
+    });
+  }
+
   // =====================================
   // BASIC STATE
   // =====================================
@@ -132,6 +168,12 @@ export class Reports implements OnInit {
 
   fromDate = signal(this.getDateOffset(29));
   toDate = signal(this.getToday());
+
+  // =====================================
+  // QUICK FILTER SELECTION
+  // =====================================
+
+  selectedQuickFilter: string = 'last30Days';
 
   // =====================================
   // EXISTING REPORT SIGNALS
@@ -242,6 +284,7 @@ export class Reports implements OnInit {
   );
 
   outOfStockProducts = computed(() => {
+
     const weightOrder: Record<string, number> = {
       '100g': 1,
       '200g': 2,
@@ -250,18 +293,21 @@ export class Reports implements OnInit {
       '1kg': 5
     };
 
-    return [...(this.inventoryAnalytics()?.outOfStockProducts ?? [])]
-      .sort((a, b) => {
-        const nameCompare = a.name.localeCompare(b.name);
+    return [
+      ...(this.inventoryAnalytics()?.outOfStockProducts ?? [])
+    ].sort((a, b) => {
 
-        if (nameCompare !== 0) {
-          return nameCompare;
-        }
+      const nameCompare = a.name.localeCompare(b.name);
 
-        return (weightOrder[a.weight] ?? 999) -
-          (weightOrder[b.weight] ?? 999);
-      });
+      if (nameCompare !== 0) {
+        return nameCompare;
+      }
+
+      return (weightOrder[a.weight] ?? 999) -
+        (weightOrder[b.weight] ?? 999);
+    });
   });
+
   totalStockUnits = computed(
     () => this.inventoryAnalytics()?.totalStockUnits ?? 0
   );
@@ -283,9 +329,11 @@ export class Reports implements OnInit {
   // =====================================
 
   ngOnInit(): void {
+
     if (isPlatformBrowser(this.platformId)) {
       this.loadReports();
     }
+
   }
 
   // =====================================
@@ -297,27 +345,51 @@ export class Reports implements OnInit {
   }
 
   private getDateOffset(days: number): string {
+
     const date = new Date();
+
     date.setDate(date.getDate() - days);
+
     return this.formatDate(date);
   }
 
   private formatDate(date: Date): string {
+
     const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
+
+    const month = String(date.getMonth() + 1)
+      .padStart(2, '0');
+
+    const day = String(date.getDate())
+      .padStart(2, '0');
 
     return `${year}-${month}-${day}`;
   }
 
+  // =====================================
+  // MANUAL DATE CHANGE
+  // =====================================
+
   onFromDateChange(event: Event): void {
+
     const value = (event.target as HTMLInputElement).value;
+
     this.fromDate.set(value);
+
+    // Clear quick-filter selection for manual date changes
+    this.selectedQuickFilter = '';
+
   }
 
   onToDateChange(event: Event): void {
+
     const value = (event.target as HTMLInputElement).value;
+
     this.toDate.set(value);
+
+    // Clear quick-filter selection for manual date changes
+    this.selectedQuickFilter = '';
+
   }
 
   // =====================================
@@ -326,13 +398,19 @@ export class Reports implements OnInit {
 
   loadReports(): void {
 
-    if (this.isLoading()) return;
+    if (this.isLoading()) {
+      return;
+    }
 
     const from = this.fromDate();
     const to = this.toDate();
 
     if (!from || !to || from > to) {
-      this.toast.warning('Please select a valid date range.');
+
+      this.toast.warning(
+        'Please select a valid date range.'
+      );
+
       return;
     }
 
@@ -363,55 +441,51 @@ export class Reports implements OnInit {
       }
 
     });
+
   }
 
   // =====================================
   // QUICK DATE FILTERS
   // =====================================
 
-  setDateRange(
-    range: 'today' | '7days' | '30days' | 'thisMonth'
+  applyQuickFilter(
+    filter: 'today' | 'last7Days' | 'last30Days' | 'thisMonth'
   ): void {
 
     const today = new Date();
 
-    this.toDate.set(this.formatDate(today));
+    const from = new Date(today);
+    const to = new Date(today);
 
-    switch (range) {
+    switch (filter) {
 
       case 'today':
-        this.fromDate.set(this.formatDate(today));
         break;
 
-      case '7days': {
-        const date = new Date(today);
-        date.setDate(date.getDate() - 6);
-        this.fromDate.set(this.formatDate(date));
+      case 'last7Days':
+        from.setDate(today.getDate() - 6);
         break;
-      }
 
-      case '30days': {
-        const date = new Date(today);
-        date.setDate(date.getDate() - 29);
-        this.fromDate.set(this.formatDate(date));
+      case 'last30Days':
+        from.setDate(today.getDate() - 29);
         break;
-      }
 
-      case 'thisMonth': {
-        const date = new Date(
-          today.getFullYear(),
-          today.getMonth(),
-          1
-        );
-
-        this.fromDate.set(this.formatDate(date));
+      case 'thisMonth':
+        from.setDate(1);
         break;
-      }
 
     }
 
+    // Update selected button
+    this.selectedQuickFilter = filter;
 
+    // Update date inputs
+    this.fromDate.set(this.formatDate(from));
+    this.toDate.set(this.formatDate(to));
+
+    // Load reports for selected period
     this.loadReports();
+
   }
 
   // =====================================
@@ -419,7 +493,12 @@ export class Reports implements OnInit {
   // =====================================
 
   getStatusLabel(status: string): string {
-    return status.replace(/([a-z])([A-Z])/g, '$1 $2');
+
+    return status.replace(
+      /([a-z])([A-Z])/g,
+      '$1 $2'
+    );
+
   }
 
   getStatusPercentage(count: number): number {
@@ -430,6 +509,7 @@ export class Reports implements OnInit {
     );
 
     return total ? (count / total) * 100 : 0;
+
   }
 
   getPaymentPercentage(orders: number): number {
@@ -440,6 +520,7 @@ export class Reports implements OnInit {
     );
 
     return total ? (orders / total) * 100 : 0;
+
   }
 
   getDailyBarHeight(revenue: number): number {
@@ -448,6 +529,7 @@ export class Reports implements OnInit {
       (revenue / this.maxDailyRevenue()) * 100,
       revenue > 0 ? 4 : 0
     );
+
   }
 
   // =====================================
@@ -460,6 +542,7 @@ export class Reports implements OnInit {
       (revenue / this.maxCategoryRevenue()) * 100,
       100
     );
+
   }
 
   // =====================================
@@ -468,9 +551,11 @@ export class Reports implements OnInit {
 
   getCustomerPercentage(count: number): number {
 
-    const total = this.customerAnalytics()?.totalCustomers ?? 0;
+    const total =
+      this.customerAnalytics()?.totalCustomers ?? 0;
 
     return total ? (count / total) * 100 : 0;
+
   }
 
   // =====================================
@@ -491,6 +576,7 @@ export class Reports implements OnInit {
     }
 
     return 'In Stock';
+
   }
 
   // =====================================
@@ -532,7 +618,13 @@ export class Reports implements OnInit {
     return item.uniqueUserId || item.mobile;
   }
 
+  // =====================================
+  // REMAINING STOCK
+  // =====================================
+
   totalRemainingPacks = computed(() =>
-    (this.reports()?.inventoryAnalytics as any)?.totalStockUnits ?? 0
+    (this.reports()?.inventoryAnalytics as any)
+      ?.totalStockUnits ?? 0
   );
+
 }

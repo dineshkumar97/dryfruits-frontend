@@ -1,0 +1,605 @@
+
+<div class="packing-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <h2>Packing Management</h2>
+      <p>Manage daily packing, raw material and packed product stock.</p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-btn"
+      (click)="loadPackingManagement()"
+      [disabled]="loading">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  @if (loading) {
+    <div class="loading-message">
+      Loading packing information...
+    </div>
+  }
+
+  @if (!loading) {
+
+    <!-- REPORT PERIOD FILTER - MOVED TO TOP -->
+    <section class="content-card report-filter-card">
+
+      <div class="report-period">
+
+        <div class="report-period-heading">
+          <h4>Report Period</h4>
+          <p>Select a date range to analyse your packing performance.</p>
+        </div>
+
+        <!-- DATE RANGE -->
+        <div class="date-range-fields">
+
+          <div class="form-group">
+            <label for="fromDate">From Date</label>
+            <input
+              type="date"
+              id="fromDate"
+              name="fromDate"
+              [(ngModel)]="fromDate"
+              [max]="toDate || todayDate">
+          </div>
+
+          <div class="form-group">
+            <label for="toDate">To Date</label>
+            <input
+              type="date"
+              id="toDate"
+              name="toDate"
+              [(ngModel)]="toDate"
+              [min]="fromDate"
+              [max]="todayDate">
+          </div>
+
+        </div>
+
+        <!-- QUICK FILTERS -->
+        <div class="quick-filter-section">
+
+          <span class="quick-filter-label">Quick Filters</span>
+
+          <div class="quick-filters">
+
+            <button
+              type="button"
+              [class.active]="reportPeriod === 'TODAY'"
+              (click)="selectReportPeriod('TODAY')">
+              Today
+            </button>
+
+            <button
+              type="button"
+              [class.active]="reportPeriod === 'YESTERDAY'"
+              (click)="selectReportPeriod('YESTERDAY')">
+              Yesterday
+            </button>
+
+            <button
+              type="button"
+              [class.active]="reportPeriod === '7DAYS'"
+              (click)="selectReportPeriod('7DAYS')">
+              Last 7 Days
+            </button>
+
+            <button
+              type="button"
+              [class.active]="reportPeriod === '30DAYS'"
+              (click)="selectReportPeriod('30DAYS')">
+              Last 30 Days
+            </button>
+
+            <button
+              type="button"
+              [class.active]="reportPeriod === 'MONTH'"
+              (click)="selectReportPeriod('MONTH')">
+              This Month
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- APPLY FILTER -->
+        <div class="report-actions">
+
+          <span class="selected-period-label">
+            Showing: {{ getFilterLabel() }}
+          </span>
+
+          <button
+            type="button"
+            class="primary-btn apply-filter-btn"
+            (click)="applyReportFilter()">
+            Apply Filter
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- REPORT SUMMARY -->
+    <section class="summary-grid">
+
+      <div class="summary-card">
+        <span class="summary-label">Packs Produced</span>
+        <h3>{{ totalFilteredPacks | number }}</h3>
+        <small>{{ getFilterLabel() }} production</small>
+      </div>
+
+      <div class="summary-card">
+        <span class="summary-label">Packed Weight</span>
+        <h3>{{ filteredTotalKg | number:'1.2-2' }} KG</h3>
+        <small>{{ getFilterLabel() }} raw material used</small>
+      </div>
+
+      <div class="summary-card">
+        <span class="summary-label">Packing Batches</span>
+        <h3>{{ filteredBatchCount }}</h3>
+        <small>{{ getFilterLabel() }} batches</small>
+      </div>
+
+      <div class="summary-card">
+        <span class="summary-label">Available Packed Stock</span>
+        <h3>{{ totalAvailablePacks | number }}</h3>
+        <small>
+          {{ totalPackedStockKg | number:'1.2-2' }} KG currently available
+        </small>
+      </div>
+
+    </section>
+
+    <!-- DAILY PACKING -->
+    <section class="content-card">
+
+      <div class="section-heading collapsible-heading">
+
+        <div>
+          <h3>Daily Packing</h3>
+          <p>Create a new packing batch from available raw stock.</p>
+        </div>
+
+        <button
+          type="button"
+          class="collapse-btn"
+          (click)="toggleDailyPacking()"
+          [attr.aria-expanded]="isDailyPackingExpanded"
+          [attr.aria-label]="isDailyPackingExpanded ? 'Collapse Daily Packing' : 'Expand Daily Packing'">
+
+          <span>
+            {{ isDailyPackingExpanded ? 'Collapse' : 'Expand' }}
+          </span>
+
+          <span
+            class="collapse-icon"
+            [class.expanded]="isDailyPackingExpanded">
+          </span>
+
+        </button>
+
+      </div>
+
+      @if (isDailyPackingExpanded) {
+
+        <form class="packing-form" (ngSubmit)="createPacking()">
+
+          <div class="form-group">
+
+            <label for="product">Select Product</label>
+
+            <select
+              id="product"
+              name="product"
+              [(ngModel)]="selectedProductId"
+              required>
+
+              <option value="">Choose a product</option>
+
+              @for (product of productPackings; track product.mongoId) {
+                <option [value]="product.mongoId">
+                  {{ product.name }} ({{ product.weight }})
+                </option>
+              }
+
+            </select>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="packSize">Pack Size</label>
+
+            <input
+              id="packSize"
+              type="text"
+              [value]="selectedProductWeight"
+              placeholder="Select product first"
+              readonly>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="packCount">Number of Packs</label>
+
+            <input
+              id="packCount"
+              type="number"
+              name="packCount"
+              [(ngModel)]="numberOfPacks"
+              min="1"
+              step="1"
+              placeholder="Enter quantity"
+              required>
+
+          </div>
+
+          <div class="form-group packing-action">
+
+            <button
+              type="submit"
+              class="primary-btn"
+              [disabled]="submitting || loading">
+
+              {{ submitting ? 'Processing...' : 'Create Packing Batch' }}
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <!-- SELECTED PRODUCT INFORMATION -->
+        @if (selectedProduct && numberOfPacks) {
+
+          <div class="selected-product-info">
+
+            <span>
+              Product:
+              <strong>{{ selectedProductName }}</strong>
+            </span>
+
+            <span>
+              Pack size:
+              <strong>{{ selectedProductWeight }}</strong>
+            </span>
+
+            <span>
+              Total packing weight:
+              <strong>{{ formatGrams(totalPackingWeight) }}</strong>
+            </span>
+
+          </div>
+
+        }
+
+        <p class="info-note">
+          Raw stock will be deducted automatically and saleable product stock
+          will be increased after successful packing.
+        </p>
+
+      }
+
+    </section>
+
+    <!-- STOCK OVERVIEW -->
+    <section class="stock-section">
+
+      <div class="section-heading collapsible-heading">
+
+        <div>
+          <h3>Stock Overview</h3>
+          <p>Monitor your raw material and ready-to-sell products.</p>
+        </div>
+
+        <button
+          type="button"
+          class="collapse-btn"
+          (click)="toggleStockOverview()"
+          [attr.aria-expanded]="isStockOverviewExpanded"
+          [attr.aria-label]="isStockOverviewExpanded ? 'Collapse Stock Overview' : 'Expand Stock Overview'">
+
+          <span>
+            {{ isStockOverviewExpanded ? 'Collapse' : 'Expand' }}
+          </span>
+
+          <span
+            class="collapse-icon"
+            [class.expanded]="isStockOverviewExpanded">
+          </span>
+
+        </button>
+
+      </div>
+
+      @if (isStockOverviewExpanded) {
+
+        <div class="stock-grid">
+
+          <!-- RAW BULK STOCK -->
+          <div class="content-card stock-card">
+
+            <div class="stock-card-heading">
+
+              <div>
+                <h4>Raw Bulk Stock</h4>
+                <p>Remaining unpacked material</p>
+              </div>
+
+              <span class="stock-total">
+                {{ totalRawStockKg | number:'1.2-2' }} KG
+              </span>
+
+            </div>
+
+            <div class="table-responsive">
+
+              <table>
+
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Available KG</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  @for (stock of rawStocks; track stock._id) {
+
+                    <tr>
+                      <td>{{ stock.productName }}</td>
+                      <td>{{ stock.category }}</td>
+                      <td class="quantity">
+                        {{ stock.availableGrams / 1000 | number:'1.2-2' }} KG
+                      </td>
+                    </tr>
+
+                  } @empty {
+
+                    <tr>
+                      <td colspan="3" class="empty-state">
+                        No raw stock available.
+                      </td>
+                    </tr>
+
+                  }
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+          <!-- READY-TO-SELL PACKED STOCK -->
+          <div class="content-card stock-card">
+
+            <div class="stock-card-heading">
+
+              <div>
+                <h4>Ready-to-Sell Packed Stock</h4>
+                <p>Available packaged products</p>
+              </div>
+
+              <span class="stock-total">
+                {{ totalPackedStockKg | number:'1.2-2' }} KG
+              </span>
+
+            </div>
+
+            <div class="table-responsive">
+
+              <table>
+
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Pack Size</th>
+                    <th>Available Packs</th>
+                    <th>Weight</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  @for (item of packedInventory; track item._id) {
+
+                    <tr>
+                      <td>{{ item.productName }}</td>
+                      <td>{{ item.weight }}</td>
+                      <td class="quantity">
+                        {{ item.availablePacks }}
+                      </td>
+                      <td>
+                        {{ formatGrams(item.totalAvailableGrams || 0) }}
+                      </td>
+                    </tr>
+
+                  } @empty {
+
+                    <tr>
+                      <td colspan="4" class="empty-state">
+                        No packaging batches found.
+                      </td>
+                    </tr>
+
+                  }
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+            <div class="history-footer">
+              Showing {{ packedInventory.length }} packing records
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+    </section>
+
+    <!-- PACKING HISTORY -->
+    <section class="content-card history-section">
+
+      <!-- HISTORY HEADER -->
+      <div class="history-header">
+
+        <div class="history-title">
+          <h3>Packing History</h3>
+          <p>Review and track your completed packing batches.</p>
+        </div>
+
+        <div class="history-summary">
+
+          <div class="summary-icon">
+            <span class="summary-icon-emoji">📦</span>
+          </div>
+
+          <div class="summary-content">
+            <span>Total Packs Produced</span>
+            <strong>{{ totalFilteredPacks | number }}</strong>
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="collapse-btn history-collapse-btn"
+          (click)="togglePackingHistory()"
+          [attr.aria-expanded]="isPackingHistoryExpanded"
+          [attr.aria-label]="isPackingHistoryExpanded ? 'Collapse Packing History' : 'Expand Packing History'">
+
+          <span>
+            {{ isPackingHistoryExpanded ? 'Collapse' : 'Expand' }}
+          </span>
+
+          <span
+            class="collapse-icon"
+            [class.expanded]="isPackingHistoryExpanded">
+          </span>
+
+        </button>
+
+      </div>
+
+      @if (isPackingHistoryExpanded) {
+
+        <!-- HISTORY LOADING -->
+        @if (historyLoading) {
+          <div class="loading-message">
+            Loading packing history...
+          </div>
+        }
+
+        <!-- FILTERED HISTORY TABLE -->
+        <div class="table-responsive history-table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Batch Number</th>
+                <th>Product</th>
+                <th>Pack Size</th>
+                <th>Packs Produced</th>
+                <th>Total Weight</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (batch of filteredHistory; track batch._id) {
+
+                <tr>
+
+                  <td>
+                    {{ batch.packagingDate | date:'dd MMM yyyy' }}
+                  </td>
+
+                  <td class="batch-number">
+                    {{ batch.batchNumber }}
+                  </td>
+
+                  <td class="product-name">
+                    {{ batch.productName }}
+                  </td>
+
+                  <td>
+                    <span class="pack-size">
+                      {{ batch.weight }}
+                    </span>
+                  </td>
+
+                  <td class="quantity">
+                    {{ batch.numberOfPacks }}
+                  </td>
+
+                  <td class="total-weight">
+                    {{ formatGrams(batch.totalGramsUsed) }}
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                @if (!historyLoading) {
+                  <tr>
+                    <td colspan="6" class="empty-state">
+
+                      <div class="empty-content">
+                        <span class="empty-icon">📦</span>
+                        <strong>No packing records found</strong>
+                        <p>No batches are available for the selected date range.</p>
+                      </div>
+
+                    </td>
+                  </tr>
+                }
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- HISTORY FOOTER -->
+        <div class="history-footer">
+
+          <span>
+            Showing <strong>{{ filteredHistory.length }}</strong> packing records
+          </span>
+
+          <span>
+            Total packs: <strong>{{ totalFilteredPacks | number }}</strong>
+          </span>
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+</div>

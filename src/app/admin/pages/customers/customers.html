@@ -6,7 +6,7 @@
     <div class="heading-content">
       <span class="section-label">RATA SREE · STORE MANAGEMENT</span>
       <h2>Customers</h2>
-      <p>Manage and understand your registered customers.</p>
+      <p>Manage customer accounts, purchases and order activity.</p>
     </div>
 
     <button
@@ -19,25 +19,45 @@
     </button>
   </header>
 
-  <!-- CUSTOMER SUMMARY -->
+  <!-- SUMMARY CARDS -->
   <section class="customers-summary">
+
     <div class="summary-card">
       <div class="summary-icon">♙</div>
       <div class="summary-content">
-        <span>Total Registered Customers</span>
+        <span>Registered Customers</span>
         <strong>{{ totalCustomers() }}</strong>
         <small>Customer accounts</small>
       </div>
     </div>
+
+    <div class="summary-card">
+      <div class="summary-icon">▤</div>
+      <div class="summary-content">
+        <span>Total Orders</span>
+        <strong>{{ totalCustomerOrders() }}</strong>
+        <small>Across all customers</small>
+      </div>
+    </div>
+
+    <div class="summary-card amount-summary">
+      <div class="summary-icon">₹</div>
+      <div class="summary-content">
+        <span>Total Order Amount</span>
+        <strong>
+          {{ totalCustomerAmount() | currency:'INR':'symbol':'1.0-2':'en-IN' }}
+        </strong>
+        <small>Includes all order statuses</small>
+      </div>
+    </div>
+
   </section>
 
-  <!-- ERROR MESSAGE -->
+  <!-- ERROR -->
   @if (errorMessage()) {
     <div class="customers-error">
       <span>{{ errorMessage() }}</span>
-      <button type="button" (click)="loadCustomers()">
-        Try Again
-      </button>
+      <button type="button" (click)="loadCustomers()">Try Again</button>
     </div>
   }
 
@@ -48,7 +68,7 @@
       <div>
         <span class="section-label">CUSTOMER MANAGEMENT</span>
         <h3>Customer Directory</h3>
-        <p>View customer accounts and their registration information.</p>
+        <p>View customer accounts, order totals and registration details.</p>
       </div>
 
       <span class="customer-total">
@@ -61,6 +81,7 @@
 
       <div class="search-box">
         <span class="search-icon">⌕</span>
+
         <input
           type="search"
           name="search"
@@ -115,8 +136,8 @@
               <th>Customer</th>
               <th>Customer ID</th>
               <th>Mobile Number</th>
-              <th>Email Address</th>
               <th>Total Orders</th>
+              <th>Total Amount</th>
               <th>Registered Date</th>
               <th>Account Status</th>
               <th>Action</th>
@@ -135,7 +156,7 @@
 
                     <div class="customer-name">
                       <strong>{{ customer.name || 'Customer' }}</strong>
-                      <span>Registered customer</span>
+                      <span>{{ customer.email || 'Registered customer' }}</span>
                     </div>
                   </div>
                 </td>
@@ -146,17 +167,7 @@
                   </span>
                 </td>
 
-                <td>
-                  <span class="customer-mobile">
-                    {{ customer.mobile || '-' }}
-                  </span>
-                </td>
-
-                <td>
-                  <span class="customer-email">
-                    {{ customer.email || 'Not provided' }}
-                  </span>
-                </td>
+                <td>{{ customer.mobile || '-' }}</td>
 
                 <td>
                   <span class="orders-count">
@@ -165,9 +176,13 @@
                 </td>
 
                 <td>
-                  <span class="registration-date">
-                    {{ customer.createdAt | date:'dd MMM yyyy' }}
-                  </span>
+                  <strong class="table-amount">
+                    {{ customer.totalAmount | currency:'INR':'symbol':'1.0-2':'en-IN' }}
+                  </strong>
+                </td>
+
+                <td>
+                  {{ customer.createdAt | date:'dd MMM yyyy' }}
                 </td>
 
                 <td>
@@ -185,8 +200,7 @@
                     type="button"
                     class="view-btn"
                     (click)="viewCustomer(customer)">
-                    View Details
-                    <span>→</span>
+                    View Profile <span>→</span>
                   </button>
                 </td>
 
@@ -201,11 +215,8 @@
       <div class="pagination-container">
 
         <div class="pagination-info">
-          Showing
-          <strong>{{ startItem() }}–{{ endItem() }}</strong>
-          of
-          <strong>{{ filteredCustomers().length }}</strong>
-          customers
+          Showing <strong>{{ startItem() }}–{{ endItem() }}</strong>
+          of <strong>{{ filteredCustomers().length }}</strong> customers
         </div>
 
         @if (totalPages() > 1) {
@@ -244,9 +255,7 @@
 
     } @else {
 
-      <!-- EMPTY STATE -->
       <div class="empty-customers">
-
         <div class="empty-icon">♙</div>
 
         @if (customers().length === 0) {
@@ -256,14 +265,13 @@
           <h3>No Matching Customers</h3>
           <p>Try another search term or change the account status filter.</p>
         }
-
       </div>
 
     }
 
   </section>
 
-  <!-- CUSTOMER DETAILS MODAL -->
+  <!-- CUSTOMER PROFILE MODAL -->
   @if (selectedCustomer(); as customer) {
 
     <div
@@ -277,13 +285,13 @@
         aria-labelledby="customerDetailsTitle"
         (click)="$event.stopPropagation()">
 
-        <!-- MODAL HEADER -->
+        <!-- PROFILE HEADER -->
         <div class="customer-modal-header">
 
           <div class="modal-top-row">
             <div>
-              <span class="modal-eyebrow">RATA SREE CUSTOMER PROFILE</span>
-              <p>Customer account information</p>
+              <span class="modal-eyebrow">RATA SREE · CUSTOMER PROFILE</span>
+              <p>Customer account and purchase information</p>
             </div>
 
             <button
@@ -303,15 +311,11 @@
 
             <div class="profile-info">
               <h3 id="customerDetailsTitle">
-                {{ customer.name }}
+                {{ customer.name || 'Customer' }}
               </h3>
 
               <span>Registered Customer</span>
-
-              <span class="profile-mobile">
-                {{ customer.mobile || '-' }}
-              </span>
-
+              <span class="profile-mobile">{{ customer.mobile || '-' }}</span>
               <span class="profile-customer-id">
                 {{ customer.uniqueUserId || 'N/A' }}
               </span>
@@ -327,39 +331,106 @@
 
         </div>
 
-        <!-- MODAL BODY -->
+        <!-- PROFILE BODY -->
         <div class="customer-modal-body">
 
           <!-- CUSTOMER OVERVIEW -->
           <section class="modal-content-section">
 
             <div class="modal-section-heading">
-              <div>
-                <span class="modal-section-label">CUSTOMER OVERVIEW</span>
-                <h4>Account Summary</h4>
-              </div>
+              <span class="modal-section-label">CUSTOMER OVERVIEW</span>
+              <h4>Account Summary</h4>
             </div>
 
             <div class="purchase-overview">
 
-              <div class="overview-card orders-overview">
+              <div class="overview-card">
                 <div class="overview-icon">▤</div>
                 <div>
                   <span>Total Orders</span>
                   <strong>{{ customer.totalOrders }}</strong>
+                  <small>Orders placed</small>
                 </div>
               </div>
 
-              <div class="overview-card date-overview">
+              <div class="overview-card total-amount-card">
+                <div class="overview-icon">₹</div>
+                <div>
+                  <span>Total Order Amount</span>
+                  <strong>
+                    {{ customer.totalAmount | currency:'INR':'symbol':'1.0-2':'en-IN' }}
+                  </strong>
+                  <small>All order statuses</small>
+                </div>
+              </div>
+
+              <div class="overview-card">
                 <div class="overview-icon">▣</div>
                 <div>
                   <span>Registered Date</span>
-                  <strong>
-                    {{ customer.createdAt | date:'dd MMM yyyy' }}
-                  </strong>
+                  <strong>{{ customer.createdAt | date:'dd MMM yyyy' }}</strong>
+                  <small>Account created</small>
                 </div>
               </div>
 
+            </div>
+
+          </section>
+
+          <!-- ORDER STATUS BREAKDOWN -->
+          <section class="modal-content-section">
+
+            <div class="modal-section-heading">
+              <span class="modal-section-label">PURCHASE ACTIVITY</span>
+              <h4>Order Status Breakdown</h4>
+              <p>Order count and total amount for each status.</p>
+            </div>
+
+            <div class="order-status-grid">
+
+              @for (item of orderStatusItems; track item.key) {
+                <div
+                  class="order-status-card"
+                  [class.status-pending]="item.key === 'pending'"
+                  [class.status-confirmed]="item.key === 'confirmed'"
+                  [class.status-processing]="item.key === 'processing'"
+                  [class.status-shipped]="item.key === 'shipped'"
+                  [class.status-out]="item.key === 'outForDelivery'"
+                  [class.status-delivered]="item.key === 'delivered'"
+                  [class.status-cancelled]="item.key === 'cancelled'"
+                  [class.status-rejected]="item.key === 'rejected'">
+
+                  <div class="status-card-top">
+                    <span class="status-card-dot"></span>
+                    <span>{{ item.label }}</span>
+                  </div>
+
+                  <strong class="status-card-amount">
+                    {{ customer.statusSummary[item.key].amount | currency:'INR':'symbol':'1.0-2':'en-IN' }}
+                  </strong>
+
+                  <span class="status-card-count">
+                    {{ customer.statusSummary[item.key].orders }}
+                    {{ customer.statusSummary[item.key].orders === 1 ? 'Order' : 'Orders' }}
+                  </span>
+
+                </div>
+              }
+
+            </div>
+
+            <div class="order-total-row">
+              <div>
+                <span>Total Orders</span>
+                <strong>{{ customer.totalOrders }}</strong>
+              </div>
+
+              <div>
+                <span>Total Order Amount</span>
+                <strong>
+                  {{ customer.totalAmount | currency:'INR':'symbol':'1.0-2':'en-IN' }}
+                </strong>
+              </div>
             </div>
 
           </section>
@@ -368,10 +439,8 @@
           <section class="modal-content-section">
 
             <div class="modal-section-heading">
-              <div>
-                <span class="modal-section-label">PERSONAL INFORMATION</span>
-                <h4>Customer Details</h4>
-              </div>
+              <span class="modal-section-label">PERSONAL INFORMATION</span>
+              <h4>Customer Details</h4>
             </div>
 
             <div class="customer-info-grid">
@@ -432,11 +501,9 @@
           <section class="modal-content-section">
 
             <div class="modal-section-heading">
-              <div>
-                <span class="modal-section-label">DELIVERY INFORMATION</span>
-                <h4>Delivery Address</h4>
-                <p>Customer delivery contact and address information.</p>
-              </div>
+              <span class="modal-section-label">DELIVERY INFORMATION</span>
+              <h4>Delivery Address</h4>
+              <p>Customer delivery contact and address information.</p>
             </div>
 
             <div class="customer-info-grid">
@@ -475,9 +542,7 @@
                 <span class="info-icon">⌖</span>
                 <div>
                   <span>Full Address</span>
-                  <strong class="address-text">
-                    {{ customer.address || '-' }}
-                  </strong>
+                  <strong>{{ customer.address || '-' }}</strong>
                 </div>
               </div>
 
@@ -511,7 +576,7 @@
             type="button"
             class="modal-close-btn"
             (click)="closeDetails()">
-            Close
+            Close Profile
           </button>
         </footer>
 

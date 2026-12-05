@@ -131,20 +131,43 @@ export class Products {
     });
   });
 
-  // Filter products by multiple selected categories.
- filteredProducts = computed<ProductGroup[]>(() => {
-  const selected = this.selectedCategories();
+  // Stock priority: In Stock → Limited Stock → Out of Stock.
+  getStockPriority(product: Product): number {
+    const stock = this.getAvailableQuantity(product);
 
-  if (selected.includes('All Products')) {
-    return this.groupedProducts();
+    if (stock > 5) {
+      return 1;
+    }
+
+    if (stock > 0) {
+      return 2;
+    }
+
+    return 3;
   }
 
-  return this.groupedProducts()
-    .filter(group => selected.includes(group.category))
-    .sort((a, b) =>
-      selected.indexOf(a.category) - selected.indexOf(b.category)
-    );
-});
+  // Filter categories and sort stock for all products.
+  filteredProducts = computed<ProductGroup[]>(() => {
+    const selected = this.selectedCategories();
+
+    let groups = this.groupedProducts();
+
+    if (!selected.includes('All Products')) {
+      groups = groups.filter(group =>
+        selected.includes(group.category)
+      );
+    }
+
+    return [...groups].sort((a, b) => {
+      const productA = this.getSelectedProduct(a);
+      const productB = this.getSelectedProduct(b);
+
+      return (
+        this.getStockPriority(productA) -
+        this.getStockPriority(productB)
+      );
+    });
+  });
 
   // Select or deselect categories.
   selectCategory(category: string): void {

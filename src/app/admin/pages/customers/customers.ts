@@ -9,6 +9,7 @@ import {
 
 import {
   DatePipe,
+  CurrencyPipe,
   isPlatformBrowser
 } from '@angular/common';
 
@@ -18,6 +19,25 @@ import {
   OrderService,
   RegisteredCustomersApiResponse
 } from '../../../core/services/order';
+
+type CustomerStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+
+type OrderStatusKey =
+  | 'pending'
+  | 'confirmed'
+  | 'processing'
+  | 'shipped'
+  | 'outForDelivery'
+  | 'delivered'
+  | 'cancelled'
+  | 'rejected';
+
+interface StatusAmount {
+  orders: number;
+  amount: number;
+}
+
+type CustomerStatusSummary = Record<OrderStatusKey, StatusAmount>;
 
 interface CustomerRecord {
   _id: string;
@@ -34,20 +54,21 @@ interface CustomerRecord {
   city: string;
   pincode: string;
   totalOrders: number;
+  totalAmount: number;
+  statusSummary: CustomerStatusSummary;
 }
-
-type CustomerStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
 
 @Component({
   selector: 'app-customers',
   standalone: true,
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, CurrencyPipe],
   templateUrl: './customers.html',
   styleUrl: './customers.scss'
 })
 export class Customers {
 
   customers = signal<CustomerRecord[]>([]);
+
   searchTerm = signal('');
   statusFilter = signal<CustomerStatusFilter>('ALL');
 
@@ -61,7 +82,35 @@ export class Customers {
 
   private readonly isBrowser: boolean;
 
+  readonly orderStatusItems: {
+    key: OrderStatusKey;
+    label: string;
+  }[] = [
+    { key: 'pending', label: 'Pending' },
+    { key: 'confirmed', label: 'Confirmed' },
+    { key: 'processing', label: 'Processing' },
+    { key: 'shipped', label: 'Shipped' },
+    { key: 'outForDelivery', label: 'Out for Delivery' },
+    { key: 'delivered', label: 'Delivered' },
+    { key: 'cancelled', label: 'Cancelled' },
+    { key: 'rejected', label: 'Rejected' }
+  ];
+
   totalCustomers = computed(() => this.customers().length);
+
+  totalCustomerOrders = computed(() =>
+    this.customers().reduce(
+      (total, customer) => total + customer.totalOrders,
+      0
+    )
+  );
+
+  totalCustomerAmount = computed(() =>
+    this.customers().reduce(
+      (total, customer) => total + customer.totalAmount,
+      0
+    )
+  );
 
   filteredCustomers = computed(() => {
     const search = this.searchTerm().trim().toLowerCase();
@@ -88,7 +137,10 @@ export class Customers {
   );
 
   pageNumbers = computed(() =>
-    Array.from({ length: this.totalPages() }, (_, index) => index + 1)
+    Array.from(
+      { length: this.totalPages() },
+      (_, index) => index + 1
+    )
   );
 
   paginatedCustomers = computed(() => {
@@ -124,6 +176,19 @@ export class Customers {
     }
   }
 
+  private getEmptyStatusSummary(): CustomerStatusSummary {
+    return {
+      pending: { orders: 0, amount: 0 },
+      confirmed: { orders: 0, amount: 0 },
+      processing: { orders: 0, amount: 0 },
+      shipped: { orders: 0, amount: 0 },
+      outForDelivery: { orders: 0, amount: 0 },
+      delivered: { orders: 0, amount: 0 },
+      cancelled: { orders: 0, amount: 0 },
+      rejected: { orders: 0, amount: 0 }
+    };
+  }
+
   loadCustomers(): void {
     if (!this.isBrowser) return;
 
@@ -133,30 +198,89 @@ export class Customers {
 
     this.orderService.getRegisteredCustomers().subscribe({
       next: (response: RegisteredCustomersApiResponse) => {
+
         const customerRecords: CustomerRecord[] =
-          (response.customers || []).map(customer => ({
-            _id: customer._id,
-            uniqueUserId: customer.uniqueUserId || '',
-            name: customer.name || '',
-            mobile: customer.mobile || customer.phone || '',
-            email: customer.email || '',
-            status: customer.status || 'ACTIVE',
-            createdAt: customer.createdAt,
-            deliveryPersonName: customer.deliveryPersonName || '',
-            deliveryPhone: customer.deliveryPhone || '',
-            deliveryPersonEmail: customer.deliveryPersonEmail || '',
-            address: customer.address || '',
-            city: customer.city || '',
-            pincode: customer.pincode || '',
-            totalOrders: Number(customer.totalOrders || 0)
-          }));
+          (response.customers || []).map(customer => {
+
+            // Supports the new totalAmount and statusSummary API fields.
+            const apiCustomer = customer as any;
+
+            const emptySummary = this.getEmptyStatusSummary();
+            const apiSummary = apiCustomer.statusSummary || {};
+
+            const statusSummary: CustomerStatusSummary = {
+              pending: {
+                ...emptySummary.pending,
+                ...(apiSummary.pending || {})
+              },
+              confirmed: {
+                ...emptySummary.confirmed,
+                ...(apiSummary.confirmed || {})
+              },
+              processing: {
+                ...emptySummary.processing,
+                ...(apiSummary.processing || {})
+              },
+              shipped: {
+                ...emptySummary.shipped,
+                ...(apiSummary.shipped || {})
+              },
+              outForDelivery: {
+                ...emptySummary.outForDelivery,
+                ...(apiSummary.outForDelivery || {})
+              },
+              delivered: {
+                ...emptySummary.delivered,
+                ...(apiSummary.delivered || {})
+              },
+              cancelled: {
+                ...emptySummary.cancelled,
+                ...(apiSummary.cancelled || {})
+              },
+              rejected: {
+                ...emptySummary.rejected,
+                ...(apiSummary.rejected || {})
+              }
+            };
+
+            return {
+              _id: customer._id,
+              uniqueUserId: customer.uniqueUserId || '',
+              name: customer.name || '',
+              mobile: customer.mobile || customer.phone || '',
+              email: customer.email || '',
+              status: customer.status || 'ACTIVE',
+              createdAt: customer.createdAt,
+
+              deliveryPersonName:
+                customer.deliveryPersonName || '',
+
+              deliveryPhone:
+                customer.deliveryPhone || '',
+
+              deliveryPersonEmail:
+                customer.deliveryPersonEmail || '',
+
+              address: customer.address || '',
+              city: customer.city || '',
+              pincode: customer.pincode || '',
+
+              totalOrders: Number(apiCustomer.totalOrders || 0),
+              totalAmount: Number(apiCustomer.totalAmount || 0),
+
+              statusSummary
+            };
+          });
 
         this.customers.set(customerRecords);
         this.isLoading.set(false);
       },
 
       error: (error) => {
-        console.error('Error loading registered customers:', error);
+        console.error(
+          'Error loading registered customers:',
+          error
+        );
 
         this.errorMessage.set(
           error.error?.message ||
@@ -179,6 +303,7 @@ export class Customers {
 
   goToPage(page: number): void {
     if (page < 1 || page > this.totalPages()) return;
+
     this.currentPage.set(page);
   }
 

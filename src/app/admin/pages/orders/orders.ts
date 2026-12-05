@@ -47,7 +47,7 @@ export class Orders {
     const status = this.selectedStatus();
 
     return this.orders().filter(order => {
-
+      console.log('Filtering order:', order, );
       const matchesSearch =
         order.orderId.toLowerCase().includes(search) ||
         order.customer.name.toLowerCase().includes(search) ||
@@ -59,6 +59,16 @@ export class Orders {
         status === 'All' || order.status === status;
 
       return matchesSearch && matchesStatus;
+    }).sort((a, b) => {
+      if (a.status === 'Cancelled' && b.status !== 'Cancelled') {
+        return 1;
+      }
+
+      if (a.status !== 'Cancelled' && b.status === 'Cancelled') {
+        return -1;
+      }
+
+      return 0;
     });
   });
 
@@ -87,15 +97,15 @@ export class Orders {
     ).length
   );
 
-totalOrderValue = computed(() =>
-  this.orders()
-    .filter(order => order.status !== 'Cancelled')
-    .reduce(
-      (total, order) =>
-        total + Number(order.subtotal || 0) + Number(order.handlingCharge || 0),
-      0
-    )
-);
+  totalOrderValue = computed(() =>
+    this.orders()
+      .filter(order => order.status !== 'Cancelled')
+      .reduce(
+        (total, order) =>
+          total + Number(order.subtotal || 0) + Number(order.handlingCharge || 0),
+        0
+      )
+  );
   // ===============================
   // CONSTRUCTOR
   // ===============================

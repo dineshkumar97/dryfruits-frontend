@@ -11,11 +11,9 @@ import { environment } from '../../../environments/environment';
 // =====================================
 
 export interface ProductInformation {
-  // Common details from Store Settings
   manufacturerName?: string;
   manufacturerAddress?: string;
 
-  // Product-specific details from Product Master
   countryOfOrigin: string;
   ingredients: string;
   allergenInformation: string;
@@ -48,7 +46,6 @@ export interface BulkPurchase {
   createdAt?: string;
   availableGrams?: any;
   invoiceNumber?: string;
-
 }
 
 export interface CreateBulkPurchaseRequest {
@@ -61,7 +58,6 @@ export interface CreateBulkPurchaseRequest {
   notes?: string;
   invoiceNumber?: string;
 }
-
 
 export interface CreateMultipleBulkPurchaseRequest {
   invoiceNumber?: string;
@@ -76,7 +72,6 @@ export interface CreateMultipleBulkPurchaseRequest {
     totalPurchaseCost: number;
   }[];
 }
-
 
 export interface BulkPurchaseResponse {
   message: string;
@@ -295,18 +290,63 @@ export interface PackagedInventory {
   status: 'IN_STOCK' | 'OUT_OF_STOCK';
   productInventoryDetails?: any;
   totalAvailableGrams?: any;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface InventoryResponse {
   message: string;
+
   summary: {
     totalProducts: number;
     totalPacks: number;
     totalAvailablePacks: number;
     totalBatches: number;
-    totalAvailableGrams: null;
+    totalAvailableGrams: number;
   };
+
   data: PackagedInventory[];
+}
+
+// =====================================
+// PACKING MANAGEMENT COMBINED RESPONSE
+// =====================================
+
+export interface PackingManagementDataResponse {
+  message: string;
+
+  products: Product[];
+
+  rawStock: BulkStockItem[];
+
+  rawStockSummary: BulkStockResponse['summary'];
+
+  packedInventory: PackagedInventory[];
+
+  inventorySummary: InventoryResponse['summary'];
+
+  packingHistory: PackagingBatch[];
+
+  reportSummary: PackagingHistoryResponse['summary'];
+}
+
+// Raw API response before frontend product mapping
+interface PackingManagementApiResponse {
+  message: string;
+
+  products: ProductApiItem[];
+
+  rawStock: BulkStockItem[];
+
+  rawStockSummary: BulkStockResponse['summary'];
+
+  packedInventory: PackagedInventory[];
+
+  inventorySummary: InventoryResponse['summary'];
+
+  packingHistory: PackagingBatch[];
+
+  reportSummary: PackagingHistoryResponse['summary'];
 }
 
 // =====================================
@@ -353,32 +393,31 @@ export class ProductService {
   // MAP MONGODB PRODUCT TO FRONTEND
   // =====================================
 
-private mapProduct(product: ProductApiItem): Product {
-  return {
-    id: Number.parseInt(product._id.slice(-8), 16),
-    mongoId: product._id,
+  private mapProduct(product: ProductApiItem): Product {
 
-    name: product.name,
-    category: product.category,
-    weight: product.weight,
+    return {
+      id: Number.parseInt(product._id.slice(-8), 16),
+      mongoId: product._id,
 
-    price: product.price,
-    purchaseCost: Number(product.purchaseCost ?? 0),
-    oldPrice: product.oldPrice,
+      name: product.name,
+      category: product.category,
+      weight: product.weight,
 
-    image: product.image || '',
-    description: product.description || '',
+      price: product.price,
+      purchaseCost: Number(product.purchaseCost ?? 0),
+      oldPrice: product.oldPrice,
 
-    stock: Number(product.stock) || 0,
-    active: product.active,
+      image: product.image || '',
+      description: product.description || '',
 
-    totalAvailableGrams: product.totalAvailableGrams,
+      stock: Number(product.stock) || 0,
+      active: product.active,
 
-    // Product-specific information from Product Master
-    // Manufacturer details are appended by the backend from Store Settings
-    productInformation: product.productInformation
-  };
-}
+      totalAvailableGrams: product.totalAvailableGrams,
+
+      productInformation: product.productInformation
+    };
+  }
 
   // =====================================
   // UPDATE IN-MEMORY CACHE
@@ -601,6 +640,7 @@ private mapProduct(product: ProductApiItem): Product {
 
   // =====================================
   // CREATE PACKAGING
+  // EXISTING API - UNCHANGED
   // =====================================
 
   createPackaging(
@@ -622,6 +662,7 @@ private mapProduct(product: ProductApiItem): Product {
 
   // =====================================
   // GET PACKAGING HISTORY
+  // EXISTING API - UNCHANGED
   // =====================================
 
   getPackagingHistory(): Observable<PackagingHistoryResponse> {
@@ -636,6 +677,7 @@ private mapProduct(product: ProductApiItem): Product {
 
   // =====================================
   // GET RAW BULK STOCK
+  // EXISTING API - UNCHANGED
   // =====================================
 
   getBulkStock(): Observable<BulkStockResponse> {
@@ -744,7 +786,50 @@ private mapProduct(product: ProductApiItem): Product {
   }
 
   // =====================================
-  // GET INVENTORY
+  // UPDATE PACKAGED STOCK
+  // EXISTING API - UNCHANGED
+  // =====================================
+
+  updatePackagedStock(
+    productId: string,
+    stock: number
+  ) {
+
+    return this.http.patch(
+      `${environment.apiUrl}/inventory/${productId}/packaged-stock`,
+      { stock },
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
+  // =====================================
+  // CREATE MULTIPLE BULK PURCHASES
+  // =====================================
+
+  createMultipleBulkPurchases(
+    purchase: CreateMultipleBulkPurchaseRequest
+  ): Observable<{
+    message: string;
+    data?: unknown;
+  }> {
+
+    return this.http.post<{
+      message: string;
+      data?: unknown;
+    }>(
+      `${environment.apiUrl}/bulk-purchase/multiple`,
+      purchase,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
+  // =====================================
+  // GET CURRENT PACKAGED INVENTORY
+  // EXISTING API - UNCHANGED
   // =====================================
 
   getInventory(): Observable<InventoryResponse> {
@@ -758,38 +843,109 @@ private mapProduct(product: ProductApiItem): Product {
   }
 
   // =====================================
-  // UPDATE PACKAGED STOCK
+  // GET PACKING MANAGEMENT DATA
+  // SINGLE API REQUEST
   // =====================================
 
-  updatePackagedStock(productId: string, stock: number) {
+  getPackingManagementData(
+    fromDate: string,
+    toDate: string
+  ): Observable<PackingManagementDataResponse> {
 
-    return this.http.patch(
-      `${environment.apiUrl}/inventory/${productId}/packaged-stock`,
-      { stock },
+    const params: Record<string, string> = {
+      fromDate,
+      toDate,
+      timezoneOffset: String(
+        new Date().getTimezoneOffset()
+      )
+    };
+
+    return this.http.get<PackingManagementApiResponse>(
+      `${environment.apiUrl}/inventory/packing-management`,
       {
-        headers: this.getHeaders()
+        headers: this.getHeaders(),
+        params
       }
+    ).pipe(
+
+      // Map backend product objects using existing mapper
+      map(response => {
+
+        const mappedProducts = (response.products || []).map(
+          product => this.mapProduct(product)
+        );
+
+        return {
+          message: response.message,
+
+          products: mappedProducts,
+
+          rawStock: response.rawStock || [],
+
+          rawStockSummary: response.rawStockSummary || {
+            totalProducts: 0,
+            totalAvailableGrams: 0,
+            totalAvailableKg: 0,
+            totalStockValue: 0
+          },
+
+          packedInventory: response.packedInventory || [],
+
+          inventorySummary: response.inventorySummary || {
+            totalProducts: 0,
+            totalPacks: 0,
+            totalAvailablePacks: 0,
+            totalBatches: 0,
+            totalAvailableGrams: 0
+          },
+
+          packingHistory: response.packingHistory || [],
+
+          reportSummary: response.reportSummary || {
+            totalBatches: 0,
+            totalPacks: 0,
+            totalGramsUsed: 0,
+            totalPackagingCost: 0
+          }
+        };
+      }),
+
+      // Keep existing product cache behavior
+      tap(response => {
+        this.updateCache(response.products);
+      })
     );
   }
 
+  // =====================================
+  // GET FILTERED PACKAGING HISTORY
+  // EXISTING API - PRESERVED FOR OTHER PAGES
+  // =====================================
 
+  getPackagingHistoryFiltered(
+    fromDate?: string,
+    toDate?: string
+  ): Observable<PackagingHistoryResponse> {
 
-createMultipleBulkPurchases(
-  purchase: CreateMultipleBulkPurchaseRequest
-): Observable<{
-  message: string;
-  data?: unknown;
-}> {
-  return this.http.post<{
-    message: string;
-    data?: unknown;
-  }>(
-    `${environment.apiUrl}/bulk-purchase/multiple`,
-    purchase,
-    {
-      headers: this.getHeaders()
+    const params: Record<string, string> = {};
+
+    if (fromDate && toDate) {
+
+      params['fromDate'] = fromDate;
+      params['toDate'] = toDate;
+
+      params['timezoneOffset'] = String(
+        new Date().getTimezoneOffset()
+      );
     }
-  );
-}
+
+    return this.http.get<PackagingHistoryResponse>(
+      `${environment.apiUrl}/inventory/packaging`,
+      {
+        headers: this.getHeaders(),
+        params
+      }
+    );
+  }
 
 }
