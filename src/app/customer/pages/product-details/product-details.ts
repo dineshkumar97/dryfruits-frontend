@@ -1,7 +1,14 @@
 
-import { Component, signal } from '@angular/core';
+import {
+  Component,
+  signal,
+  Inject,
+  DOCUMENT
+} from '@angular/core';
+
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
+import { Title, Meta } from '@angular/platform-browser';
 
 import {
   Product,
@@ -36,6 +43,11 @@ export class ProductDetails {
 
   storeName = signal('RATA SREE');
 
+  private readonly websiteUrl =
+    'https://www.ratasreenutrix.com';
+
+  private productRouteId: string | null = null;
+
   // =====================================
   // CONSTRUCTOR
   // =====================================
@@ -46,7 +58,10 @@ export class ProductDetails {
     private productService: ProductService,
     private cartService: CartService,
     private toastService: Toast,
-    private storeSettingsService: StoreSettingsService
+    private storeSettingsService: StoreSettingsService,
+    private titleService: Title,
+    private metaService: Meta,
+    @Inject(DOCUMENT) private document: Document
   ) {
 
     this.loadProduct();
@@ -62,6 +77,8 @@ export class ProductDetails {
 
     const productId =
       this.route.snapshot.paramMap.get('id');
+
+    this.productRouteId = productId;
 
     if (!productId) {
 
@@ -81,9 +98,12 @@ export class ProductDetails {
 
         this.product.set(selectedProduct ?? null);
 
-        // Restore existing cart quantity
         if (selectedProduct) {
 
+          // Update SEO after product is loaded.
+          this.updateProductSeo(selectedProduct);
+
+          // Restore existing cart quantity.
           const existingItem =
             this.cartService.getCartItems().find(cartItem =>
               cartItem.productId === selectedProduct.id &&
@@ -116,6 +136,205 @@ export class ProductDetails {
       }
 
     });
+  }
+
+  // =====================================
+  // PRODUCT SEO
+  // =====================================
+
+  private updateProductSeo(product: Product): void {
+
+    const productName = product.name;
+
+    const productWeight = product.weight;
+
+    const productTitle =
+      `Buy ${productName} ${productWeight} Online | RATASREE NUTRIX`;
+
+  const productDescription = product.description?.trim()
+  ? `${product.description.trim()} Shop online at RATASREE NUTRIX.`
+  : `Buy ${productName} ${productWeight} online at RATASREE NUTRIX. Explore premium quality dry fruits at great prices.`;
+    const description = productDescription.slice(0, 160);
+
+    const productUrl =
+      `${this.websiteUrl}/product-details/${encodeURIComponent(
+        this.productRouteId || String(product.mongoId || product.id)
+      )}`;
+
+    const productImage = product.image
+      ? new URL(product.image, this.websiteUrl).href
+      : `${this.websiteUrl}/favicon.ico`;
+
+    // Browser page title.
+    this.titleService.setTitle(productTitle);
+
+    // Meta description.
+    this.metaService.updateTag({
+      name: 'description',
+      content: description
+    });
+
+    // Open Graph tags.
+    this.metaService.updateTag({
+      property: 'og:title',
+      content: productTitle
+    });
+
+    this.metaService.updateTag({
+      property: 'og:description',
+      content: description
+    });
+
+    this.metaService.updateTag({
+      property: 'og:url',
+      content: productUrl
+    });
+
+    this.metaService.updateTag({
+      property: 'og:type',
+      content: 'product'
+    });
+
+    this.metaService.updateTag({
+      property: 'og:image',
+      content: productImage
+    });
+
+    this.metaService.updateTag({
+      property: 'og:site_name',
+      content: 'RATASREE NUTRIX'
+    });
+
+    // Twitter tags.
+    this.metaService.updateTag({
+      name: 'twitter:card',
+      content: 'summary_large_image'
+    });
+
+    this.metaService.updateTag({
+      name: 'twitter:title',
+      content: productTitle
+    });
+
+    this.metaService.updateTag({
+      name: 'twitter:description',
+      content: description
+    });
+
+    this.metaService.updateTag({
+      name: 'twitter:image',
+      content: productImage
+    });
+
+    // Canonical URL.
+    this.updateCanonicalUrl(productUrl);
+
+    // Google Product structured data.
+    this.updateProductSchema(
+      product,
+      productTitle,
+      description,
+      productUrl,
+      productImage
+    );
+  }
+
+  // =====================================
+  // CANONICAL URL
+  // =====================================
+
+  private updateCanonicalUrl(url: string): void {
+
+    let canonical = this.document.querySelector(
+      'link[rel="canonical"]'
+    ) as HTMLLinkElement | null;
+
+    if (!canonical) {
+
+      canonical = this.document.createElement('link');
+
+      canonical.setAttribute('rel', 'canonical');
+
+      this.document.head.appendChild(canonical);
+    }
+
+    canonical.href = url;
+  }
+
+  // =====================================
+  // PRODUCT JSON-LD SCHEMA
+  // =====================================
+
+  private updateProductSchema(
+    product: Product,
+    productTitle: string,
+    description: string,
+    productUrl: string,
+    productImage: string
+  ): void {
+
+    const schema = {
+      '@context': 'https://schema.org/',
+      '@type': 'Product',
+
+      name: `${product.name} ${product.weight}`,
+
+      description: description,
+
+      image: [
+        productImage
+      ],
+
+      sku: String(product.mongoId || product.id),
+
+      category: product.category,
+
+      brand: {
+        '@type': 'Brand',
+        name: 'RATASREE NUTRIX'
+      },
+
+      offers: {
+        '@type': 'Offer',
+
+        url: productUrl,
+
+        priceCurrency: 'INR',
+
+        price: Number(product.price).toFixed(2),
+
+        availability: this.getAvailableQuantityFor(product) > 0
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock',
+
+        itemCondition: 'https://schema.org/NewCondition'
+      }
+    };
+
+    let schemaScript = this.document.getElementById(
+      'product-jsonld'
+    ) as HTMLScriptElement | null;
+
+    if (!schemaScript) {
+
+      schemaScript = this.document.createElement('script');
+
+      schemaScript.id = 'product-jsonld';
+
+      schemaScript.type = 'application/ld+json';
+
+      this.document.head.appendChild(schemaScript);
+    }
+
+    schemaScript.textContent = JSON.stringify(schema);
+  }
+
+  private getAvailableQuantityFor(product: Product): number {
+
+    return Math.max(
+      0,
+      Number(product.stock) || 0
+    );
   }
 
   // =====================================

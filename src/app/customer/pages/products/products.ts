@@ -1,5 +1,5 @@
 
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, DOCUMENT, Inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
@@ -8,7 +8,7 @@ import { CategoryService } from '../../../core/services/category';
 import { Cart as CartService } from '../../../core/services/cart';
 import { Toast } from '../../../core/services/toast';
 import { Wishlist } from '../../../core/services/wishlist';
-
+import { Title, Meta } from '@angular/platform-browser';
 interface ProductGroup {
   key: string;
   name: string;
@@ -40,11 +40,76 @@ export class Products {
     private categoryService: CategoryService,
     private cartService: CartService,
     private toastService: Toast,
-    private wishlistService: Wishlist
+    private wishlistService: Wishlist,
+  private titleService: Title,
+    private metaService: Meta,
+    @Inject(DOCUMENT) private document: Document
   ) {
     this.loadProducts();
+     this.updateSeo();
   }
 
+  private updateSeo(): void {
+  const selected = this.selectedCategories();
+
+  const categoryName = selected.includes('All Products')
+    ? ''
+    : selected.join(', ');
+
+  const pageTitle = categoryName
+    ? `Buy ${categoryName} Online | RATASREE NUTRIX`
+    : 'Premium Dry Fruits Online | RATASREE NUTRIX';
+
+  const description = categoryName
+    ? `Explore premium ${categoryName} at RATASREE NUTRIX. Discover quality dry fruits, multiple pack sizes and convenient online shopping.`
+    : 'Shop premium almonds, cashews, pistachios, dates, raisins and walnuts online at RATASREE NUTRIX. Explore quality dry fruits at great prices.';
+
+  const canonicalUrl = 'https://www.ratasreenutrix.com/products';
+
+  this.titleService.setTitle(pageTitle);
+
+  this.metaService.updateTag({
+    name: 'description',
+    content: description
+  });
+
+  this.metaService.updateTag({
+    property: 'og:title',
+    content: pageTitle
+  });
+
+  this.metaService.updateTag({
+    property: 'og:description',
+    content: description
+  });
+
+  this.metaService.updateTag({
+    property: 'og:url',
+    content: canonicalUrl
+  });
+
+  this.metaService.updateTag({
+    property: 'og:type',
+    content: 'website'
+  });
+
+  this.metaService.updateTag({
+    name: 'twitter:card',
+    content: 'summary'
+  });
+
+  let canonical = this.document.querySelector(
+    'link[rel="canonical"]'
+  ) as HTMLLinkElement | null;
+
+  if (!canonical) {
+    canonical = this.document.createElement('link');
+    canonical.setAttribute('rel', 'canonical');
+    this.document.head.appendChild(canonical);
+  }
+
+  canonical.href = canonicalUrl;
+}
   // Available categories.
   get categories(): string[] {
     return [
@@ -170,26 +235,28 @@ export class Products {
   });
 
   // Select or deselect categories.
-  selectCategory(category: string): void {
-    if (category === 'All Products') {
-      this.selectedCategories.set(['All Products']);
-      return;
-    }
-
-    const current = this.selectedCategories()
-      .filter(item => item !== 'All Products');
-
-    if (current.includes(category)) {
-      const updated = current.filter(item => item !== category);
-
-      this.selectedCategories.set(
-        updated.length ? updated : ['All Products']
-      );
-    } else {
-      this.selectedCategories.set([...current, category]);
-    }
+ selectCategory(category: string): void {
+  if (category === 'All Products') {
+    this.selectedCategories.set(['All Products']);
+    this.updateSeo();
+    return;
   }
 
+  const current = this.selectedCategories()
+    .filter(item => item !== 'All Products');
+
+  if (current.includes(category)) {
+    const updated = current.filter(item => item !== category);
+
+    this.selectedCategories.set(
+      updated.length ? updated : ['All Products']
+    );
+  } else {
+    this.selectedCategories.set([...current, category]);
+  }
+
+  this.updateSeo();
+}
   // Get the currently selected weight variant.
   getSelectedProduct(group: ProductGroup): Product {
     const selectedId = this.selectedVariants[group.key];
