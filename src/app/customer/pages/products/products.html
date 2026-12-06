@@ -1,182 +1,190 @@
 <section class="products-page">
-
-  <div class="products-banner">
-    <span>EXPLORE RATA SREE COLLECTION</span>
-    <h1>Our Premium Products</h1>
-    <p>Discover nature's finest dry fruits and healthy treats.</p>
-  </div>
-
   <div class="container">
+    <header class="orders-header">
+      <div>
+        <span class="brand-label">RATA SREE · Products</span>
+      <h1>Our Premium Products</h1>
+      <p>Discover nature's finest dry fruits and healthy treats.</p>
+      </div>
 
-    <div class="category-filter">
-      @for (category of categories; track category) {
-      <button type="button" [class.active]="selectedCategories().includes(category)" (click)="selectCategory(category)">
-        {{ category }}
-      </button>
-      }
-    </div>
+      <div class="header-icon">
+        <span>✦</span>
+      </div>
+    </header>
+   
+    <div class="container">
 
-    <div class="products-heading">
-      <!-- <h2>
+      <div class="category-filter">
+        @for (category of categories; track category) {
+        <button type="button" [class.active]="selectedCategories().includes(category)"
+          (click)="selectCategory(category)">
+          {{ category }}
+        </button>
+        }
+      </div>
+
+      <div class="products-heading">
+        <!-- <h2>
         {{ selectedCategories().includes('All Products')
         ? 'All Products'
         : selectedCategories().join(', ') }}
       </h2> -->
 
-      <span>{{ filteredProducts().length }} Products</span>
-    </div>
+        <span>{{ filteredProducts().length }} Products</span>
+      </div>
 
-    <div class="product-grid">
+      <div class="product-grid">
 
-      @for (group of filteredProducts(); track group.key) {
+        @for (group of filteredProducts(); track group.key) {
 
-      @let product = getSelectedProduct(group);
-      @let available = getAvailableQuantity(product);
-      @let quantity = getQuantity(product);
+        @let product = getSelectedProduct(group);
+        @let available = getAvailableQuantity(product);
+        @let quantity = getQuantity(product);
 
-      <div class="product-card">
+        <div class="product-card">
 
-        <div class="product-image" [routerLink]="['/product-details', product.mongoId]">
+          <div class="product-image" [routerLink]="['/product-details', product.mongoId]">
 
-          <img [src]="product.image" [alt]="product.name">
+            <img [src]="product.image" [alt]="product.name">
 
-          <span class="discount">Special Price</span>
+            <span class="discount">Special Price</span>
 
-          <button type="button" class="wishlist-btn" [class.active]="isWishlisted(product.id)"
-            (click)="toggleWishlist(product.id, $event)">
-            {{ isWishlisted(product.id) ? '♥' : '♡' }}
-          </button>
+            <button type="button" class="wishlist-btn" [class.active]="isWishlisted(product.id)"
+              (click)="toggleWishlist(product.id, $event)">
+              {{ isWishlisted(product.id) ? '♥' : '♡' }}
+            </button>
 
-        </div>
+          </div>
 
-        <div class="product-info">
+          <div class="product-info">
 
-          <h3>{{ group.name }}</h3>
+            <h3>{{ group.name }}</h3>
 
-          <!-- <p class="product-description">
+            <!-- <p class="product-description">
               {{ product.description }}
             </p> -->
 
-          <!-- Weight selection -->
-          <div class="weight-section">
+            <!-- Weight selection -->
+            <div class="weight-section">
 
-            <h4>Choose Pack Size</h4>
+              <h4>Choose Pack Size</h4>
 
-            <div class="weight-options">
+              <div class="weight-options">
 
-              @for (variant of group.variants; track variant.id) {
+                @for (variant of group.variants; track variant.id) {
 
-              <button type="button" class="weight-btn" [class.active]="product.id === variant.id"
-                [disabled]="getAvailableQuantity(variant) <= 0" (click)="selectWeight(group, variant)">
+                <button type="button" class="weight-btn" [class.active]="product.id === variant.id"
+                  [disabled]="getAvailableQuantity(variant) <= 0" (click)="selectWeight(group, variant)">
 
-                {{ variant.weight }}
+                  {{ variant.weight }}
 
-              </button>
+                </button>
+
+                }
+
+              </div>
+            </div>
+
+            <!-- Stock -->
+            <div class="stock-information">
+
+              <span class="stock-status" [class.in-stock]="available > 5"
+                [class.low-stock]="available > 0 && available <= 5" [class.out-of-stock]="available === 0">
+
+                <span class="stock-dot"></span>
+
+                {{ getStockStatus(product) }}
+
+                @if (available > 0) {
+                {{ available }}
+                }
+
+              </span>
+
+            </div>
+
+            <!-- Price -->
+            <div class="product-price">
+
+              <strong>
+                ₹{{ product.price | number:'1.0-2' }}
+              </strong>
+
+              @if (product.oldPrice > product.price) {
+
+              <del>
+                ₹{{ product.oldPrice | number:'1.0-2' }}
+              </del>
+
+              <span class="discount">
+                {{ getDiscountPercentage(product) }}% OFF
+              </span>
+
+              }
+              @if (getSavings(product) > 0) {
+
+              <small class="savings">
+                You save ₹{{ getSavings(product) | number:'1.0-2' }}
+              </small>
 
               }
 
             </div>
-          </div>
 
-          <!-- Stock -->
-          <div class="stock-information">
+            <!-- Quantity -->
+            <div class="quantity-section">
 
-            <span class="stock-status" [class.in-stock]="available > 5"
-              [class.low-stock]="available > 0 && available <= 5" [class.out-of-stock]="available === 0">
+              <span>Quantity</span>
 
-              <span class="stock-dot"></span>
+              <div class="quantity-control">
 
-              {{ getStockStatus(product) }}
+                <button type="button" (click)="decreaseQuantity(product)" [disabled]="quantity <= 1">
+                  −
+                </button>
 
-              @if (available > 0) {
-              {{ available }}
-              }
+                <span>{{ quantity }}</span>
 
-            </span>
+                <button type="button" (click)="increaseQuantity(product)" [disabled]="quantity >= available">
+                  +
+                </button>
 
-          </div>
-
-          <!-- Price -->
-          <div class="product-price">
-
-            <strong>
-              ₹{{ product.price | number:'1.0-2' }}
-            </strong>
-
-            @if (product.oldPrice > product.price) {
-
-            <del>
-              ₹{{ product.oldPrice | number:'1.0-2' }}
-            </del>
-
-            <span class="discount">
-              {{ getDiscountPercentage(product) }}% OFF
-            </span>
-
-            }
-            @if (getSavings(product) > 0) {
-
-            <small class="savings">
-              You save ₹{{ getSavings(product) | number:'1.0-2' }}
-            </small>
-
-            }
-
-          </div>
-
-          <!-- Quantity -->
-          <div class="quantity-section">
-
-            <span>Quantity</span>
-
-            <div class="quantity-control">
-
-              <button type="button" (click)="decreaseQuantity(product)" [disabled]="quantity <= 1">
-                −
-              </button>
-
-              <span>{{ quantity }}</span>
-
-              <button type="button" (click)="increaseQuantity(product)" [disabled]="quantity >= available">
-                +
-              </button>
+              </div>
 
             </div>
 
+            <!-- Total -->
+            <div class="total-price">
+
+              <span>Total</span>
+
+              <strong>
+                ₹{{ getTotalPrice(product) | number:'1.0-2' }}
+              </strong>
+
+            </div>
+
+
+
+            <!-- Add to Cart -->
+            <button type="button" class="add-cart-btn" [disabled]="available <= 0 || quantity > available"
+              (click)="addToCart(product)">
+
+              {{ available <= 0 ? 'Out of Stock' : 'Add to Cart' }} </button>
+
           </div>
-
-          <!-- Total -->
-          <div class="total-price">
-
-            <span>Total</span>
-
-            <strong>
-              ₹{{ getTotalPrice(product) | number:'1.0-2' }}
-            </strong>
-
-          </div>
-
-
-
-          <!-- Add to Cart -->
-          <button type="button" class="add-cart-btn" [disabled]="available <= 0 || quantity > available"
-            (click)="addToCart(product)">
-
-            {{ available <= 0 ? 'Out of Stock' : 'Add to Cart' }} </button>
 
         </div>
 
+        } @empty {
+
+        <div class="no-products">
+          <h3>No products found</h3>
+          <p>Please check another category.</p>
+        </div>
+
+        }
+
       </div>
-
-      } @empty {
-
-      <div class="no-products">
-        <h3>No products found</h3>
-        <p>Please check another category.</p>
-      </div>
-
-      }
-
     </div>
   </div>
 </section>

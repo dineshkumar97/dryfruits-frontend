@@ -1,12 +1,16 @@
 <section class="wishlist-page">
-
-  <div class="wishlist-banner">
-    <span>YOUR FAVOURITES</span>
-    <h1>My Wishlist</h1>
-    <p>Your favourite RATA SREE. products, saved in one place.</p>
-  </div>
-
   <div class="container">
+    <header class="orders-header">
+      <div>
+        <span class="brand-label">RATA SREE · YOUR FAVOURITES</span>
+        <h1>My Wishlist</h1>
+        <p>Your favourite RATA SREE. products, saved in one place.</p>
+      </div>
+
+      <div class="header-icon">
+        <span>✦</span>
+      </div>
+    </header>
 
     @if (wishlistProducts().length > 0) {
 
@@ -17,47 +21,47 @@
 
     <div class="wishlist-grid">
 
-  @for (product of wishlistProducts(); track product.id) {
+      @for (product of wishlistProducts(); track product.id) {
 
-    <div class="wishlist-card">
+      <div class="wishlist-card">
 
-      <div class="wishlist-image">
-        <img [src]="product.image" [alt]="product.name">
+        <div class="wishlist-image">
+          <img [src]="product.image" [alt]="product.name">
 
-        <button
-          type="button"
-          class="remove-btn"
-          (click)="removeFromWishlist(product.id)">
-          ♥
-        </button>
-      </div>
-
-      <div class="wishlist-info">
-
-        <span class="product-category">
-          {{ product.category }}
-        </span>
-
-        <h3>{{ product.name }}</h3>
-
-        <p>{{ product.weight }}</p>
-
-        <div class="product-price">
-          <strong>₹{{ product.price }}</strong>
-          <del>₹{{ product.oldPrice }}</del>
+          <button
+            type="button"
+            class="remove-btn"
+            (click)="removeFromWishlist(product.id)">
+            ♥
+          </button>
         </div>
 
-        <!-- Stock and Cart Actions -->
-        <div class="wishlist-actions">
+        <div class="wishlist-info">
 
-          @if (isOutOfStock(product)) {
+          <span class="product-category">
+            {{ product.category }}
+          </span>
+
+          <h3>{{ product.name }}</h3>
+
+          <p>{{ product.weight }}</p>
+
+          <div class="product-price">
+            <strong>₹{{ product.price }}</strong>
+            <del>₹{{ product.oldPrice }}</del>
+          </div>
+
+          <!-- Stock and Cart Actions -->
+          <div class="wishlist-actions">
+
+            @if (isOutOfStock(product)) {
 
             <div class="stock-status out-of-stock">
               <span class="stock-dot"></span>
               Out of Stock
             </div>
 
-          } @else {
+            } @else {
 
             <button
               type="button"
@@ -66,24 +70,24 @@
               Add to Cart
             </button>
 
-          }
+            }
 
-          <button
-            type="button"
-            class="remove-text-btn"
-            (click)="removeFromWishlist(product.id)">
-            Remove
-          </button>
+            <button
+              type="button"
+              class="remove-text-btn"
+              (click)="removeFromWishlist(product.id)">
+              Remove
+            </button>
+
+          </div>
 
         </div>
 
       </div>
 
+      }
+
     </div>
-
-  }
-
-</div>
     } @else {
 
     <div class="empty-wishlist">
@@ -103,5 +107,4 @@
     }
 
   </div>
-
 </section>

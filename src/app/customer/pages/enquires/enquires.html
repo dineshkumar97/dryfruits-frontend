@@ -1,21 +1,17 @@
 <section class="enquiries-page">
+  <div class="container">
+    <header class="orders-header">
+      <div>
+        <span class="brand-label">RATA SREE · MY ACCOUNT</span>
+        <h1>My Enquiries</h1>
+        <p>View your enquiries and replies from our support team.</p>
+      </div>
 
-  <!-- Page Header -->
-  <div class="page-header">
+      <div class="header-icon">
+        <span>✦</span>
+      </div>
+    </header>
 
-    <div>
-      <h1>My Enquiries</h1>
-      <p>View your enquiries and replies from our support team.</p>
-    </div>
-
-    <button type="button" class="refresh-btn" (click)="loadEnquiries()" [disabled]="isLoading">
-
-      <span>↻</span>
-      {{ isLoading ? 'Refreshing...' : 'Refresh' }}
-
-    </button>
-
-  </div>
 
   <!-- ================================= -->
   <!-- CONVERSATION VIEW -->
@@ -251,4 +247,5 @@
 
   }
 
+  </div>
 </section>

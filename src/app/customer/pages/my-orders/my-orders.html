@@ -10,10 +10,7 @@
     <button type="button" (click)="closeToast()">×</button>
   </div>
   }
-
-  <div class="orders-container">
-
-    <!-- PREMIUM HEADER -->
+  <div class="container">
     <header class="orders-header">
       <div>
         <span class="brand-label">RATA SREE · MY ACCOUNT</span>
@@ -122,53 +119,50 @@
 
         <!-- TRACKING -->
         <!-- ORDER TRACKING -->
-<div class="tracking-container">
+        <div class="tracking-container">
 
-  <div class="tracking-heading">
-    <h4>Order Tracking</h4>
+          <div class="tracking-heading">
+            <h4>Order Tracking</h4>
 
-    @if (order.status !== 'Cancelled') {
-      <span>{{ order.status }}</span>
-    }
-  </div>
+            @if (order.status !== 'Cancelled') {
+            <span>{{ order.status }}</span>
+            }
+          </div>
 
-  @if (order.status === 'Cancelled') {
+          @if (order.status === 'Cancelled') {
 
-    <div class="cancelled-tracking">
-      <span>×</span>
-      <div>
-        <strong>Order Cancelled</strong>
-        <p>This order has been cancelled.</p>
-      </div>
-    </div>
+          <div class="cancelled-tracking">
+            <span>×</span>
+            <div>
+              <strong>Order Cancelled</strong>
+              <p>This order has been cancelled.</p>
+            </div>
+          </div>
 
-  } @else {
+          } @else {
 
-    <div class="tracking-steps">
+          <div class="tracking-steps">
 
-      <div class="tracking-step"
-        [class.completed]="isStepCompleted(order.status, 1)">
-        <div class="step-circle">✓</div>
-        <small>Confirmed</small>
-      </div>
+            <div class="tracking-step" [class.completed]="isStepCompleted(order.status, 1)">
+              <div class="step-circle">✓</div>
+              <small>Confirmed</small>
+            </div>
 
-      <div class="tracking-step"
-        [class.completed]="isStepCompleted(order.status, 2)">
-        <div class="step-circle">✓</div>
-        <small>Shipped</small>
-      </div>
+            <div class="tracking-step" [class.completed]="isStepCompleted(order.status, 2)">
+              <div class="step-circle">✓</div>
+              <small>Shipped</small>
+            </div>
 
-      <div class="tracking-step"
-        [class.completed]="isStepCompleted(order.status, 3)">
-        <div class="step-circle">✓</div>
-        <small>Delivered</small>
-      </div>
+            <div class="tracking-step" [class.completed]="isStepCompleted(order.status, 3)">
+              <div class="step-circle">✓</div>
+              <small>Delivered</small>
+            </div>
 
-    </div>
+          </div>
 
-  }
+          }
 
-</div>
+        </div>
 
         <!-- ORDER FOOTER -->
         <div class="card-footer">
