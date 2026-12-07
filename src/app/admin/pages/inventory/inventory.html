@@ -5,7 +5,7 @@
     <div>
       <h1>Inventory Management</h1>
       <p>Manage products, raw materials, purchases and packaging.</p>
-      <p>Products loaded: {{ products().length }}</p>
+      <p>Products loaded: <span [appCountUp]="products().length" countDecimals="0"></span></p>
     </div>
 
     <div class="header-actions">
@@ -26,7 +26,7 @@
       <div class="summary-icon">📦</div>
       <div>
         <span>Total Products</span>
-        <h2>{{ totalProducts() }}</h2>
+        <h2 [appCountUp]="totalProducts()" countDecimals="0"></h2>
       </div>
     </div>
 
@@ -34,7 +34,7 @@
       <div class="summary-icon">🛍️</div>
       <div>
         <span>Total Packed Stock</span>
-        <h2>{{ totalStock() }}</h2>
+        <h2 [appCountUp]="totalStock()" countDecimals="0"></h2>
       </div>
     </div>
 
@@ -42,7 +42,7 @@
       <div class="summary-icon">⚠️</div>
       <div>
         <span>Low Stock</span>
-        <h2>{{ lowStockCount() }}</h2>
+        <h2 [appCountUp]="lowStockCount()" countDecimals="0"></h2>
       </div>
     </div>
 
@@ -50,7 +50,7 @@
       <div class="summary-icon">❌</div>
       <div>
         <span>Out of Stock</span>
-        <h2>{{ outOfStockCount() }}</h2>
+        <h2 [appCountUp]="outOfStockCount()" countDecimals="0"></h2>
       </div>
     </div>
 
@@ -58,7 +58,7 @@
       <div class="summary-icon">🛒</div>
       <div>
         <span>Sold Out Count</span>
-        <h2>{{ soldOutCount() }}</h2>
+        <h2 [appCountUp]="soldOutCount()" countDecimals="0"></h2>
       </div>
     </div>
 
@@ -66,7 +66,7 @@
       <div class="summary-icon">📦</div>
       <div>
         <span>Remaining Packed Count</span>
-        <h2>{{ remainingPackedCount() }}</h2>
+        <h2 [appCountUp]="remainingPackedCount()" countDecimals="0"></h2>
       </div>
     </div>
   </section>
@@ -241,17 +241,17 @@
       <div class="purchase-calculation">
         <div class="calculation-item">
           <span>Purchase Quantity</span>
-          <strong>{{ purchaseQuantityKg() | number:'1.2-3' }} KG</strong>
+          <strong [appCountUp]="purchaseQuantityKg()" countDecimals="3" countSuffix=" KG"></strong>
         </div>
 
         <div class="calculation-item">
           <span>Cost Per KG</span>
-          <strong>₹{{ estimatedPurchaseCostPerKg() | number:'1.2-2' }}</strong>
+          <strong [appCountUp]="estimatedPurchaseCostPerKg()" countPrefix="₹"></strong>
         </div>
 
         <div class="calculation-item">
           <span>Total Purchase Cost</span>
-          <strong>₹{{ purchaseTotalCost() | number:'1.2-2' }}</strong>
+          <strong [appCountUp]="purchaseTotalCost()" countPrefix="₹"></strong>
         </div>
       </div>
       }
@@ -433,17 +433,17 @@
 
         <div class="invoice-summary-item">
           <span>Total Products</span>
-          <strong>{{ multipleTotalProducts() }}</strong>
+          <strong [appCountUp]="multipleTotalProducts()" countDecimals="0"></strong>
         </div>
 
         <div class="invoice-summary-item">
           <span>Total Quantity</span>
-          <strong>{{ multipleTotalQuantityKg() | number:'1.2-3' }} KG</strong>
+          <strong [appCountUp]="multipleTotalQuantityKg()" countDecimals="3" countSuffix=" KG"></strong>
         </div>
 
         <div class="invoice-summary-item invoice-grand-total">
           <span>Invoice Total</span>
-          <strong>₹{{ multipleTotalPurchaseCost() | number:'1.2-2' }}</strong>
+          <strong [appCountUp]="multipleTotalPurchaseCost()" countPrefix="₹"></strong>
         </div>
 
       </div>
@@ -520,7 +520,7 @@
             <td>{{ stock.category }}</td>
             <td>
               <strong>
-                {{ stock.availableGrams / 1000 | number:'1.2-3' }} KG
+                <span [appCountUp]="stock.availableGrams / 1000" countDecimals="3" countSuffix=" KG"></span>
               </strong>
             </td>
           </tr>
@@ -560,7 +560,7 @@
         <div class="summary-icon">🧾</div>
         <div>
           <span>Total Purchases</span>
-          <h2>{{ purchaseSummary().totalPurchases }}</h2>
+          <h2 [appCountUp]="purchaseSummary().totalPurchases" countDecimals="0"></h2>
         </div>
       </div>
 
@@ -568,7 +568,7 @@
         <div class="summary-icon">📦</div>
         <div>
           <span>Total Quantity Purchased</span>
-          <h2>{{ purchaseSummary().totalQuantityKg }} KG</h2>
+          <h2 [appCountUp]="purchaseSummary().totalQuantityKg" countSuffix=" KG"></h2>
         </div>
       </div>
 
@@ -576,7 +576,7 @@
         <div class="summary-icon">💰</div>
         <div>
           <span>Total Purchase Investment</span>
-          <h2>₹{{ purchaseSummary().totalPurchaseCost | number:'1.2-2' }}</h2>
+          <h2 [appCountUp]="purchaseSummary().totalPurchaseCost" countPrefix="₹"></h2>
         </div>
       </div>
     </div>
@@ -618,21 +618,21 @@
 
             <td>{{ purchase.supplierName || '—' }}</td>
 
-            <td><strong>{{ purchase.quantityKg }} KG</strong></td>
+            <td>            <strong [appCountUp]="purchase.quantityKg" countSuffix=" KG"></strong></td>
 
             <td>
-              <strong>₹{{ purchase.costPerKg | number:'1.2-2' }}</strong>
+              <strong [appCountUp]="purchase.costPerKg" countPrefix="₹"></strong>
             </td>
 
             <td>
               <strong>
-                ₹{{ purchase.totalPurchaseCost | number:'1.2-2' }}
+                <span [appCountUp]="purchase.totalPurchaseCost" countPrefix="₹"></span>
               </strong>
             </td>
 
             <td>
               <strong>
-                {{ purchase.availableGrams / 1000 | number:'1.2-3' }} KG
+                <span [appCountUp]="purchase.availableGrams / 1000" countDecimals="3" countSuffix=" KG"></span>
               </strong>
             </td>
 
@@ -735,7 +735,7 @@
           <div>
             <span>Total Products</span>
             <h2>
-              {{ packedVerificationSummary().totalProducts }}
+              <span [appCountUp]="packedVerificationSummary().totalProducts" countDecimals="0"></span>
             </h2>
           </div>
         </div>
@@ -745,7 +745,7 @@
           <div>
             <span>Batch Remaining Packs</span>
             <h2>
-              {{ packedVerificationSummary().totalRemainingPacks }}
+              <span [appCountUp]="packedVerificationSummary().totalRemainingPacks" countDecimals="0"></span>
             </h2>
           </div>
         </div>
@@ -755,10 +755,8 @@
           <div>
             <span>Available Weight</span>
             <h2>
-              {{
-                packedVerificationSummary().totalAvailableGrams / 1000
-                  | number:'1.2-3'
-              }} KG
+              <span [appCountUp]="packedVerificationSummary().totalAvailableGrams / 1000"
+                countDecimals="3" countSuffix=" KG"></span>
             </h2>
           </div>
         </div>
@@ -768,7 +766,7 @@
           <div>
             <span>Matched Products</span>
             <h2>
-              {{ packedVerificationSummary().matchedProducts }}
+              <span [appCountUp]="packedVerificationSummary().matchedProducts" countDecimals="0"></span>
             </h2>
           </div>
         </div>
@@ -806,7 +804,7 @@
                 <td>
                   <strong>{{ item.productName }}</strong>
                   <span class="sub-text">
-                    {{ item.batchCount }} packaging batches
+                    <span [appCountUp]="item.batchCount" countDecimals="0"></span> packaging batches
                   </span>
                 </td>
 
@@ -826,16 +824,14 @@
 
                 <td>
                   <strong>
-                    {{ item.inventoryAvailablePacks }}
+                    <span [appCountUp]="item.inventoryAvailablePacks" countDecimals="0"></span>
                   </strong>
                 </td>
 
                 <td>
                   <strong>
-                    {{
-                      item.inventoryAvailableGrams / 1000
-                        | number:'1.2-3'
-                    }} KG
+                    <span [appCountUp]="item.inventoryAvailableGrams / 1000"
+                      countDecimals="3" countSuffix=" KG"></span>
                   </strong>
                 </td>
 
@@ -844,8 +840,8 @@
                     [class.verification-positive]="item.packDifference === 0"
                     [class.verification-negative]="item.packDifference !== 0">
 
-                    {{ item.packDifference > 0 ? '+' : '' }}
-                    {{ item.packDifference }}
+                    <span [appCountUp]="item.packDifference" countDecimals="0"
+                      [countPrefix]="item.packDifference > 0 ? '+' : ''"></span>
 
                   </strong>
                 </td>
@@ -855,10 +851,8 @@
                     [class.verification-positive]="Math.abs(item.gramDifference) < 0.01"
                     [class.verification-negative]="Math.abs(item.gramDifference) >= 0.01">
 
-                    {{
-                      item.gramDifference / 1000
-                        | number:'1.2-3'
-                    }} KG
+                    <span [appCountUp]="item.gramDifference / 1000"
+                      countDecimals="3" countSuffix=" KG"></span>
 
                   </strong>
                 </td>
@@ -986,25 +980,25 @@
           <div class="calculation-item">
             <span>Available Raw Stock</span>
             <strong>
-              {{ availableBulkGrams() / 1000 | number:'1.2-3' }} KG
+              <span [appCountUp]="availableBulkGrams() / 1000" countDecimals="3" countSuffix=" KG"></span>
             </strong>
           </div>
 
           <div class="calculation-item">
             <span>Required Raw Stock</span>
             <strong>
-              {{ requiredGrams() / 1000 | number:'1.2-3' }} KG
+              <span [appCountUp]="requiredGrams() / 1000" countDecimals="3" countSuffix=" KG"></span>
             </strong>
           </div>
 
           <div class="calculation-item">
             <span>Estimated Cost Per Pack</span>
-            <strong>₹{{ estimatedCostPerPack() | number:'1.2-2' }}</strong>
+            <strong [appCountUp]="estimatedCostPerPack()" countPrefix="₹"></strong>
           </div>
 
           <div class="calculation-item">
             <span>Total Packaging Cost</span>
-            <strong>₹{{ estimatedTotalPackagingCost() | number:'1.2-2' }}</strong>
+            <strong [appCountUp]="estimatedTotalPackagingCost()" countPrefix="₹"></strong>
           </div>
         </div>
 
@@ -1017,7 +1011,7 @@
         <div class="stock-alert danger-alert">
           Insufficient raw material stock.
           Additional
-          {{ bulkStockShortage() / 1000 | number:'1.2-3' }} KG required.
+          <span [appCountUp]="bulkStockShortage() / 1000" countDecimals="3" countSuffix=" KG"></span> required.
         </div>
         } @else {
         <div class="stock-alert success-alert">
@@ -1109,21 +1103,19 @@
             <td>{{ product.category }}</td>
             <td>{{ product.weight }}</td>
 
-            <td>₹{{ product.oldPrice | number:'1.2-2' }}</td>
-            <td>₹{{ product.price | number:'1.2-2' }}</td>
+            <td><span [appCountUp]="product.oldPrice" countPrefix="₹"></span></td>
+            <td><span [appCountUp]="product.price" countPrefix="₹"></span></td>
 
             <td>
-              <span class="discount">
-                {{ getDiscountPercentage(product) }}% OFF
-              </span>
+              <span class="discount" [appCountUp]="getDiscountPercentage(product)" countDecimals="0"
+                countSuffix="% OFF"></span>
             </td>
 
-            <td><strong>{{ product.stock }}</strong></td>
+            <td><strong [appCountUp]="product.stock" countDecimals="0"></strong></td>
 
             <td>
-              <strong>
-                {{ product.totalAvailableGrams / 1000 | number:'1.2-2' }} KG
-              </strong>
+              <strong [appCountUp]="product.totalAvailableGrams / 1000"
+                countDecimals="2" countSuffix=" KG"></strong>
             </td>
 
             <td>

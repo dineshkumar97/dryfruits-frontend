@@ -9,7 +9,8 @@
 <!-- Common Toast Notifications -->
 <div class="toast-container" aria-live="polite">
   @for (toast of toastService.messages(); track toast.id) {
-    <div class="toast-message" [class]=" 'toast-message toast-' + toast.type ">
+    <div [class]="'toast-message toast-' + toast.type"
+      [attr.role]="toast.type === 'error' ? 'alert' : 'status'" aria-atomic="true">
 
       <span class="toast-icon">
         @switch (toast.type) {
@@ -20,11 +21,22 @@
         }
       </span>
 
-      <span class="toast-text">{{ toast.message }}</span>
+      <div class="toast-content">
+        <strong class="toast-title">
+          @switch (toast.type) {
+            @case ('success') { Success }
+            @case ('error') { Unable to complete }
+            @case ('warning') { Please note }
+            @case ('info') { RATA SREE update }
+          }
+        </strong>
+        <span class="toast-text">{{ toast.message }}</span>
+      </div>
 
       <button
         type="button"
         class="toast-close"
+        aria-label="Dismiss notification"
         (click)="toastService.remove(toast.id)">
         ×
       </button>

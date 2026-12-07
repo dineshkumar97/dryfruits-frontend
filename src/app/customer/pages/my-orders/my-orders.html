@@ -1,15 +1,5 @@
 <section class="orders-page">
 
-  <!-- TOAST NOTIFICATION -->
-  @if (showToast()) {
-  <div class="toast-notification" [ngClass]="toastType()" role="alert">
-    <span class="toast-icon">
-      {{ toastType() === 'success' ? '✓' : '!' }}
-    </span>
-    <span>{{ toastMessage() }}</span>
-    <button type="button" (click)="closeToast()">×</button>
-  </div>
-  }
   <div class="container">
     <header class="orders-header">
       <div>
@@ -32,7 +22,7 @@
           <span class="stat-icon">◷</span>
         </div>
 
-        <strong>{{ getActiveOrdersCount() }}</strong>
+        <strong [appCountUp]="getActiveOrdersCount()" countDecimals="0"></strong>
         <small>Currently in progress</small>
       </article>
 
@@ -42,7 +32,7 @@
           <span class="stat-icon">▤</span>
         </div>
 
-        <strong>{{ getTotalOrdersCount() }}</strong>
+        <strong [appCountUp]="getTotalOrdersCount()" countDecimals="0"></strong>
         <small>Your purchase history</small>
       </article>
 
@@ -56,7 +46,7 @@
       </div>
 
       <span class="order-count">
-        {{ getTotalOrdersCount() }} ORDERS
+        <span [appCountUp]="getTotalOrdersCount()" countDecimals="0"></span> ORDERS
       </span>
     </div>
 
@@ -103,7 +93,7 @@
             </span>
 
             <h3>
-              {{ order.items.length || 0 }} Products
+              <span [appCountUp]="order.items.length || 0" countDecimals="0"></span> Products
             </h3>
 
             <span class="order-date">
@@ -311,19 +301,20 @@
                 <div class="item-information">
                   <strong>{{ item.name }}</strong>
 
-                  <span>{{ item.weight }} · Qty: {{ item.quantity }}</span>
+                  <span>{{ item.weight }} · Qty: <span [appCountUp]="item.quantity" countDecimals="0"></span></span>
 
                   <div class="item-price">
-                    <strong>₹{{ item.price }}</strong>
+                    <strong [appCountUp]="item.price" countPrefix="₹"></strong>
                     @if (item.oldPrice && item.oldPrice > item.price) {
-                    <del>₹{{ item.oldPrice }}</del>
+                    <del [appCountUp]="item.oldPrice" countPrefix="₹"></del>
                     }
                   </div>
                 </div>
 
-                <strong class="item-total">
-                  ₹{{ item.price * item.quantity }}
-                </strong>
+                <strong
+                  class="item-total"
+                  [appCountUp]="item.price * item.quantity"
+                  countPrefix="₹"></strong>
 
               </div>
               }
@@ -340,31 +331,31 @@
 
             <div class="bill-row">
               <span>Items Total</span>
-              <strong>₹{{ order.subtotal }}</strong>
+              <strong [appCountUp]="order.subtotal" countPrefix="₹"></strong>
             </div>
 
             <div class="bill-row saving">
               <span>Product Savings</span>
-              <strong>-₹{{ getTotalDiscount(order) }}</strong>
+              <strong [appCountUp]="getTotalDiscount(order)" countPrefix="-₹"></strong>
             </div>
 
             <div class="bill-row">
               <span>Delivery Charge</span>
-              <strong>
-                {{ (order.deliveryCharge ?? 0) === 0
-                ? 'FREE'
-                : '₹' + order.deliveryCharge }}
-              </strong>
+              @if ((order.deliveryCharge ?? 0) === 0) {
+                <strong>FREE</strong>
+              } @else {
+                <strong [appCountUp]="order.deliveryCharge ?? 0" countPrefix="₹"></strong>
+              }
             </div>
 
             <div class="bill-row">
               <span>Handling Charge</span>
-              <strong>₹{{ order.handlingCharge ?? 0 }}</strong>
+              <strong [appCountUp]="order.handlingCharge ?? 0" countPrefix="₹"></strong>
             </div>
 
             <div class="bill-total">
               <span>Grand Total</span>
-              <strong>₹{{ order.totalAmount }}</strong>
+              <strong [appCountUp]="order.totalAmount" countPrefix="₹"></strong>
             </div>
 
           </section>

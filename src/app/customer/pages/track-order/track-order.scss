@@ -2,7 +2,7 @@
 .track-page {
   min-height: 70vh;
   padding: 50px 20px;
-  background: #fffdf8;
+  background: #fffaf6;
   box-sizing: border-box;
 }
 
@@ -12,15 +12,15 @@
   margin: 0 auto;
   padding: 35px;
   background: #fff;
-  border: 1px solid #eee8dc;
+  border: 1px solid #efddcf;
   border-radius: 16px;
-  box-shadow: 0 5px 25px rgba(23, 61, 44, 0.07);
+  box-shadow: 0 5px 25px rgba(98, 75, 64, 0.07);
   box-sizing: border-box;
 }
 
 .track-header h1 {
   margin: 0;
-  color: #173d2c;
+  color: #624b40;
   text-align: center;
   font-size: 28px;
 }
@@ -46,7 +46,7 @@ form {
 }
 
 label {
-  color: #173d2c;
+  color: #624b40;
   font-size: 14px;
   font-weight: 600;
 }
@@ -64,8 +64,8 @@ input {
 }
 
 input:focus {
-  border-color: #173d2c;
-  box-shadow: 0 0 0 3px rgba(23, 61, 44, 0.08);
+  border-color: #624b40;
+  box-shadow: 0 0 0 3px rgba(98, 75, 64, 0.08);
 }
 
 button {
@@ -75,7 +75,7 @@ button {
   padding: 13px;
   border: none;
   border-radius: 8px;
-  background: #173d2c;
+  background: #624b40;
   color: #fff;
   font-size: 15px;
   font-weight: 600;
@@ -83,7 +83,7 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: #24583e;
+  background: #a75f37;
 }
 
 button:disabled {
@@ -105,7 +105,7 @@ button:disabled {
 .order-result {
   margin-top: 30px;
   padding: 22px;
-  background: #faf8f2;
+  background: #fffaf6;
   border-radius: 12px;
   min-width: 0;
   box-sizing: border-box;
@@ -117,7 +117,7 @@ button:disabled {
   justify-content: space-between;
   gap: 15px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #e8e1d5;
+  border-bottom: 1px solid #efddcf;
   min-width: 0;
 }
 
@@ -129,7 +129,7 @@ button:disabled {
 
 .result-header h2 {
   margin: 7px 0 0;
-  color: #173d2c;
+  color: #624b40;
   font-size: 21px;
   overflow-wrap: anywhere;
 }
@@ -138,8 +138,8 @@ button:disabled {
   flex-shrink: 0;
   padding: 7px 12px;
   border-radius: 20px;
-  background: #e8f3e9;
-  color: #173d2c;
+  background: #fff5ec;
+  color: #624b40;
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
@@ -147,13 +147,13 @@ button:disabled {
 
 .result-section {
   padding: 20px 0;
-  border-bottom: 1px solid #e8e1d5;
+  border-bottom: 1px solid #efddcf;
   min-width: 0;
 }
 
 .result-section h3 {
   margin: 0 0 12px;
-  color: #173d2c;
+  color: #624b40;
   font-size: 17px;
 }
 
@@ -175,7 +175,7 @@ button:disabled {
 
 .info-row strong {
   min-width: 0;
-  color: #173d2c;
+  color: #624b40;
   text-align: right;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -203,7 +203,7 @@ button:disabled {
 }
 
 .product-info strong {
-  color: #173d2c;
+  color: #624b40;
   overflow-wrap: anywhere;
 }
 
@@ -214,7 +214,7 @@ button:disabled {
 
 .product-row > strong {
   flex-shrink: 0;
-  color: #173d2c;
+  color: #624b40;
 }
 
 .total-row {
@@ -223,7 +223,7 @@ button:disabled {
   align-items: center;
   gap: 15px;
   padding-top: 20px;
-  color: #173d2c;
+  color: #624b40;
   font-size: 17px;
   font-weight: 700;
 }
@@ -338,7 +338,7 @@ button:disabled {
   height: 75px;
   object-fit: cover;
   border-radius: 10px;
-  background: #f7f2e8;
+  background: #fff5ec;
   flex-shrink: 0;
 }
 
@@ -350,7 +350,7 @@ button:disabled {
   gap: 6px;
 
   strong {
-    color: #173d2c;
+    color: #624b40;
   }
 
   span {
@@ -361,7 +361,7 @@ button:disabled {
 
 .product-price {
   white-space: nowrap;
-  color: #173d2c;
+  color: #624b40;
 }
 
 @media (max-width: 480px) {
@@ -381,11 +381,11 @@ button:disabled {
 }
 
 .product-total {
-  color: #173d2c;
+  color: #624b40;
   margin-top: 4px;
 }
 .discount-info {
-  color: #198754 !important;
+  color: #a75f37 !important;
   font-weight: 600;
 }
 
@@ -398,7 +398,7 @@ button:disabled {
 .order-price-summary {
   margin-top: 25px;
   padding: 20px;
-  background: #f7f2e8;
+  background: #fff5ec;
   border-radius: 10px;
 
   .total-row {
@@ -424,11 +424,11 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   padding-top: 9px;
-  border-top: 1px solid #eee8dc;
+  border-top: 1px solid #efddcf;
 }
 
 .discount-info {
-  color: #198754 !important;
+  color: #a75f37 !important;
   font-size: 16px;
   font-weight: 600;
 }

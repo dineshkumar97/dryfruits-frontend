@@ -6,17 +6,18 @@ import {
   Validators
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { DecimalPipe, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 
 import { Cart as CartService } from '../../../core/services/cart';
 import { OrderService } from '../../../core/services/order';
 import { ProductService } from '../../../core/services/product';
 import { StoreSettingsService } from '../../../core/services/store-settings';
+import { CountUp } from '../../../shared/directives/count-up';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DecimalPipe],
+  imports: [ReactiveFormsModule, RouterLink, CountUp],
   templateUrl: './checkout.html',
   styleUrl: './checkout.scss'
 })

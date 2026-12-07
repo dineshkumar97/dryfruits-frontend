@@ -7,7 +7,6 @@ import {
 } from '@angular/core';
 
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
 import { Title, Meta } from '@angular/platform-browser';
 
 import {
@@ -18,13 +17,18 @@ import {
 import { Cart as CartService } from '../../../core/services/cart';
 import { Toast } from '../../../core/services/toast';
 import { StoreSettingsService } from '../../../core/services/store-settings';
+import { CountUp } from '../../../shared/directives/count-up';
+import { Bump } from '../../../shared/directives/bump';
+import { Reveal } from '../../../shared/directives/reveal';
 
 @Component({
   selector: 'app-product-details',
   standalone: true,
   imports: [
-    DecimalPipe,
-    RouterLink
+    RouterLink,
+    CountUp,
+    Bump,
+    Reveal
   ],
   templateUrl: './product-details.html',
   styleUrl: './product-details.scss'

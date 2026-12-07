@@ -16,6 +16,7 @@ import {
 } from '../../../core/services/reports';
 
 import { Toast } from '../../../core/services/toast';
+import { CountUp } from '../../../shared/directives/count-up';
 
 // =====================================
 // ADDITIONAL REPORT INTERFACES
@@ -115,7 +116,7 @@ type ReportsDashboardResponse = AdminReportsResponse & {
 @Component({
   selector: 'app-reports',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, CountUp],
   templateUrl: './reports.html',
   styleUrl: './reports.scss'
 })

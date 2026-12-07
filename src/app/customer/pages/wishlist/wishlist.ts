@@ -6,11 +6,12 @@ import { Cart as CartService } from '../../../core/services/cart';
 import type { Product } from '../../../core/services/product';
 import { Wishlist as WishlistService } from '../../../core/services/wishlist';
 import { Toast } from '../../../core/services/toast';
+import { CountUp } from '../../../shared/directives/count-up';
 
 @Component({
   selector: 'app-wishlist',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, CountUp],
   templateUrl: './wishlist.html',
   styleUrl: './wishlist.scss'
 })

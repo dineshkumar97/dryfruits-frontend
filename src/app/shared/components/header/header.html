@@ -11,22 +11,22 @@
 
     <!-- LOGO -->
     <!-- LOGO -->
-    <a routerLink="/home" class="brand" (click)="closeMobileMenu()">
-      <img src="/images/ratasree-logo.png" alt="RATA SREE Premium Dry Fruits" class="brand-logo logo-static" />
-    </a>
+    <!-- <a routerLink="/home" class="brand" (click)="closeMobileMenu()">
+      <img src="/images/ratasree-logo-apricot.png" alt="RATA SREE Premium Dry Fruits" class="brand-logo logo-static" />
+    </a> -->
     <!-- MOBILE ACTIONS -->
     <div class="mobile-header-actions">
 
       <!-- MOBILE CART -->
       <a routerLink="/cart" class="mobile-cart-btn" aria-label="Shopping cart">
 
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" [appBump]="cartService.cartCount()" bumpEffect="wiggle">
           <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 7H6" />
           <circle cx="10" cy="20" r="1" />
           <circle cx="18" cy="20" r="1" />
         </svg>
 
-        <span class="cart-count">
+        <span class="cart-count" [appBump]="cartService.cartCount()">
           {{ cartService.cartCount() }}
         </span>
 
@@ -161,13 +161,13 @@
       <!-- DESKTOP CART -->
       <a routerLink="/cart" class="cart-btn" aria-label="Shopping cart">
 
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" [appBump]="cartService.cartCount()" bumpEffect="wiggle">
           <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 7H6" />
           <circle cx="10" cy="20" r="1" />
           <circle cx="18" cy="20" r="1" />
         </svg>
 
-        <span class="cart-count">
+        <span class="cart-count" [appBump]="cartService.cartCount()">
           {{ cartService.cartCount() }}
         </span>
 

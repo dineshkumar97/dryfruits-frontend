@@ -8,8 +8,9 @@ import {
 } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
+import { CountUp } from '../../../shared/directives/count-up';
+import { Bump } from '../../../shared/directives/bump';
 
 import {
   Cart as CartService,
@@ -19,7 +20,7 @@ import {
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, CountUp, Bump],
   templateUrl: './cart.html',
   styleUrl: './cart.scss'
 })

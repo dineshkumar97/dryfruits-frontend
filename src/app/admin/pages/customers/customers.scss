@@ -1,16 +1,16 @@
 
 :host {
   display: block;
-  color: #26372d;
+  color: #624b40;
 }
 
 .customers-page {
-  --green: #173d2c;
-  --green-light: #eaf1eb;
-  --gold: #d5ad57;
-  --cream: #fffdf8;
-  --muted: #788078;
-  --border: #e9e8df;
+  --green: #624b40;
+  --green-light: #f1edea;
+  --gold: #edb58e;
+  --cream: #fffaf6;
+  --muted: #807b78;
+  --border: #efddcf;
 
   padding: 24px;
   background: #f8f8f4;
@@ -33,7 +33,7 @@
 .section-label,
 .modal-eyebrow,
 .modal-section-label {
-  color: #a47d34;
+  color: #a75f37;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.4px;
@@ -69,7 +69,7 @@
   transition: 0.2s ease;
 
   &:hover {
-    background: #24573e;
+    background: #a75f37;
     transform: translateY(-1px);
   }
 
@@ -100,7 +100,7 @@
   display: flex;
   align-items: center;
   gap: 15px;
-  box-shadow: 0 3px 12px rgba(30, 50, 35, 0.035);
+  box-shadow: 0 3px 12px rgba(98, 75, 64, 0.035);
 }
 
 .summary-icon {
@@ -117,7 +117,7 @@
 
 .amount-summary .summary-icon {
   background: #f8f0dc;
-  color: #a47d34;
+  color: #a75f37;
 }
 
 .summary-content {
@@ -138,7 +138,7 @@
   }
 
   small {
-    color: #92978f;
+    color: #97928f;
     font-size: 11px;
   }
 }
@@ -168,7 +168,7 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 22px;
-  box-shadow: 0 4px 16px rgba(30, 50, 35, 0.035);
+  box-shadow: 0 4px 16px rgba(98, 75, 64, 0.035);
 }
 
 .list-header {
@@ -188,7 +188,7 @@
 }
 
 .customer-total {
-  background: #edf3ed;
+  background: #f3efed;
   color: var(--green);
   border-radius: 20px;
   padding: 8px 13px;
@@ -215,14 +215,14 @@
 
   &:focus-within {
     border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(213, 173, 87, 0.12);
+    box-shadow: 0 0 0 3px rgba(237, 181, 142, 0.12);
   }
 
   input {
     width: 100%;
     border: 0;
     outline: 0;
-    color: #26372d;
+    color: #624b40;
     font-size: 12px;
     background: transparent;
   }
@@ -230,13 +230,13 @@
 
 .search-icon {
   font-size: 21px;
-  color: #8a9189;
+  color: #918c89;
 }
 
 .status-filters {
   display: flex;
   gap: 5px;
-  background: #f4f5f1;
+  background: #f5f2f1;
   padding: 4px;
   border-radius: 9px;
 
@@ -244,7 +244,7 @@
     border: 0;
     border-radius: 7px;
     background: transparent;
-    color: #68736a;
+    color: #736c68;
     padding: 8px 13px;
     font-size: 12px;
     font-weight: 700;
@@ -267,8 +267,8 @@ table {
   border-collapse: collapse;
 
   th {
-    background: #f6f7f2;
-    color: #68736a;
+    background: #f7f4f2;
+    color: #736c68;
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.6px;
@@ -280,7 +280,7 @@ table {
   td {
     padding: 14px 12px;
     border-bottom: 1px solid #f0f0eb;
-    color: #4d594f;
+    color: #59514d;
     font-size: 12px;
     white-space: nowrap;
   }
@@ -301,7 +301,7 @@ table {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  background: #eaf1eb;
+  background: #f1edea;
   color: var(--green);
   font-weight: 800;
 }
@@ -319,11 +319,11 @@ table {
   gap: 4px;
 
   strong {
-    color: #26372d;
+    color: #624b40;
   }
 
   span {
-    color: #92978f;
+    color: #97928f;
     font-size: 10px;
     max-width: 170px;
     overflow: hidden;
@@ -338,7 +338,7 @@ table {
 }
 
 .orders-count {
-  background: #edf3ed;
+  background: #f3efed;
   color: var(--green);
   padding: 5px 10px;
   border-radius: 20px;
@@ -363,8 +363,8 @@ table {
 
 .status-badge.active,
 .profile-status {
-  color: #247346;
-  background: #e8f5ec;
+  color: #a75f37;
+  background: #fff5ec;
 }
 
 .status-badge.inactive,
@@ -412,7 +412,7 @@ table {
 .pagination-btn {
   border: 1px solid var(--border);
   background: white;
-  color: #566258;
+  color: #625a56;
   border-radius: 7px;
   padding: 7px 10px;
   font-size: 11px;
@@ -447,7 +447,7 @@ table {
 
 .empty-icon,
 .loading-icon {
-  color: #b69a5b;
+  color: #d99a6a;
   font-size: 35px;
 }
 
@@ -494,7 +494,7 @@ table {
   align-items: flex-start;
 
   p {
-    color: #d5ddcf;
+    color: #ddd4cf;
     font-size: 12px;
     margin: 6px 0 0;
   }
@@ -545,7 +545,7 @@ table {
 
   span {
     font-size: 11px;
-    color: #d4dfd5;
+    color: #dfd8d4;
   }
 
   .profile-customer-id {
@@ -593,7 +593,7 @@ table {
   align-items: center;
   gap: 11px;
   padding: 16px 13px;
-  border: 1px solid #e9e8df;
+  border: 1px solid #efddcf;
   background: white;
   border-radius: 12px;
   min-width: 0;
@@ -617,7 +617,7 @@ table {
   }
 
   small {
-    color: #999e96;
+    color: #9e9996;
     font-size: 10px;
   }
 }
@@ -626,7 +626,7 @@ table {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #eaf1eb;
+  background: #f1edea;
   color: var(--green);
   display: grid;
   place-items: center;
@@ -662,7 +662,7 @@ table {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #647066;
+  color: #706864;
   font-size: 10px;
   font-weight: 700;
 }
@@ -670,7 +670,7 @@ table {
 .status-card-dot {
   width: 7px;
   height: 7px;
-  background: #9aa19a;
+  background: #a19d9a;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -684,19 +684,19 @@ table {
 }
 
 .status-card-count {
-  color: #8a9189;
+  color: #918c89;
   font-size: 10px;
 }
 
 .status-confirmed .status-card-dot,
 .status-delivered .status-card-dot {
-  background: #27945b;
+  background: #a75f37;
 }
 
 .status-processing .status-card-dot,
 .status-shipped .status-card-dot,
 .status-out .status-card-dot {
-  background: #bd9138;
+  background: #d99a6a;
 }
 
 .status-cancelled .status-card-dot,
@@ -722,7 +722,7 @@ table {
   }
 
   span {
-    color: #d5dfd5;
+    color: #dfd9d5;
     font-size: 10px;
   }
 
@@ -743,7 +743,7 @@ table {
   align-items: flex-start;
   gap: 11px;
   padding: 13px;
-  border: 1px solid #e9e8df;
+  border: 1px solid #efddcf;
   border-radius: 10px;
   background: white;
   min-width: 0;
@@ -761,7 +761,7 @@ table {
   }
 
   strong {
-    color: #35443a;
+    color: #624b40;
     font-size: 12px;
     overflow-wrap: anywhere;
   }
@@ -784,10 +784,10 @@ table {
   gap: 12px;
   padding: 16px 28px;
   background: #f5f3e9;
-  border-top: 1px solid #e9e5d8;
+  border-top: 1px solid #efddcf;
 
   span {
-    color: #7c837a;
+    color: #837d7a;
     font-size: 11px;
   }
 }

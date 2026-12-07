@@ -66,7 +66,8 @@
 
                     <span class="stock-dot"></span>
 
-                    {{ getStockStatus(item) }} {{available}}
+                    {{ getStockStatus(item) }}
+                    <span [appCountUp]="available" countDecimals="0"></span>
 
                   </span>
 
@@ -83,26 +84,20 @@
                 <!-- PRODUCT PRICE -->
                 <div class="cart-price">
 
-                  <strong>
-                    ₹{{ item.price | number:'1.0-2' }}
-                  </strong>
+                  <strong [appCountUp]="item.price" countPrefix="₹"></strong>
 
                   @if (item.oldPrice > item.price) {
-                    <del>
-                      ₹{{ item.oldPrice | number:'1.0-2' }}
-                    </del>
+                    <del [appCountUp]="item.oldPrice" countPrefix="₹"></del>
 
-                    <span class="discount">
-                      {{ ((item.oldPrice - item.price) / item.oldPrice * 100) | number:'1.0-0' }}% OFF
-                    </span>
+                    <span class="discount" [appCountUp]="(item.oldPrice - item.price) / item.oldPrice * 100"
+                      countDecimals="0" countSuffix="% OFF"></span>
                   }
 
                 </div>
 
                 @if (item.oldPrice > item.price) {
-                  <small class="item-savings">
-                    You save ₹{{ item.oldPrice - item.price | number:'1.0-2' }} per pack
-                  </small>
+                  <small class="item-savings" [appCountUp]="item.oldPrice - item.price"
+                    countPrefix="You save ₹" countSuffix=" per pack"></small>
                 }
 
               </div>
@@ -129,7 +124,7 @@
                       </button>
                       
 
-                      <span class="quantity-value">
+                      <span class="quantity-value" [appBump]="item.quantity">
                         {{ item.quantity }}
                       </span>
 
@@ -182,16 +177,14 @@
 
                   <span class="action-label">Item Total</span>
 
-                  <strong class="item-total-price">
-                    ₹{{ item.price * item.quantity | number:'1.0-2' }}
-                  </strong>
+                  <strong class="item-total-price" [appCountUp]="item.price * item.quantity"
+                    countPrefix="₹"></strong>
 
                 </div>
 
                 @if (item.oldPrice > item.price) {
-                  <small class="item-total-savings">
-                    You save ₹{{ (item.oldPrice - item.price) * item.quantity | number:'1.0-2' }}
-                  </small>
+                  <small class="item-total-savings" [appCountUp]="(item.oldPrice - item.price) * item.quantity"
+                    countPrefix="You save ₹"></small>
                 }
 
               </div>
@@ -209,36 +202,33 @@
 
           <div class="summary-row">
             <span>Total Items</span>
-            <strong>{{ totalQuantity() }} packs</strong>
+            <strong [appCountUp]="totalQuantity()" countDecimals="0" countSuffix=" packs"></strong>
           </div>
 
           <div class="summary-row">
             <span>Subtotal</span>
-            <strong>
-              ₹{{ subtotal() | number:'1.0-2' }}
-            </strong>
+            <strong [appCountUp]="subtotal()" countPrefix="₹"></strong>
           </div>
 
           <div class="summary-row savings-row">
             <span>Total Savings</span>
-            <strong>
-              ₹{{ totalSavings() | number:'1.0-2' }}
-            </strong>
+            <strong [appCountUp]="totalSavings()" countPrefix="₹"></strong>
           </div>
 
           @if (totalSavings() > 0) {
             <div class="savings-message">
               <span>✓</span>
-              You're saving ₹{{ totalSavings() | number:'1.0-2' }} on this order!
+              <span
+                [appCountUp]="totalSavings()"
+                countPrefix="You're saving ₹"
+                countSuffix=" on this order!"></span>
             </div>
           }
 
           <!-- TOTAL PAYABLE -->
           <div class="summary-total">
             <span>Total Payable</span>
-            <strong>
-              ₹{{ subtotal() | number:'1.0-2' }}
-            </strong>
+            <strong [appCountUp]="subtotal()" countPrefix="₹"></strong>
           </div>
 
           <!-- CHECKOUT BUTTON -->
@@ -262,6 +252,11 @@
           <a routerLink="/products" class="continue-shopping">
             ← Continue Shopping
           </a>
+
+          <div class="customer-support-callout">
+            <span>Questions about your order?</span>
+            <a href="tel:+918438386165">Call us: 8438386165</a>
+          </div>
 
         </div>
 

@@ -6,7 +6,7 @@
 
 .orders-page {
   width: 100%;
-  color: #243b2e;
+  color: #624b40;
 }
 
 /* PAGE HEADING */
@@ -19,7 +19,7 @@
   margin-bottom: 25px;
 
   .section-label {
-    color: #a68d53;
+    color: #a75f37;
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -27,7 +27,7 @@
 
   h2 {
     margin: 8px 0;
-    color: #173d2c;
+    color: #624b40;
     font-size: 27px;
   }
 
@@ -41,17 +41,17 @@
 .refresh-btn {
   min-height: 42px;
   padding: 0 16px;
-  border: 1px solid #173d2c;
+  border: 1px solid #624b40;
   border-radius: 7px;
   background: white;
-  color: #173d2c;
+  color: #624b40;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
 
   &:hover {
-    background: #173d2c;
+    background: #624b40;
     color: white;
   }
 }
@@ -67,7 +67,7 @@
 
 .summary-card {
   padding: 22px;
-  border: 1px solid #eee8dc;
+  border: 1px solid #efddcf;
   border-radius: 11px;
   background: white;
 
@@ -80,7 +80,7 @@
   strong {
     display: block;
     margin-top: 12px;
-    color: #173d2c;
+    color: #624b40;
     font-size: 18px;
   }
 }
@@ -97,8 +97,8 @@
 }
 
 .success-message {
-  background: #e8f5eb;
-  color: #198754;
+  background: #eaf5ec;
+  color: #356b45;
 }
 
 .error-message {
@@ -110,7 +110,7 @@
 
 .orders-list-card {
   padding: 24px;
-  border: 1px solid #eee8dc;
+  border: 1px solid #efddcf;
   border-radius: 12px;
   background: white;
 }
@@ -120,7 +120,7 @@
 
   h3 {
     margin: 0 0 7px;
-    color: #173d2c;
+    color: #624b40;
     font-size: 17px;
   }
 
@@ -142,16 +142,16 @@
   select {
     height: 43px;
     padding: 0 13px;
-    border: 1px solid #e5e0d6;
+    border: 1px solid #efddcf;
     border-radius: 7px;
     outline: none;
-    background: #fffdf8;
-    color: #243b2e;
+    background: #fffaf6;
+    color: #624b40;
     font-size: 14px;
     box-sizing: border-box;
 
     &:focus {
-      border-color: #173d2c;
+      border-color: #624b40;
     }
   }
 
@@ -180,8 +180,8 @@ table {
 
   th {
     padding: 14px 12px;
-    background: #f7f2e8;
-    color: #173d2c;
+    background: #fff5ec;
+    color: #624b40;
     text-align: left;
     font-size: 14px;
     font-weight: 600;
@@ -200,7 +200,7 @@ table {
 }
 
 .order-id {
-  color: #173d2c;
+  color: #624b40;
   font-size: 14px;
 }
 
@@ -210,7 +210,7 @@ table {
   gap: 5px;
 
   strong {
-    color: #173d2c;
+    color: #624b40;
     font-size: 14px;
   }
 
@@ -221,7 +221,7 @@ table {
 }
 
 .order-amount {
-  color: #173d2c;
+  color: #624b40;
   font-size: 16px;
 }
 
@@ -237,18 +237,18 @@ table {
   white-space: nowrap;
 
   &.confirmed {
-    background: #e8f5eb;
-    color: #198754;
+    background: #fff5ec;
+    color: #a75f37;
   }
 
   &.processing {
     background: #fff5df;
-    color: #a77917;
+    color: #d99a6a;
   }
 
   &.shipped {
-    background: #e8f0ff;
-    color: #3764a8;
+    background: #fff1e6;
+    color: #a75f37;
   }
 
   &.out-for-delivery {
@@ -257,8 +257,8 @@ table {
   }
 
   &.delivered {
-    background: #e7f0f8;
-    color: #28628e;
+    background: #eaf5ec;
+    color: #356b45;
   }
 
   &.cancelled {
@@ -272,17 +272,17 @@ table {
 .view-btn {
   min-height: 33px;
   padding: 0 11px;
-  border: 1px solid #173d2c;
+  border: 1px solid #624b40;
   border-radius: 6px;
   background: white;
-  color: #173d2c;
+  color: #624b40;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
 
   &:hover {
-    background: #173d2c;
+    background: #624b40;
     color: white;
   }
 }
@@ -294,13 +294,13 @@ table {
   text-align: center;
 
   .empty-icon {
-    color: #b89b5e;
+    color: #d99a6a;
     font-size: 48px;
   }
 
   h3 {
     margin: 15px 0 8px;
-    color: #173d2c;
+    color: #624b40;
     font-size: 18px;
   }
 
@@ -324,7 +324,7 @@ table {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(12, 28, 19, 0.68);
+  background: rgba(98, 75, 64, 0.68);
   backdrop-filter: blur(5px);
   box-sizing: border-box;
 }
@@ -338,7 +338,7 @@ table {
   overflow: hidden;
   border: 1px solid rgba(232, 199, 122, 0.25);
   border-radius: 17px;
-  background: #fffdf8;
+  background: #fffaf6;
   box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
 }
 
@@ -347,7 +347,7 @@ table {
 .order-modal-header {
   flex-shrink: 0;
   padding: 25px 30px;
-  background: linear-gradient(135deg, #173d2c, #24583e);
+  background: linear-gradient(135deg, #624b40, #a75f37);
   color: white;
 }
 
@@ -360,7 +360,7 @@ table {
 }
 
 .modal-eyebrow {
-  color: #e8c77a;
+  color: #edb58e;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -404,13 +404,13 @@ table {
 }
 
 .order-reference-label {
-  color: #c7d4ca;
+  color: #d4ccc7;
   font-size: 10px;
   letter-spacing: 1.5px;
 }
 
 .order-header-date {
-  color: #d5e0d8;
+  color: #e0d9d5;
   font-size: 12px;
 }
 
@@ -451,25 +451,25 @@ table {
   justify-content: center;
   padding: 8px 13px;
   border-radius: 30px;
-  background: #e8f5eb;
-  color: #198754;
+  background: #fff5ec;
+  color: #a75f37;
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 
   &.confirmed {
-    background: #e8f5eb;
-    color: #198754;
+    background: #fff5ec;
+    color: #a75f37;
   }
 
   &.processing {
     background: #fff5df;
-    color: #a77917;
+    color: #d99a6a;
   }
 
   &.shipped {
-    background: #e8f0ff;
-    color: #3764a8;
+    background: #fff1e6;
+    color: #a75f37;
   }
 
   &.out-for-delivery {
@@ -478,8 +478,8 @@ table {
   }
 
   &.delivered {
-    background: #e7f0f8;
-    color: #28628e;
+    background: #eaf5ec;
+    color: #356b45;
   }
 
   &.cancelled {
@@ -496,7 +496,7 @@ table {
   overflow-y: auto;
   padding: 25px 30px;
   scrollbar-width: thin;
-  scrollbar-color: #c8d4c9 #f5f2eb;
+  scrollbar-color: #d4ccc8 #f5f2eb;
 
   &::-webkit-scrollbar {
     width: 6px;
@@ -504,7 +504,7 @@ table {
 
   &::-webkit-scrollbar-thumb {
     border-radius: 10px;
-    background: #c8d4c9;
+    background: #d4ccc8;
   }
 }
 
@@ -523,14 +523,14 @@ table {
 
   h4 {
     margin: 5px 0 0;
-    color: #173d2c;
+    color: #624b40;
     font-size: 17px;
     font-weight: 700;
   }
 }
 
 .modal-section-label {
-  color: #a68d53;
+  color: #a75f37;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -550,7 +550,7 @@ table {
   gap: 12px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid #eee8dc;
+  border: 1px solid #efddcf;
   border-radius: 11px;
   background: white;
 
@@ -562,12 +562,12 @@ table {
   }
 
   span {
-    color: #8a948d;
+    color: #948e8a;
     font-size: 14px;
   }
 
   strong {
-    color: #173d2c;
+    color: #624b40;
     font-size: 14px;
     overflow-wrap: anywhere;
   }
@@ -581,8 +581,8 @@ table {
   height: 39px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: #edf4ed;
-  color: #173d2c;
+  background: #fff5ec;
+  color: #624b40;
   font-size: 19px;
   font-weight: 700;
 }
@@ -613,12 +613,12 @@ table {
   }
 
   span:not(.detail-icon) {
-    color: #929b94;
+    color: #9b9592;
     font-size: 14px;
   }
 
   strong {
-    color: #243b2e;
+    color: #624b40;
     font-size: 13px;
     font-weight: 650;
     line-height: 1.5;
@@ -638,8 +638,8 @@ table {
   height: 32px;
   flex-shrink: 0;
   border-radius: 8px;
-  background: #f3f5ef;
-  color: #56725e;
+  background: #f5f1ef;
+  color: #806d61;
   font-size: 16px;
 }
 
@@ -648,8 +648,8 @@ table {
 .product-count {
   padding: 6px 11px;
   border-radius: 20px;
-  background: #f3f5ef;
-  color: #526c58;
+  background: #f5f1ef;
+  color: #806d61;
   font-size: 14px;
   font-weight: 700;
 }
@@ -676,7 +676,7 @@ table {
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 9px;
-  background: #f7f2e8;
+  background: #fff5ec;
 
   img {
     width: 100%;
@@ -694,13 +694,13 @@ table {
 
   strong {
     margin-bottom: 2px;
-    color: #173d2c;
+    color: #624b40;
     font-size: 13px;
     line-height: 1.4;
   }
 
   span {
-    color: #89928b;
+    color: #928c89;
     font-size: 14px;
   }
 }
@@ -713,12 +713,12 @@ table {
   flex-shrink: 0;
 
   span {
-    color: #929b94;
+    color: #9b9592;
     font-size: 10px;
   }
 
   strong {
-    color: #173d2c;
+    color: #624b40;
     font-size: 15px;
     white-space: nowrap;
   }
@@ -731,7 +731,7 @@ table {
   padding: 20px;
   border: 1px solid #e9e2d2;
   border-radius: 12px;
-  background: linear-gradient(135deg, #f9f7ef, #fffdf8);
+  background: linear-gradient(135deg, #f9f7ef, #fffaf6);
 }
 
 .status-update-heading {
@@ -742,13 +742,13 @@ table {
 
   h4 {
     margin: 5px 0;
-    color: #173d2c;
+    color: #624b40;
     font-size: 16px;
   }
 
   p {
     margin: 0;
-    color: #89928b;
+    color: #928c89;
     font-size: 14px;
   }
 }
@@ -761,8 +761,8 @@ table {
   height: 42px;
   flex-shrink: 0;
   border-radius: 11px;
-  background: #173d2c;
-  color: #e8c77a;
+  background: #624b40;
+  color: #edb58e;
   font-size: 23px;
 }
 
@@ -781,13 +781,13 @@ table {
   border-radius: 8px;
   outline: none;
   background: white;
-  color: #173d2c;
+  color: #624b40;
   font-size: 13px;
   cursor: pointer;
 
   &:focus {
-    border-color: #173d2c;
-    box-shadow: 0 0 0 3px rgba(23, 61, 44, 0.08);
+    border-color: #624b40;
+    box-shadow: 0 0 0 3px rgba(98, 75, 64, 0.08);
   }
 }
 
@@ -801,7 +801,7 @@ table {
   padding: 0 18px;
   border: none;
   border-radius: 8px;
-  background: #173d2c;
+  background: #624b40;
   color: white;
   font-size: 12px;
   font-weight: 700;
@@ -809,12 +809,12 @@ table {
   transition: 0.2s ease;
 
   &:hover:not(:disabled) {
-    background: #24583e;
-    box-shadow: 0 5px 14px rgba(23, 61, 44, 0.16);
+    background: #a75f37;
+    box-shadow: 0 5px 14px rgba(98, 75, 64, 0.16);
   }
 
   &:disabled {
-    background: #aab5ac;
+    background: #b5aeaa;
     cursor: not-allowed;
   }
 }
@@ -843,11 +843,11 @@ table {
   gap: 15px;
   flex-shrink: 0;
   padding: 16px 30px;
-  border-top: 1px solid #eee8dc;
+  border-top: 1px solid #efddcf;
   background: white;
 
   > span {
-    color: #9a9f98;
+    color: #9f9b98;
     font-size: 14px;
     font-style: italic;
   }
@@ -857,9 +857,9 @@ table {
   min-width: 105px;
   height: 39px;
   padding: 0 18px;
-  border: 1px solid #173d2c;
+  border: 1px solid #624b40;
   border-radius: 7px;
-  background: #173d2c;
+  background: #624b40;
   color: white;
   font-size: 12px;
   font-weight: 700;
@@ -867,7 +867,7 @@ table {
   transition: 0.2s ease;
 
   &:hover {
-    background: #24583e;
+    background: #a75f37;
   }
 }
 
@@ -1028,8 +1028,8 @@ table {
 
 .orders-page {
   padding: 18px;
-  color: #26382e;
-  background: #faf9f5;
+  color: #624b40;
+  background: #fffaf6;
   min-height: 100%;
 }
 
@@ -1044,20 +1044,20 @@ table {
 
   h2 {
     margin: 7px 0;
-    color: #173d2c;
+    color: #624b40;
     font-size: 27px;
     font-weight: 750;
   }
 
   p {
     margin: 0;
-    color: #7b827d;
+    color: #806d61;
     font-size: 14px;
   }
 }
 
 .section-label {
-  color: #a47d34;
+  color: #a75f37;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.7px;
@@ -1065,17 +1065,17 @@ table {
 
 .refresh-btn {
   padding: 11px 17px;
-  border: 1px solid #d5ad57;
+  border: 1px solid #edb58e;
   border-radius: 9px;
-  background: #173d2c;
-  color: #fffdf8;
+  background: #624b40;
+  color: #fffaf6;
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
   transition: 0.2s ease;
 
   &:hover {
-    background: #24563e;
+    background: #a75f37;
     transform: translateY(-1px);
   }
 }
@@ -1094,18 +1094,18 @@ table {
   background: #fff;
   border: 1px solid #eee9dc;
   border-radius: 13px;
-  box-shadow: 0 3px 12px rgba(23, 61, 44, 0.04);
+  box-shadow: 0 3px 12px rgba(98, 75, 64, 0.04);
 
   span {
     display: block;
     margin-bottom: 10px;
-    color: #858b86;
+    color: #8b8785;
     font-size: 12px;
     font-weight: 600;
   }
 
   strong {
-    color: #173d2c;
+    color: #624b40;
     font-size: 25px;
     font-weight: 750;
   }
@@ -1123,8 +1123,8 @@ table {
 }
 
 .success-message {
-  background: #eaf5ed;
-  color: #176b3a;
+  background: #eaf5ec;
+  color: #356b45;
   border: 1px solid #cce8d3;
 }
 
@@ -1141,7 +1141,7 @@ table {
   background: #fff;
   border: 1px solid #eee9dc;
   border-radius: 14px;
-  box-shadow: 0 4px 18px rgba(23, 61, 44, 0.04);
+  box-shadow: 0 4px 18px rgba(98, 75, 64, 0.04);
 }
 
 .list-heading {
@@ -1149,14 +1149,14 @@ table {
 
   h3 {
     margin: 0 0 6px;
-    color: #173d2c;
+    color: #624b40;
     font-size: 18px;
     font-weight: 750;
   }
 
   p {
     margin: 0;
-    color: #858b86;
+    color: #8b8785;
     font-size: 12px;
   }
 }
@@ -1175,14 +1175,14 @@ table {
     border: 1px solid #e5e4dc;
     border-radius: 8px;
     background: #fff;
-    color: #26382e;
+    color: #624b40;
     font-size: 13px;
     outline: none;
     transition: 0.2s ease;
 
     &:focus {
-      border-color: #a47d34;
-      box-shadow: 0 0 0 3px rgba(213, 173, 87, 0.12);
+      border-color: #a75f37;
+      box-shadow: 0 0 0 3px rgba(237, 181, 142, 0.12);
     }
   }
 
@@ -1214,7 +1214,7 @@ table {
   th {
     padding: 15px 13px;
     background: #f6f4ec;
-    color: #6d756e;
+    color: #75706d;
     font-size: 11px;
     font-weight: 750;
     text-transform: uppercase;
@@ -1225,7 +1225,7 @@ table {
   td {
     padding: 15px 13px;
     border-top: 1px solid #f0eee8;
-    color: #47544b;
+    color: #544c47;
     font-size: 12px;
     vertical-align: middle;
   }
@@ -1240,7 +1240,7 @@ table {
 }
 
 .order-id {
-  color: #173d2c;
+  color: #624b40;
   font-size: 12px;
   font-weight: 750;
 }
@@ -1251,18 +1251,18 @@ table {
   gap: 5px;
 
   strong {
-    color: #26382e;
+    color: #624b40;
     font-size: 12px;
   }
 
   span {
-    color: #858b86;
+    color: #8b8785;
     font-size: 11px;
   }
 }
 
 .order-amount {
-  color: #173d2c;
+  color: #624b40;
   font-weight: 750;
 }
 
@@ -1275,8 +1275,8 @@ table {
   font-size: 10px;
   font-weight: 750;
   white-space: nowrap;
-  background: #f1f2ed;
-  color: #59645c;
+  background: #f2efed;
+  color: #645d59;
 }
 
 .status-label {
@@ -1301,8 +1301,8 @@ table {
   }
 
   &.delivered {
-    background: #e6f5e9;
-    color: #176b3a;
+    background: #fff5ec;
+    color: #a75f37;
   }
 
   &.cancelled {
@@ -1313,17 +1313,17 @@ table {
 
 .view-btn {
   padding: 8px 12px;
-  border: 1px solid #d5ad57;
+  border: 1px solid #edb58e;
   border-radius: 7px;
-  background: #fffdf8;
-  color: #173d2c;
+  background: #fffaf6;
+  color: #624b40;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   transition: 0.2s ease;
 
   &:hover {
-    background: #173d2c;
+    background: #624b40;
     color: white;
   }
 }
@@ -1342,11 +1342,11 @@ table {
 }
 
 .pagination-info {
-  color: #858b86;
+  color: #8b8785;
   font-size: 12px;
 
   strong {
-    color: #173d2c;
+    color: #624b40;
     font-weight: 750;
   }
 }
@@ -1361,26 +1361,26 @@ table {
   min-width: 35px;
   height: 35px;
   padding: 0 11px;
-  border: 1px solid #e8e5dc;
+  border: 1px solid #efddcf;
   border-radius: 7px;
   background: #fff;
-  color: #526057;
+  color: #605752;
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover:not(:disabled):not(.active) {
-    border-color: #d5ad57;
-    background: #fffaf0;
-    color: #173d2c;
+    border-color: #edb58e;
+    background: #fffaf6;
+    color: #624b40;
   }
 
   &.active {
-    border-color: #173d2c;
-    background: #173d2c;
+    border-color: #624b40;
+    background: #624b40;
     color: #fff;
-    box-shadow: 0 3px 8px rgba(23, 61, 44, 0.18);
+    box-shadow: 0 3px 8px rgba(98, 75, 64, 0.18);
   }
 
   &:disabled {
@@ -1404,20 +1404,20 @@ table {
     height: 60px;
     margin: 0 auto 17px;
     border-radius: 50%;
-    background: #f5f1e5;
-    color: #a47d34;
+    background: #fff5ec;
+    color: #a75f37;
     font-size: 25px;
   }
 
   h3 {
     margin: 0 0 8px;
-    color: #173d2c;
+    color: #624b40;
     font-size: 17px;
   }
 
   p {
     margin: 0;
-    color: #858b86;
+    color: #8b8785;
     font-size: 13px;
   }
 }
@@ -1509,7 +1509,7 @@ table {
 
 .billing-subtitle {
   margin: 5px 0 0;
-  color: #8a8f8b;
+  color: #8f8c8a;
   font-size: 12px;
 }
 
@@ -1519,8 +1519,8 @@ table {
   gap: 7px;
   padding: 7px 11px;
   border-radius: 6px;
-  background: #edf3ef;
-  color: #173d2c;
+  background: #f3efed;
+  color: #624b40;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.7px;
@@ -1531,14 +1531,14 @@ table {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #39835a;
+  background: #a75f37;
 }
 
 .admin-billing-card {
   width: 100%;
   overflow: hidden;
   background: #fff;
-  border: 1px solid #e6e9e5;
+  border: 1px solid #e9e6e5;
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(20, 45, 31, 0.04);
 }
@@ -1551,8 +1551,8 @@ table {
   justify-content: space-between;
   gap: 20px;
   padding: 19px 22px;
-  background: #f7f9f7;
-  border-bottom: 1px solid #e8ece8;
+  background: #f9f8f7;
+  border-bottom: 1px solid #ece9e8;
 
   > div {
     display: flex;
@@ -1561,7 +1561,7 @@ table {
   }
 
   strong {
-    color: #173d2c;
+    color: #624b40;
     font-size: 14px;
     font-weight: 750;
   }
@@ -1569,7 +1569,7 @@ table {
 
 .billing-eyebrow,
 .billing-payment span {
-  color: #929991;
+  color: #999491;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.7px;
@@ -1583,7 +1583,7 @@ table {
 
 .billing-group {
   padding: 20px 22px;
-  border-bottom: 1px solid #edf0ed;
+  border-bottom: 1px solid #f0eeed;
 }
 
 .billing-group-title {
@@ -1593,13 +1593,13 @@ table {
   margin-bottom: 16px;
 
   span:first-child {
-    color: #173d2c;
+    color: #624b40;
     font-size: 13px;
     font-weight: 800;
   }
 
   span:last-child {
-    color: #9a9e9a;
+    color: #9e9b9a;
     font-size: 11px;
   }
 }
@@ -1618,12 +1618,12 @@ table {
   }
 
   > span {
-    color: #727a74;
+    color: #7a7572;
     font-size: 13px;
   }
 
   > strong {
-    color: #303832;
+    color: #383330;
     font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
@@ -1633,23 +1633,23 @@ table {
 .admin-bill-row.discount-row {
   > span,
   > strong {
-    color: #328252;
+    color: #a75f37;
   }
 }
 
 .admin-bill-row.subtotal-row {
   padding-top: 12px;
-  border-top: 1px dashed #e3e8e3;
+  border-top: 1px dashed #e8e5e3;
 
   > span,
   > strong {
-    color: #173d2c;
+    color: #624b40;
     font-weight: 800;
   }
 }
 
 .billing-free {
-  color: #328252 !important;
+  color: #a75f37 !important;
   font-weight: 800 !important;
 }
 
@@ -1661,7 +1661,7 @@ table {
   justify-content: space-between;
   gap: 15px;
   padding: 22px;
-  background: #173d2c;
+  background: #624b40;
 
   > div {
     display: flex;
@@ -1677,7 +1677,7 @@ table {
   }
 
   small {
-    color: #c1d0c4;
+    color: #d0c6c1;
     font-size: 11px;
   }
 
@@ -1697,7 +1697,7 @@ table {
   justify-content: space-between;
   gap: 15px;
   padding: 15px 22px;
-  background: #fbfcfb;
+  background: #fcfbfb;
 }
 
 .billing-footer-item {
@@ -1706,18 +1706,18 @@ table {
   gap: 5px;
 
   span {
-    color: #929991;
+    color: #999491;
     font-size: 11px;
   }
 
   strong {
-    color: #328252;
+    color: #a75f37;
     font-size: 13px;
     font-weight: 800;
   }
 
   .billing-order-status {
-    color: #173d2c;
+    color: #624b40;
   }
 }
 

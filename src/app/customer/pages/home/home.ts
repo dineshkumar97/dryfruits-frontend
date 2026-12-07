@@ -5,11 +5,12 @@ import {
   CategoryService,
   StoreCategory
 } from '../../../core/services/category';
+import { Reveal } from '../../../shared/directives/reveal';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, Reveal],
   templateUrl: './home.html',
   styleUrl: './home.scss'
 })

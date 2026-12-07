@@ -21,7 +21,7 @@
       <div class="stat-icon">✉</div>
       <div class="stat-info">
         <span>Total Enquiries</span>
-        <h3>{{ totalEnquiries() }}</h3>
+        <h3 [appCountUp]="totalEnquiries()" countDecimals="0"></h3>
         <small>All enquiries received</small>
       </div>
     </article>
@@ -30,7 +30,7 @@
       <div class="stat-icon">●</div>
       <div class="stat-info">
         <span>New Enquiries</span>
-        <h3>{{ newEnquiries() }}</h3>
+        <h3 [appCountUp]="newEnquiries()" countDecimals="0"></h3>
         <small>Awaiting review</small>
       </div>
     </article>
@@ -124,7 +124,7 @@
       </div>
 
       <span class="total-count">
-        {{ totalRecords }} enquiries
+        <span [appCountUp]="totalRecords" countDecimals="0"></span> enquiries
       </span>
     </div>
 
@@ -177,7 +177,8 @@
             </span>
 
             <span class="message-count">
-              {{ getMessageCount(enquiry) }} messages
+              <span [appCountUp]="getMessageCount(enquiry)" countDecimals="0"></span>
+              {{ getMessageCount(enquiry) === 1 ? 'message' : 'messages' }}
             </span>
 
           </div>
@@ -199,11 +200,11 @@
 
       <div class="pagination-info">
         Showing
-        <strong>{{ startRecord }}</strong>
+        <strong [appCountUp]="startRecord" countDecimals="0"></strong>
         -
-        <strong>{{ endRecord }}</strong>
+        <strong [appCountUp]="endRecord" countDecimals="0"></strong>
         of
-        <strong>{{ totalRecords }}</strong>
+        <strong [appCountUp]="totalRecords" countDecimals="0"></strong>
       </div>
 
       <div class="pagination-actions">
@@ -213,7 +214,8 @@
         </button>
 
         <span class="page-number">
-          Page {{ currentPage }} of {{ totalPages }}
+          Page <span [appCountUp]="currentPage" countDecimals="0"></span>
+          of <span [appCountUp]="totalPages" countDecimals="0"></span>
         </span>
 
         <button type="button" class="page-btn" (click)="nextPage()" [disabled]="currentPage >= totalPages || isLoading">
@@ -330,7 +332,7 @@
         </div>
 
         <span class="conversation-count">
-          {{ getMessageCount(selectedEnquiry) }} messages
+          <span [appCountUp]="getMessageCount(selectedEnquiry)" countDecimals="0"></span> messages
         </span>
       </div>
 

@@ -117,31 +117,34 @@
             <strong>{{ item.name }}</strong>
 
             <span>Weight: {{ item.weight }}</span>
-            <span>Quantity: {{ item.quantity }} packs</span>
+            <span>Quantity: <span [appCountUp]="item.quantity" countDecimals="0" countSuffix=" packs"></span></span>
 
             <div class="price-line">
               <span>Price per pack:</span>
-              <strong>₹{{ item.price }}</strong>
+              <strong [appCountUp]="item.price" countPrefix="₹"></strong>
               @if (getItemSavings(item) > 0) {
-              <del>₹{{ item.oldPrice }}</del>
+              <del [appCountUp]="item.oldPrice" countPrefix="₹"></del>
               }
             </div>
 
             @if (getItemSavings(item) > 0) {
-            <span class="discount-info">
-              You save ₹{{ getItemSavings(item) }} per pack
-            </span>
+            <span
+              class="discount-info"
+              [appCountUp]="getItemSavings(item)"
+              countPrefix="You save ₹"
+              countSuffix=" per pack"></span>
             }
 
             <div class="product-total">
               <span>Item Total</span>
-              <strong>₹{{ item.price * item.quantity }}</strong>
+              <strong [appCountUp]="item.price * item.quantity" countPrefix="₹"></strong>
             </div>
 
             @if (getItemSavings(item) > 0) {
-            <span class="discount-info">
-              Total savings: ₹{{ getItemSavings(item) * item.quantity }}
-            </span>
+            <span
+              class="discount-info"
+              [appCountUp]="getItemSavings(item) * item.quantity"
+              countPrefix="Total savings: ₹"></span>
             }
           </div>
 
@@ -154,19 +157,20 @@
 
         <div class="info-row">
           <span>Original Price</span>
-          <strong>₹{{ originalSubtotal() }}</strong>
+          <strong [appCountUp]="originalSubtotal()" countPrefix="₹"></strong>
         </div>
 
         <div class="info-row">
-          <span>Total Discount ({{ discountPercentage() }}%)</span>
-          <strong class="discount-info">
-            -₹{{ totalDiscount() }}
-          </strong>
+          <span>Total Discount (<span [appCountUp]="discountPercentage()" countDecimals="0" countSuffix="%"></span>)</span>
+          <strong
+            class="discount-info"
+            [appCountUp]="totalDiscount()"
+            countPrefix="-₹"></strong>
         </div>
 
         <div class="total-row">
           <span>Total Amount</span>
-          <strong>₹{{ order()?.subtotal }}</strong>
+          <strong [appCountUp]="order()?.subtotal ?? 0" countPrefix="₹"></strong>
         </div>
 
       </div>

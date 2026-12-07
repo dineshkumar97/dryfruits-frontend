@@ -4,18 +4,18 @@
    Angular 21 | SCSS ONLY
 ============================================================ */
 
-$green: #173d2c;
-$green-dark: #0b281c;
-$green-light: #285b42;
+$green: #624b40;
+$green-dark: #49342c;
+$green-light: #80685d;
 
-$gold: #d5ad57;
-$gold-light: #f5df9b;
-$gold-dark: #a47d34;
+$gold: #edb58e;
+$gold-light: #f6d7bf;
+$gold-dark: #a75f37;
 
-$ivory: #fffdf8;
-$cream: #f7f2e8;
+$ivory: #fffaf6;
+$cream: #fff5ec;
 
-$text: #243b2e;
+$text: #624b40;
 $muted: #777;
 
 $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
@@ -33,7 +33,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   background:
     radial-gradient(circle at 8% 12%, rgba($gold, 0.08), transparent 28%),
     radial-gradient(circle at 92% 42%, rgba($green-light, 0.07), transparent 30%),
-    linear-gradient(135deg, $ivory 0%, $cream 48%, #fffefa 100%);
+    linear-gradient(135deg, $ivory 0%, $cream 48%, #fffaf6 100%);
   color: $text;
 }
 
@@ -118,7 +118,7 @@ h1 {
   border: 1px solid rgba($gold-dark, 0.28);
   border-radius: 30px;
   background: rgba(255, 255, 255, 0.92);
-  color: #315e3c;
+  color: #a75f37;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
@@ -284,7 +284,7 @@ h1 {
   height: 39px;
   border: 1px solid rgba($gold-dark, 0.3);
   border-radius: 10px;
-  background: linear-gradient(145deg, #fffdf7, #f1f5ed);
+  background: linear-gradient(145deg, #fffaf6, #fff5ec);
   color: $green;
   font-size: 14px;
   font-weight: 800;
@@ -325,8 +325,8 @@ h1 {
     border: 1px solid rgba($gold-dark, 0.28);
     border-radius: 8px;
     outline: none;
-    background: #fffefa;
-    color: #26372d;
+    background: #fffaf6;
+    color: #624b40;
     font: inherit;
     font-size: 14px;
     transition:
@@ -397,7 +397,7 @@ h1 {
   border: 1px solid rgba($gold-dark, 0.24);
   border-radius: 20px;
   background: $cream;
-  color: #315e3c;
+  color: #a75f37;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -413,9 +413,9 @@ h1 {
   gap: 13px;
   padding: 15px;
   margin-bottom: 22px;
-  border: 1px solid #dcebdc;
+  border: 1px solid #ebe2dc;
   border-radius: 10px;
-  background: #f0f7ed;
+  background: #f7f1ed;
   animation: checkout-badge-arrive 0.65s $ease-royal both;
   transition: transform 0.35s $ease-royal;
 
@@ -425,12 +425,12 @@ h1 {
 
   strong {
     display: block;
-    color: #28633c;
+    color: #a75f37;
     font-size: 15px;
   }
 
   p {
-    color: #65816a;
+    color: #806d61;
     font-size: 12px;
     margin: 4px 0 0;
   }
@@ -442,8 +442,8 @@ h1 {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: #dcebdc;
-  color: #28633c;
+  background: #ebe2dc;
+  color: #a75f37;
   font-size: 20px;
   font-weight: 800;
   flex-shrink: 0;
@@ -554,8 +554,8 @@ h1 {
   }
 
   .discount {
-    background: #edf5e9;
-    color: #28733c;
+    background: #f5ede9;
+    color: #a75f37;
     padding: 4px 7px;
     border-radius: 5px;
     font-size: 10px;
@@ -605,16 +605,16 @@ h1 {
 }
 
 .savings-row {
-  color: #28733c;
+  color: #a75f37;
   font-weight: 650;
 
   strong {
-    color: #28733c;
+    color: #a75f37;
   }
 }
 
 .free-label {
-  color: #28733c !important;
+  color: #a75f37 !important;
   font-size: 12px;
   font-weight: 800;
 }
@@ -644,8 +644,8 @@ h1 {
   margin-top: 17px;
   padding: 12px;
   border-radius: 7px;
-  background: #f0f7ed;
-  color: #28733c;
+  background: #f7f1ed;
+  color: #a75f37;
   font-size: 12px;
   font-weight: 750;
   transition: transform 0.35s $ease-royal;
@@ -671,7 +671,7 @@ h1 {
   margin-top: 22px;
   border: 1px solid rgba($gold-dark, 0.22);
   border-radius: 9px;
-  background: #fffdf8;
+  background: #fffaf6;
 
   strong {
     display: block;
@@ -705,7 +705,7 @@ h1 {
   padding: 15px;
   border: 1px solid rgba($gold-dark, 0.25);
   border-radius: 9px;
-  background: #f9fbf7;
+  background: #fbf8f7;
   cursor: pointer;
   transition:
     transform 0.35s $ease-royal,
@@ -732,7 +732,7 @@ h1 {
   width: 39px;
   height: 39px;
   border-radius: 9px;
-  background: #e8efe3;
+  background: #efe7e3;
   color: $green;
   font-size: 20px;
   font-weight: 800;
@@ -760,8 +760,8 @@ h1 {
 .payment-tag {
   padding: 5px 8px;
   border-radius: 5px;
-  background: #e8f3e9;
-  color: #28733c;
+  background: #fff5ec;
+  color: #a75f37;
   font-size: 10px;
   font-weight: 800;
 }
@@ -1000,7 +1000,7 @@ h1 {
 
 .form-group input.ng-valid.ng-touched,
 .form-group textarea.ng-valid.ng-touched {
-  border-color: #198754;
+  border-color: #a75f37;
 }
 
 .stock-error-message {
@@ -1143,7 +1143,7 @@ h1 {
 
 input:disabled {
   background: #f1f1ed;
-  color: #a5aaa1;
+  color: #aaa4a1;
   border: 1px solid #e5e6df;
   opacity: 0.55;
   cursor: not-allowed;
@@ -1153,7 +1153,7 @@ input:disabled {
 }
 
 input:disabled::placeholder {
-  color: #b8bcb5;
+  color: #bcb8b5;
 }
 
 input:disabled:focus {
@@ -1197,7 +1197,7 @@ input:disabled:focus {
   border-radius: 26px;
   background:
     radial-gradient(ellipse at 100% 0%, rgba($gold, 0.14), transparent 42%),
-    linear-gradient(135deg, #fffefa 0%, #faf6ed 55%, #f5eddd 100%);
+    linear-gradient(135deg, #fffaf6 0%, #fff1e6 55%, #fff1e6 100%);
   box-shadow:
     0 14px 38px rgba(67, 55, 30, 0.06),
     inset 0 1px 0 #ffffff;
@@ -1281,7 +1281,7 @@ input:disabled:focus {
       content: "";
       width: 26px;
       height: 1px;
-      background: #c39a4c;
+      background: #d99a6a;
     }
   }
 
@@ -1313,7 +1313,7 @@ input:disabled:focus {
   p {
     max-width: 580px;
     margin: 0;
-    color: #7d7769;
+    color: #806d61;
     font-size: 14px;
     letter-spacing: 0.25px;
     line-height: 1.7;
@@ -1330,8 +1330,8 @@ input:disabled:focus {
     margin-right: 8px;
     border: 1px solid rgba($gold-dark, 0.35);
     border-radius: 50%;
-    color: #b18b45;
-    background: linear-gradient(145deg, #fffdf7, #f5ebd6);
+    color: #d99a6a;
+    background: linear-gradient(145deg, #fffaf6, #fff1e6);
     box-shadow:
       0 8px 25px rgba($gold-dark, 0.1),
       inset 0 1px 0 #ffffff;

@@ -21,17 +21,17 @@
   <div class="category-summary">
     <div class="summary-card">
       <span>Total Categories</span>
-      <strong>{{ totalCategories() }}</strong>
+      <strong [appCountUp]="totalCategories()" countDecimals="0"></strong>
     </div>
 
     <div class="summary-card">
       <span>Active Categories</span>
-      <strong>{{ activeCategories() }}</strong>
+      <strong [appCountUp]="activeCategories()" countDecimals="0"></strong>
     </div>
 
     <div class="summary-card">
       <span>Inactive Categories</span>
-      <strong>{{ inactiveCategories() }}</strong>
+      <strong [appCountUp]="inactiveCategories()" countDecimals="0"></strong>
     </div>
   </div>
 

@@ -311,7 +311,7 @@
             </div>
 
             <span class="item-count">
-              {{ getTotalQuantity }} items
+              <span [appCountUp]="getTotalQuantity" countDecimals="0"></span> items
             </span>
           </div>
 
@@ -323,10 +323,14 @@
 
               <div>
                 <strong>
-                  You're saving ₹{{ totalSavings | number:'1.0-2' }}!
+                 <span
+                   [appCountUp]="totalSavings"
+                   countPrefix="You're saving ₹"
+                   countSuffix="!"></span>
                 </strong>
                 <p>
-                  {{ totalSavingsPercentage }}% savings on your products
+                  <span [appCountUp]="totalSavingsPercentage" countDecimals="0" countSuffix="%"></span>
+                  savings on your products
                 </p>
               </div>
             </div>
@@ -335,7 +339,7 @@
           <!-- PRODUCTS -->
 
           <div class="products-heading">
-            <span>Shipment of {{ getTotalQuantity }} items</span>
+            <span>Shipment of <span [appCountUp]="getTotalQuantity" countDecimals="0"></span> items</span>
           </div>
 
           @for (item of cartItems; track item.productId + item.weight) {
@@ -345,7 +349,7 @@
               <div class="product-image">
                 <img [src]="item.image" [alt]="item.name">
                 <span class="quantity-badge">
-                  {{ item.quantity }}
+                  <span [appCountUp]="item.quantity" countDecimals="0"></span>
                 </span>
               </div>
 
@@ -359,18 +363,18 @@
 
                 <div class="checkout-product-price">
 
-                  <strong>
-                    ₹{{ item.price * item.quantity | number:'1.0-2' }}
-                  </strong>
+                  <strong
+                    [appCountUp]="item.price * item.quantity"
+                    countPrefix="₹"></strong>
 
                   @if (item.oldPrice > item.price) {
 
-                    <del>
-                      ₹{{ item.oldPrice * item.quantity | number:'1.0-2' }}
-                    </del>
+                    <del
+                      [appCountUp]="item.oldPrice * item.quantity"
+                      countPrefix="₹"></del>
 
                     <span class="discount">
-                      {{ getProductDiscount(item) }}% OFF
+                      <span [appCountUp]="getProductDiscount(item)" countDecimals="0" countSuffix="% OFF"></span>
                     </span>
                   }
 
@@ -393,23 +397,17 @@
 
               <div class="price-values">
                 @if (totalSavings > 0) {
-                  <del>
-                    ₹{{ originalSubtotal | number:'1.0-2' }}
-                  </del>
+                  <del [appCountUp]="originalSubtotal" countPrefix="₹"></del>
                 }
 
-                <strong>
-                  ₹{{ subtotal | number:'1.0-2' }}
-                </strong>
+                <strong [appCountUp]="subtotal" countPrefix="₹"></strong>
               </div>
             </div>
 
             @if (totalSavings > 0) {
               <div class="summary-row savings-row">
                 <span>Saved on items</span>
-                <strong>
-                  -₹{{ totalSavings | number:'1.0-2' }}
-                </strong>
+                <strong [appCountUp]="totalSavings" countPrefix="-₹"></strong>
               </div>
             }
 
@@ -417,27 +415,27 @@
               <span>Delivery charge</span>
 
               <div class="delivery-values">
-                <del>₹{{ deliveryCharge }}</del>
+                <del [appCountUp]="deliveryCharge" countPrefix="₹"></del>
                 <strong class="free-label">FREE</strong>
               </div>
             </div>
 
             <div class="summary-row">
               <span>Handling charge</span>
-              <strong>₹{{ handlingCharge }}</strong>
+              <strong [appCountUp]="handlingCharge" countPrefix="₹"></strong>
             </div>
 
             <div class="summary-total">
               <span>Grand Total</span>
-              <strong>
-                ₹{{ grandTotal | number:'1.0-2' }}
-              </strong>
+              <strong [appCountUp]="grandTotal" countPrefix="₹"></strong>
             </div>
 
             @if (totalSavings > 0) {
               <div class="total-savings">
                 <span>✓</span>
-                Your total savings ₹{{ totalSavings | number:'1.0-2' }}
+                <span
+                  [appCountUp]="totalSavings"
+                  countPrefix="Your total savings ₹"></span>
               </div>
             }
 
@@ -479,7 +477,8 @@
               <span class="button-spinner"></span>
               Processing your order...
             } @else {
-              Place Order · ₹{{ grandTotal | number:'1.0-2' }}
+              Place Order ·
+              <span [appCountUp]="grandTotal" countPrefix="₹"></span>
             }
 
           </button>
@@ -487,6 +486,11 @@
           <div class="secure-note">
             <span>🔒</span>
             Your information is safe and secure
+          </div>
+
+          <div class="customer-support-callout">
+            <span>Need help completing your order?</span>
+            <a href="tel:+918438386165">Call us: 8438386165</a>
           </div>
 
           <a routerLink="/cart" class="back-to-cart">

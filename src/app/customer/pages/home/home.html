@@ -7,29 +7,35 @@
     <div class="hero-content">
 
       <span class="hero-label">
-        WELCOME TO RATA SREE
+        HANDPICKED DRY FRUITS · MADE FOR EVERYDAY
       </span>
 
       <h1>
-        Nature's Finest
-        <span>Treasures</span>
+        A little nature.
+        <span>A lot to love.</span>
       </h1>
 
       <p>
-        Discover premium quality dry fruits, nuts and
-        healthy treats. Freshness and goodness in every bite.
+        Find your favourites in a feel-good collection of nuts,
+        dried fruits and delicious everyday treats.
       </p>
 
       <div class="hero-actions">
 
         <a routerLink="/products" class="primary-btn">
-          Shop Now
+          Explore the collection <span aria-hidden="true">→</span>
         </a>
 
         <a routerLink="/about" class="secondary-btn">
-          Discover More
+          Our story
         </a>
 
+      </div>
+
+      <div class="hero-promises" aria-label="Rata Sree shopping highlights">
+        <span><i aria-hidden="true">✓</i> Thoughtfully selected</span>
+        <span><i aria-hidden="true">✓</i> Packed with care</span>
+        <span><i aria-hidden="true">✓</i> Easy online ordering</span>
       </div>
 
     </div>
@@ -38,17 +44,20 @@
       <img
         src="images/home.png"
         alt="Premium assortment of dry fruits">
+      <div class="hero-image-note">
+        <span>YOUR EVERYDAY PICK</span>
+        <strong>Good things grow here.</strong>
+      </div>
     </div>
 
   </div>
 
 </section>
 
-
 <!-- DYNAMIC CATEGORIES SECTION -->
 <section class="categories-section">
 
-  <div class="section-heading">
+  <div class="section-heading" appReveal>
 
     <span>EXPLORE OUR COLLECTION</span>
 
@@ -64,7 +73,7 @@
 
     @for (category of categories; track category.id) {
 
-      <div class="category-card">
+      <div class="category-card" appReveal [revealDelay]="($index % 3) * 120">
 
         <div class="category-image">
 
@@ -92,6 +101,29 @@
 
   </div>
 
+</section>
+
+<section class="wellness-section" aria-labelledby="wellness-title">
+  <div class="wellness-container">
+    <div class="wellness-copy" appReveal>
+      <span class="wellness-kicker">NATURALLY NOURISHING</span>
+      <h2 id="wellness-title">Goodness for <span>everyday moments.</span></h2>
+      <p>
+        Discover naturally delicious nuts and dried fruits, thoughtfully selected
+        for snack breaks, sharing moments and everyday enjoyment.
+      </p>
+      <a routerLink="/products" class="wellness-link">Find your favourites <span aria-hidden="true">→</span></a>
+    </div>
+
+    <figure class="wellness-photo rs-float">
+      <img src="images/dry_mix.png" alt="A bowl filled with colorful dried fruits and nuts">
+      <span class="wellness-seal" aria-hidden="true">GOOD<br>NESS</span>
+      <figcaption>
+        <span>THE EVERYDAY RITUAL</span>
+        <strong>A little nature in every handful.</strong>
+      </figcaption>
+    </figure>
+  </div>
 </section>
 
 

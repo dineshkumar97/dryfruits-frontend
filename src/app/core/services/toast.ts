@@ -20,10 +20,7 @@ export class Toast {
   show(message: string, type: ToastType = 'success'): void {
     const id = ++this.toastId;
 
-    this.messages.update(toasts => [
-      ...toasts,
-      { id, message, type }
-    ]);
+    this.messages.set([{ id, message, type }]);
 
     setTimeout(() => {
       this.remove(id);

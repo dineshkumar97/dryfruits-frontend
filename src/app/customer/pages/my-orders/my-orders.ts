@@ -19,6 +19,8 @@ import {
   OrderService,
   Order
 } from '../../../core/services/order';
+import { Toast } from '../../../core/services/toast';
+import { CountUp } from '../../../shared/directives/count-up';
 
 @Component({
   selector: 'app-my-orders',
@@ -26,7 +28,8 @@ import {
   imports: [
     RouterLink,
     DatePipe,
-    NgClass
+    NgClass,
+    CountUp
   ],
   templateUrl: './my-orders.html',
   styleUrl: './my-orders.scss'
@@ -59,19 +62,12 @@ export class MyOrders implements OnInit {
   cancellingOrderId = signal<string | null>(null);
 
   // --------------------------------
-  // TOAST SIGNALS
-  // --------------------------------
-
-  toastMessage = signal('');
-  toastType = signal<'success' | 'error'>('success');
-  showToast = signal(false);
-
-  // --------------------------------
   // CONSTRUCTOR
   // --------------------------------
 
   constructor(
     private orderService: OrderService,
+    private toastService: Toast,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
@@ -422,14 +418,7 @@ isStepCompleted(status: string, step: number): boolean {
     message: string,
     type: 'success' | 'error'
   ): void {
-
-    this.toastMessage.set(message);
-    this.toastType.set(type);
-    this.showToast.set(true);
-  }
-
-  closeToast(): void {
-    this.showToast.set(false);
+    this.toastService.show(message, type);
   }
 
 }

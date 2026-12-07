@@ -17,6 +17,7 @@ import {
 } from '../../../core/services/product';
 
 import { Toast } from '../../../core/services/toast';
+import { CountUp } from '../../../shared/directives/count-up';
 
 type ReportPeriod =
   | 'TODAY'
@@ -29,7 +30,7 @@ type ReportPeriod =
 @Component({
   selector: 'app-packing-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, CountUp],
   templateUrl: './packing-management.html',
   styleUrl: './packing-management.scss'
 })

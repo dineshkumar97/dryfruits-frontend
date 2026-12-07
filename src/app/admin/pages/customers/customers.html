@@ -26,7 +26,7 @@
       <div class="summary-icon">♙</div>
       <div class="summary-content">
         <span>Registered Customers</span>
-        <strong>{{ totalCustomers() }}</strong>
+        <strong [appCountUp]="totalCustomers()" countDecimals="0"></strong>
         <small>Customer accounts</small>
       </div>
     </div>
@@ -35,7 +35,7 @@
       <div class="summary-icon">▤</div>
       <div class="summary-content">
         <span>Total Orders</span>
-        <strong>{{ totalCustomerOrders() }}</strong>
+        <strong [appCountUp]="totalCustomerOrders()" countDecimals="0"></strong>
         <small>Across all customers</small>
       </div>
     </div>
@@ -44,9 +44,7 @@
       <div class="summary-icon">₹</div>
       <div class="summary-content">
         <span>Total Order Amount</span>
-        <strong>
-          {{ totalCustomerAmount() | currency:'INR':'symbol':'1.0-2':'en-IN' }}
-        </strong>
+        <strong [appCountUp]="totalCustomerAmount()" countPrefix="₹" countLocale="en-IN"></strong>
         <small>Includes all order statuses</small>
       </div>
     </div>
@@ -72,7 +70,7 @@
       </div>
 
       <span class="customer-total">
-        {{ filteredCustomers().length }} Customers
+        <span [appCountUp]="filteredCustomers().length" countDecimals="0"></span> Customers
       </span>
     </div>
 
@@ -171,14 +169,13 @@
 
                 <td>
                   <span class="orders-count">
-                    {{ customer.totalOrders }}
+                    <span [appCountUp]="customer.totalOrders" countDecimals="0"></span>
                   </span>
                 </td>
 
                 <td>
-                  <strong class="table-amount">
-                    {{ customer.totalAmount | currency:'INR':'symbol':'1.0-2':'en-IN' }}
-                  </strong>
+                  <strong class="table-amount" [appCountUp]="customer.totalAmount" countPrefix="₹"
+                    countLocale="en-IN"></strong>
                 </td>
 
                 <td>
@@ -215,8 +212,9 @@
       <div class="pagination-container">
 
         <div class="pagination-info">
-          Showing <strong>{{ startItem() }}–{{ endItem() }}</strong>
-          of <strong>{{ filteredCustomers().length }}</strong> customers
+          Showing <strong><span [appCountUp]="startItem()" countDecimals="0"></span>–<span
+              [appCountUp]="endItem()" countDecimals="0"></span></strong>
+          of <strong><span [appCountUp]="filteredCustomers().length" countDecimals="0"></span></strong> customers
         </div>
 
         @if (totalPages() > 1) {
@@ -348,7 +346,7 @@
                 <div class="overview-icon">▤</div>
                 <div>
                   <span>Total Orders</span>
-                  <strong>{{ customer.totalOrders }}</strong>
+                  <strong [appCountUp]="customer.totalOrders" countDecimals="0"></strong>
                   <small>Orders placed</small>
                 </div>
               </div>
@@ -357,9 +355,7 @@
                 <div class="overview-icon">₹</div>
                 <div>
                   <span>Total Order Amount</span>
-                  <strong>
-                    {{ customer.totalAmount | currency:'INR':'symbol':'1.0-2':'en-IN' }}
-                  </strong>
+                  <strong [appCountUp]="customer.totalAmount" countPrefix="₹"></strong>
                   <small>All order statuses</small>
                 </div>
               </div>
@@ -405,12 +401,11 @@
                     <span>{{ item.label }}</span>
                   </div>
 
-                  <strong class="status-card-amount">
-                    {{ customer.statusSummary[item.key].amount | currency:'INR':'symbol':'1.0-2':'en-IN' }}
-                  </strong>
+                  <strong class="status-card-amount" [appCountUp]="customer.statusSummary[item.key].amount"
+                    countPrefix="₹"></strong>
 
                   <span class="status-card-count">
-                    {{ customer.statusSummary[item.key].orders }}
+                    <span [appCountUp]="customer.statusSummary[item.key].orders" countDecimals="0"></span>
                     {{ customer.statusSummary[item.key].orders === 1 ? 'Order' : 'Orders' }}
                   </span>
 
@@ -422,14 +417,12 @@
             <div class="order-total-row">
               <div>
                 <span>Total Orders</span>
-                <strong>{{ customer.totalOrders }}</strong>
+                <strong [appCountUp]="customer.totalOrders" countDecimals="0"></strong>
               </div>
 
               <div>
                 <span>Total Order Amount</span>
-                <strong>
-                  {{ customer.totalAmount | currency:'INR':'symbol':'1.0-2':'en-IN' }}
-                </strong>
+                <strong [appCountUp]="customer.totalAmount" countPrefix="₹"></strong>
               </div>
             </div>
 

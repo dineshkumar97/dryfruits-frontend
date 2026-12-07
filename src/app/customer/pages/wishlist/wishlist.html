@@ -16,7 +16,7 @@
 
     <div class="wishlist-heading">
       <h2>Saved Products</h2>
-      <span>{{ wishlistProducts().length }} Products</span>
+      <span><span [appCountUp]="wishlistProducts().length" countDecimals="0"></span> Products</span>
     </div>
 
     <div class="wishlist-grid">
@@ -47,8 +47,8 @@
           <p>{{ product.weight }}</p>
 
           <div class="product-price">
-            <strong>₹{{ product.price }}</strong>
-            <del>₹{{ product.oldPrice }}</del>
+            <strong [appCountUp]="product.price" countPrefix="₹"></strong>
+            <del [appCountUp]="product.oldPrice" countPrefix="₹"></del>
           </div>
 
           <!-- Stock and Cart Actions -->

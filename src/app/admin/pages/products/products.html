@@ -18,17 +18,17 @@
 
     <div class="summary-card">
       <span>Total Products</span>
-      <strong>{{ totalProducts() }}</strong>
+      <strong [appCountUp]="totalProducts()" countDecimals="0"></strong>
     </div>
 
     <div class="summary-card">
       <span>Active Products</span>
-      <strong>{{ availableProducts() }}</strong>
+      <strong [appCountUp]="availableProducts()" countDecimals="0"></strong>
     </div>
 
     <div class="summary-card">
       <span>Inactive Products</span>
-      <strong>{{ inactiveProducts() }}</strong>
+      <strong [appCountUp]="inactiveProducts()" countDecimals="0"></strong>
     </div>
 
   </div>
@@ -454,7 +454,7 @@
 
       <div>
         <h3>Product Catalogue</h3>
-        <p>{{ filteredProducts().length }} products found</p>
+        <p><span [appCountUp]="filteredProducts().length" countDecimals="0"></span> products found</p>
       </div>
 
     </div>
@@ -535,19 +535,14 @@
 
             <td>{{ product.weight }}</td>
             <td>
-              <del>
-                ₹{{ product.oldPrice | number:'1.2-2' }}
-              </del>
+              <del [appCountUp]="product.oldPrice" countPrefix="₹"></del>
             </td>
             <td>
-              <strong>
-                ₹{{ product.price | number:'1.2-2' }}
-              </strong>
+              <strong [appCountUp]="product.price" countPrefix="₹"></strong>
             </td>
             <td>
-              <span class="discount">
-              {{ getDiscountPercentage(product) }}% OFF
-            </span>
+              <span class="discount" [appCountUp]="getDiscountPercentage(product)" countDecimals="0"
+                countSuffix="% OFF"></span>
             <td>
 
               <button type="button" class="status-btn" [class.inactive]="!product.active"
@@ -589,8 +584,9 @@
     <div class="products-pagination">
 
       <div class="pagination-info">
-        Showing {{ startItem() }}–{{ endItem() }}
-        of {{ filteredProducts().length }} products
+        Showing <span [appCountUp]="startItem()" countDecimals="0"></span>–<span [appCountUp]="endItem()"
+          countDecimals="0"></span>
+        of <span [appCountUp]="filteredProducts().length" countDecimals="0"></span> products
       </div>
 
       <div class="pagination-controls">

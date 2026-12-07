@@ -12,6 +12,7 @@ import {
   ProductService,
   Product
 } from '../../../core/services/product';
+import { CountUp } from '../../../shared/directives/count-up';
 
 interface RecentOrder {
   orderId: string;
@@ -34,7 +35,7 @@ interface CategorySales {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [],
+  imports: [CountUp],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
@@ -72,43 +73,50 @@ export class Dashboard {
   stats = [
     {
       title: 'Total Order Value',
-      value: '₹0',
+      value: 0,
+      prefix: '₹',
       icon: '₹',
       description: 'Including delivery and handling charges'
     },
     {
       title: "Today's Order Value",
-      value: '₹0',
+      value: 0,
+      prefix: '₹',
       icon: '₹',
       description: 'Including delivery and handling charges'
     },
     {
       title: 'Total Orders Received',
-      value: '0',
+      value: 0,
+      prefix: '',
       icon: '▤',
       description: 'All orders received'
     },
     {
       title: 'Total Packs Sold',
-      value: '0',
+      value: 0,
+      prefix: '',
       icon: '▣',
       description: 'Packs sold excluding cancelled orders'
     },
     {
       title: 'Total Products',
-      value: '0',
+      value: 0,
+      prefix: '',
       icon: '▣',
       description: 'Products in catalogue'
     },
     {
       title: 'Total Customers',
-      value: '0',
+      value: 0,
+      prefix: '',
       icon: '♙',
       description: 'Unique customers'
     },
     {
       title: 'Total Categories',
-      value: '0',
+      value: 0,
+      prefix: '',
       icon: '▦',
       description: 'Categories in catalogue'
     }
@@ -153,11 +161,6 @@ export class Dashboard {
       orderDate.getMonth() === today.getMonth() &&
       orderDate.getDate() === today.getDate()
     );
-  }
-
-  // FORMAT CURRENCY
-  private formatCurrency(amount: number): string {
-    return `₹${Number(amount || 0).toLocaleString('en-IN')}`;
   }
 
   // FORMAT DATE
@@ -323,43 +326,50 @@ export class Dashboard {
     this.stats = [
       {
         title: 'Total Order Value',
-        value: this.formatCurrency(totalSales),
+        value: totalSales,
+        prefix: '₹',
         icon: '₹',
         description: 'Including delivery and handling charges'
       },
       {
         title: "Today's Order Value",
-        value: this.formatCurrency(todaySales),
+        value: todaySales,
+        prefix: '₹',
         icon: '₹',
         description: 'Including delivery and handling charges'
       },
       {
         title: 'Total Orders Received',
-        value: String(this.allOrders.length),
+        value: this.allOrders.length,
+        prefix: '',
         icon: '▤',
         description: 'All orders received'
       },
       {
         title: 'Total Packs Sold',
-        value: totalQuantity.toLocaleString('en-IN'),
+        value: totalQuantity,
+        prefix: '',
         icon: '▣',
         description: 'Packs sold excluding cancelled orders'
       },
       {
         title: 'Total Products',
-        value: this.adminProducts.length.toLocaleString('en-IN'),
+        value: this.adminProducts.length,
+        prefix: '',
         icon: '▣',
         description: 'Products in catalogue'
       },
       {
         title: 'Total Customers',
-        value: totalCustomers.toLocaleString('en-IN'),
+        value: totalCustomers,
+        prefix: '',
         icon: '♙',
         description: 'Unique customers'
       },
       {
         title: 'Total Categories',
-        value: totalCategories.toLocaleString('en-IN'),
+        value: totalCategories,
+        prefix: '',
         icon: '▦',
         description: 'Categories in catalogue'
       }

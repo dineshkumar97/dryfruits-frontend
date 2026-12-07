@@ -1,6 +1,5 @@
 
 import { Component, computed, DOCUMENT, Inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { Product, ProductService } from '../../../core/services/product';
@@ -9,6 +8,8 @@ import { Cart as CartService } from '../../../core/services/cart';
 import { Toast } from '../../../core/services/toast';
 import { Wishlist } from '../../../core/services/wishlist';
 import { Title, Meta } from '@angular/platform-browser';
+import { CountUp } from '../../../shared/directives/count-up';
+import { Bump } from '../../../shared/directives/bump';
 interface ProductGroup {
   key: string;
   name: string;
@@ -19,13 +20,14 @@ interface ProductGroup {
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [DecimalPipe, RouterLink],
+  imports: [RouterLink, CountUp, Bump],
   templateUrl: './products.html',
   styleUrl: './products.scss'
 })
 export class Products {
 
   products = signal<Product[]>([]);
+  cartActionCount = signal(0);
 
   // Multiple category selection.
   selectedCategories = signal<string[]>(['All Products']);
@@ -391,6 +393,7 @@ export class Products {
     });
 
     if (result.success) {
+      this.cartActionCount.update(count => count + 1);
       this.toastService.success(result.message);
 
       this.quantities = {

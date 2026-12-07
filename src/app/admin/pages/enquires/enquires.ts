@@ -25,11 +25,12 @@ import {
 } from '../../../core/services/contact-enquiry';
 
 import { Toast } from '../../../core/services/toast';
+import { CountUp } from '../../../shared/directives/count-up';
 
 @Component({
   selector: 'app-enquires',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe],
+  imports: [CommonModule, FormsModule, DatePipe, CountUp],
   templateUrl: './enquires.html',
   styleUrl: './enquires.scss'
 })

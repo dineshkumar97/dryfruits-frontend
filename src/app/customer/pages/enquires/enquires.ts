@@ -6,6 +6,7 @@ import {
 } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 
 import {
   ContactService,
@@ -13,11 +14,12 @@ import {
 } from '../../../core/services/contact';
 
 import { Toast } from '../../../core/services/toast';
+import { CountUp } from '../../../shared/directives/count-up';
 
 @Component({
   selector: 'app-enquires',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe],
+  imports: [CommonModule, FormsModule, DatePipe, RouterLink, CountUp],
   templateUrl: './enquires.html',
   styleUrl: './enquires.scss',
 })
@@ -33,6 +35,14 @@ export class Enquires implements OnInit {
   isSending = false;
 
   private isBrowser: boolean;
+
+  get activeEnquiries(): number {
+    return this.enquiries.filter(enquiry => enquiry.status !== 'CLOSED').length;
+  }
+
+  get closedEnquiries(): number {
+    return this.enquiries.filter(enquiry => enquiry.status === 'CLOSED').length;
+  }
 
   constructor(
     private contactService: ContactService,

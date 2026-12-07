@@ -61,7 +61,11 @@
 
             <div class="stats-card-content">
               <p class="stats-title">{{ stat.title }}</p>
-              <h3>{{ stat.value }}</h3>
+              <h3
+                [appCountUp]="stat.value"
+                [countPrefix]="stat.prefix"
+                countDecimals="0"
+                countLocale="en-IN"></h3>
               <p class="stats-description">{{ stat.description }}</p>
             </div>
           </article>
@@ -122,11 +126,13 @@
                   </td>
 
                   <td class="text-center">
-                    <span class="quantity-badge">{{ item.quantity }}</span>
+                    <span class="quantity-badge">
+                      <span [appCountUp]="item.quantity" countDecimals="0"></span>
+                    </span>
                   </td>
 
                   <td class="text-right revenue-value">
-                    ₹{{ item.revenue.toLocaleString('en-IN') }}
+                    <span [appCountUp]="item.revenue" countPrefix="₹"></span>
                   </td>
                 </tr>
               }
@@ -136,12 +142,10 @@
               <tr>
                 <td><strong>Total</strong></td>
                 <td class="text-center">
-                  <strong>{{ totalCategoryQuantity }}</strong>
+                  <strong [appCountUp]="totalCategoryQuantity" countDecimals="0"></strong>
                 </td>
                 <td class="text-right revenue-value">
-                  <strong>
-                    ₹{{ totalCategoryRevenue.toLocaleString('en-IN') }}
-                  </strong>
+                  <strong [appCountUp]="totalCategoryRevenue" countPrefix="₹"></strong>
                 </td>
               </tr>
             </tfoot>
@@ -200,19 +204,19 @@
 
           <article class="stock-overview-card out-card">
             <span class="stock-overview-label">Out of Stock</span>
-            <h3>{{ outOfStockItems.length }}</h3>
+            <h3 [appCountUp]="outOfStockItems.length" countDecimals="0"></h3>
             <p>Products need restocking</p>
           </article>
 
           <article class="stock-overview-card low-card">
             <span class="stock-overview-label">Low Stock</span>
-            <h3>{{ lowStockItems.length }}</h3>
+            <h3 [appCountUp]="lowStockItems.length" countDecimals="0"></h3>
             <p>Products running low</p>
           </article>
 
           <article class="stock-overview-card in-card">
             <span class="stock-overview-label">In Stock</span>
-            <h3>{{ inStockItems.length }}</h3>
+            <h3 [appCountUp]="inStockItems.length" countDecimals="0"></h3>
             <p>Products available</p>
           </article>
 
@@ -235,7 +239,7 @@
             </div>
 
             <span class="stock-count out-count">
-              {{ outOfStockItems.length }} Items
+              <span [appCountUp]="outOfStockItems.length" countDecimals="0"></span> Items
             </span>
           </div>
 
@@ -264,9 +268,11 @@
                         <td>
                           <span class="weight-badge">{{ item.weight }}</span>
                         </td>
-                        <td class="text-center">{{ item.sold }}</td>
                         <td class="text-center">
-                          <strong class="stock-zero">{{ item.available }}</strong>
+                          <span [appCountUp]="item.sold" countDecimals="0"></span>
+                        </td>
+                        <td class="text-center">
+                          <strong class="stock-zero" [appCountUp]="item.available" countDecimals="0"></strong>
                         </td>
                         <td>
                           <span class="stock-status out-of-stock">Out of Stock</span>
@@ -301,7 +307,7 @@
             </div>
 
             <span class="stock-count low-count">
-              {{ lowStockItems.length }} Items
+              <span [appCountUp]="lowStockItems.length" countDecimals="0"></span> Items
             </span>
           </div>
 
@@ -330,9 +336,11 @@
                         <td>
                           <span class="weight-badge">{{ item.weight }}</span>
                         </td>
-                        <td class="text-center">{{ item.sold }}</td>
                         <td class="text-center">
-                          <strong class="stock-positive">{{ item.available }}</strong>
+                          <span [appCountUp]="item.sold" countDecimals="0"></span>
+                        </td>
+                        <td class="text-center">
+                          <strong class="stock-positive" [appCountUp]="item.available" countDecimals="0"></strong>
                         </td>
                         <td>
                           <span class="stock-status low-stock">Low Stock</span>
@@ -367,7 +375,7 @@
             </div>
 
             <span class="stock-count in-count">
-              {{ inStockItems.length }} Items
+              <span [appCountUp]="inStockItems.length" countDecimals="0"></span> Items
             </span>
           </div>
 
@@ -396,9 +404,11 @@
                         <td>
                           <span class="weight-badge">{{ item.weight }}</span>
                         </td>
-                        <td class="text-center">{{ item.sold }}</td>
                         <td class="text-center">
-                          <strong class="stock-positive">{{ item.available }}</strong>
+                          <span [appCountUp]="item.sold" countDecimals="0"></span>
+                        </td>
+                        <td class="text-center">
+                          <strong class="stock-positive" [appCountUp]="item.available" countDecimals="0"></strong>
                         </td>
                         <td>
                           <span class="stock-status in-stock">In Stock</span>
@@ -477,7 +487,7 @@
                   <td>{{ order.date }}</td>
 
                   <td class="text-right revenue-value">
-                    ₹{{ order.amount.toLocaleString('en-IN') }}
+                    <span [appCountUp]="order.amount" countPrefix="₹"></span>
                   </td>
 
                   <td>

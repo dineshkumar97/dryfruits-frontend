@@ -18,22 +18,22 @@
 
     <div class="summary-card">
       <span>Total Orders</span>
-      <strong>{{ totalOrders() }}</strong>
+      <strong [appCountUp]="totalOrders()" countDecimals="0"></strong>
     </div>
 
     <div class="summary-card">
       <span>Active Orders</span>
-      <strong>{{ activeOrders() }}</strong>
+      <strong [appCountUp]="activeOrders()" countDecimals="0"></strong>
     </div>
 
     <div class="summary-card">
       <span>Delivered Orders</span>
-      <strong>{{ deliveredOrders() }}</strong>
+      <strong [appCountUp]="deliveredOrders()" countDecimals="0"></strong>
     </div>
 
     <div class="summary-card">
       <span>Total Order Value</span>
-      <strong>₹{{ totalOrderValue() }}</strong>
+      <strong [appCountUp]="totalOrderValue()" countPrefix="₹"></strong>
     </div>
 
   </div>
@@ -44,7 +44,7 @@
     <div class="list-heading">
       <div>
         <h3>All Orders</h3>
-        <p>{{ filteredOrders().length }} orders found</p>
+        <p><span [appCountUp]="filteredOrders().length" countDecimals="0"></span> orders found</p>
       </div>
     </div>
 
@@ -124,15 +124,13 @@
 
             <!-- ITEMS -->
             <td>
-              {{ order.items.length }}
+              <span [appCountUp]="order.items.length" countDecimals="0"></span>
               {{ order.items.length === 1 ? 'item' : 'items' }}
             </td>
 
             <!-- AMOUNT -->
             <td>
-              <strong class="order-amount">
-                ₹{{ order.totalAmount }}
-              </strong>
+              <strong class="order-amount" [appCountUp]="order.totalAmount" countPrefix="₹"></strong>
             </td>
 
             <!-- PAYMENT -->
@@ -175,7 +173,7 @@
         Showing
         <strong>{{ startItem() }}–{{ endItem() }}</strong>
         of
-        <strong>{{ filteredOrders().length }}</strong>
+        <strong [appCountUp]="filteredOrders().length" countDecimals="0"></strong>
         orders
       </div>
 
@@ -274,7 +272,7 @@
 
             <div class="header-order-total">
               <span>ORDER TOTAL</span>
-              <strong>₹{{ order.totalAmount }}</strong>
+              <strong [appCountUp]="order.totalAmount" countPrefix="₹"></strong>
             </div>
 
           </div>
@@ -302,7 +300,7 @@
               <div class="overview-icon">₹</div>
               <div>
                 <span>Total Amount</span>
-                <strong>₹{{ order.totalAmount }}</strong>
+                <strong [appCountUp]="order.totalAmount" countPrefix="₹"></strong>
               </div>
             </div>
 
@@ -311,7 +309,7 @@
               <div>
                 <span>Total Products</span>
                 <strong>
-                  {{ order.items.length }}
+                  <span [appCountUp]="order.items.length" countDecimals="0"></span>
                   {{ order.items.length === 1 ? 'Item' : 'Items' }}
                 </strong>
               </div>
@@ -321,7 +319,8 @@
               <div>
                 <span>Total Quantity</span>
                 <strong>
-                  {{ getTotalQuantity(selectedOrder()?.items || []) }} Packs
+                  <span [appCountUp]="getTotalQuantity(selectedOrder()?.items || [])"
+                    countDecimals="0" countSuffix=" Packs"></span>
                 </strong>
               </div>
             </div>
@@ -466,7 +465,7 @@
             </div>
 
             <span class="product-count">
-              {{ order.items.length }}
+              <span [appCountUp]="order.items.length" countDecimals="0"></span>
               {{ order.items.length === 1 ? 'Product' : 'Products' }}
             </span>
 
@@ -485,15 +484,14 @@
               <div class="ordered-product-info">
                 <strong>{{ item.name }}</strong>
                 <span>Weight: {{ item.weight }}</span>
-                <span>Quantity: {{ item.quantity }} packs</span>
-                <span>Price per pack: ₹{{ item.price }}</span>
+                <span>Quantity: <span [appCountUp]="item.quantity" countDecimals="0"
+                    countSuffix=" packs"></span></span>
+                <span>Price per pack: <span [appCountUp]="item.price" countPrefix="₹"></span></span>
               </div>
 
               <div class="ordered-product-price">
                 <span>Subtotal</span>
-                <strong>
-                  ₹{{ item.price * item.quantity }}
-                </strong>
+                <strong [appCountUp]="item.price * item.quantity" countPrefix="₹"></strong>
               </div>
 
             </div>
@@ -548,22 +546,22 @@
 
               <div class="billing-group-title">
                 <span>Product Amount</span>
-                <span>{{ order.items.length }} items</span>
+                <span><span [appCountUp]="order.items.length" countDecimals="0"></span> items</span>
               </div>
 
               <div class="admin-bill-row">
                 <span>Original item value</span>
-                <strong>₹{{ getOriginalTotal(order) }}</strong>
+                <strong [appCountUp]="getOriginalTotal(order)" countPrefix="₹"></strong>
               </div>
 
               <div class="admin-bill-row discount-row">
                 <span>Product discount</span>
-                <strong>-₹{{ getTotalDiscount(order) }}</strong>
+                <strong [appCountUp]="getTotalDiscount(order)" countPrefix="-₹"></strong>
               </div>
 
               <div class="admin-bill-row subtotal-row">
                 <span>Items subtotal</span>
-                <strong>₹{{ order.subtotal }}</strong>
+                <strong [appCountUp]="order.subtotal" countPrefix="₹"></strong>
               </div>
 
             </div>
@@ -577,12 +575,12 @@
 
               <div class="admin-bill-row">
                 <span>Base delivery charge</span>
-                <strong>₹{{ order.deliveryBaseCharge ?? 0 }}</strong>
+                <strong [appCountUp]="order.deliveryBaseCharge ?? 0" countPrefix="₹"></strong>
               </div>
 
               <div class="admin-bill-row discount-row">
                 <span>Delivery discount</span>
-                <strong>-₹{{ order.deliveryDiscount ?? 0 }}</strong>
+                <strong [appCountUp]="order.deliveryDiscount ?? 0" countPrefix="-₹"></strong>
               </div>
 
               <div class="admin-bill-row">
@@ -590,13 +588,13 @@
                 @if ((order.deliveryCharge ?? 0) === 0) {
                 <strong class="billing-free">FREE</strong>
                 } @else {
-                <strong>₹{{ order.deliveryCharge }}</strong>
+                <strong [appCountUp]="order.deliveryCharge ?? 0" countPrefix="₹"></strong>
                 }
               </div>
 
               <div class="admin-bill-row">
                 <span>Handling charge</span>
-                <strong>₹{{ order.handlingCharge ?? 0 }}</strong>
+                <strong [appCountUp]="order.handlingCharge ?? 0" countPrefix="₹"></strong>
               </div>
 
             </div>
@@ -609,7 +607,7 @@
                 <small>Amount payable by customer</small>
               </div>
 
-              <strong>₹{{ order.totalAmount }}</strong>
+              <strong [appCountUp]="order.totalAmount" countPrefix="₹"></strong>
 
             </div>
 
@@ -618,9 +616,8 @@
 
               <div class="billing-footer-item">
                 <span>Total discounts</span>
-                <strong>
-                  ₹{{ getTotalDiscount(order) + (order.deliveryDiscount ?? 0) }}
-                </strong>
+                <strong [appCountUp]="getTotalDiscount(order) + (order.deliveryDiscount ?? 0)"
+                  countPrefix="₹"></strong>
               </div>
 
               <div class="billing-footer-item">

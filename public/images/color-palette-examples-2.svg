@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title description">
+  <title id="title">More color palette examples for Rata Sree</title>
+  <desc id="description">Four additional storefront color palette previews: Royal Blue, Berry, Coral, and Charcoal Gold.</desc>
+  <rect width="1200" height="900" fill="#f3f1ec"/>
+  <text x="60" y="72" fill="#242424" font-family="Arial, sans-serif" font-size="34" font-weight="700">More color ideas for your store</text>
+  <text x="60" y="108" fill="#686868" font-family="Arial, sans-serif" font-size="18">A second set of storefront previews to compare</text>
+
+  <g transform="translate(60 145)">
+    <rect width="520" height="330" rx="18" fill="#fff" stroke="#dedbd5"/>
+    <rect width="520" height="76" rx="18" fill="#244c91"/>
+    <rect y="58" width="520" height="18" fill="#244c91"/>
+    <text x="24" y="33" fill="#fff" font-family="Arial, sans-serif" font-size="21" font-weight="700">RATA SREE</text>
+    <text x="365" y="32" fill="#e6edfa" font-family="Arial, sans-serif" font-size="14">SHOP  ABOUT  CART</text>
+    <rect x="22" y="99" width="476" height="122" rx="12" fill="#e8effb"/>
+    <text x="42" y="143" fill="#244c91" font-family="Arial, sans-serif" font-size="23" font-weight="700">A little goodness</text>
+    <text x="42" y="169" fill="#536b91" font-family="Arial, sans-serif" font-size="15">Naturally delicious dry fruits</text>
+    <rect x="42" y="184" width="126" height="27" rx="13" fill="#4a78c2"/>
+    <text x="62" y="203" fill="#fff" font-family="Arial, sans-serif" font-size="13" font-weight="700">SHOP NOW</text>
+    <circle cx="430" cy="158" r="44" fill="#8fb5ec"/>
+    <circle cx="430" cy="158" r="28" fill="#e0c765"/>
+    <text x="22" y="252" fill="#244c91" font-family="Arial, sans-serif" font-size="20" font-weight="700">Royal Blue</text>
+    <text x="22" y="282" fill="#536b91" font-family="Arial, sans-serif" font-size="14">Blue  #244C91</text>
+    <text x="190" y="282" fill="#536b91" font-family="Arial, sans-serif" font-size="14">Sky  #8FB5EC</text>
+    <text x="355" y="282" fill="#536b91" font-family="Arial, sans-serif" font-size="14">Cloud  #F4F7FC</text>
+    <circle cx="30" cy="305" r="9" fill="#244c91"/>
+    <circle cx="56" cy="305" r="9" fill="#8fb5ec"/>
+    <circle cx="82" cy="305" r="9" fill="#f4f7fc" stroke="#c9c6c0"/>
+  </g>
+
+  <g transform="translate(620 145)">
+    <rect width="520" height="330" rx="18" fill="#fff" stroke="#dedbd5"/>
+    <rect width="520" height="76" rx="18" fill="#7b3155"/>
+    <rect y="58" width="520" height="18" fill="#7b3155"/>
+    <text x="24" y="33" fill="#fff" font-family="Arial, sans-serif" font-size="21" font-weight="700">RATA SREE</text>
+    <text x="365" y="32" fill="#f7e8ef" font-family="Arial, sans-serif" font-size="14">SHOP  ABOUT  CART</text>
+    <rect x="22" y="99" width="476" height="122" rx="12" fill="#f8eaf0"/>
+    <text x="42" y="143" fill="#7b3155" font-family="Arial, sans-serif" font-size="23" font-weight="700">A little goodness</text>
+    <text x="42" y="169" fill="#805b6d" font-family="Arial, sans-serif" font-size="15">Naturally delicious dry fruits</text>
+    <rect x="42" y="184" width="126" height="27" rx="13" fill="#b84e79"/>
+    <text x="62" y="203" fill="#fff" font-family="Arial, sans-serif" font-size="13" font-weight="700">SHOP NOW</text>
+    <circle cx="430" cy="158" r="44" fill="#e5a1bc"/>
+    <circle cx="430" cy="158" r="28" fill="#c87492"/>
+    <text x="22" y="252" fill="#7b3155" font-family="Arial, sans-serif" font-size="20" font-weight="700">Berry</text>
+    <text x="22" y="282" fill="#805b6d" font-family="Arial, sans-serif" font-size="14">Berry  #7B3155</text>
+    <text x="190" y="282" fill="#805b6d" font-family="Arial, sans-serif" font-size="14">Rose  #E5A1BC</text>
+    <text x="355" y="282" fill="#805b6d" font-family="Arial, sans-serif" font-size="14">Blush  #FFF5F8</text>
+    <circle cx="30" cy="305" r="9" fill="#7b3155"/>
+    <circle cx="56" cy="305" r="9" fill="#e5a1bc"/>
+    <circle cx="82" cy="305" r="9" fill="#fff5f8" stroke="#c9c6c0"/>
+  </g>
+
+  <g transform="translate(60 510)">
+    <rect width="520" height="330" rx="18" fill="#fff" stroke="#dedbd5"/>
+    <rect width="520" height="76" rx="18" fill="#ad4835"/>
+    <rect y="58" width="520" height="18" fill="#ad4835"/>
+    <text x="24" y="33" fill="#fff" font-family="Arial, sans-serif" font-size="21" font-weight="700">RATA SREE</text>
+    <text x="365" y="32" fill="#ffebe4" font-family="Arial, sans-serif" font-size="14">SHOP  ABOUT  CART</text>
+    <rect x="22" y="99" width="476" height="122" rx="12" fill="#fff0eb"/>
+    <text x="42" y="143" fill="#913a2a" font-family="Arial, sans-serif" font-size="23" font-weight="700">A little goodness</text>
+    <text x="42" y="169" fill="#795950" font-family="Arial, sans-serif" font-size="15">Naturally delicious dry fruits</text>
+    <rect x="42" y="184" width="126" height="27" rx="13" fill="#df7558"/>
+    <text x="62" y="203" fill="#fff" font-family="Arial, sans-serif" font-size="13" font-weight="700">SHOP NOW</text>
+    <circle cx="430" cy="158" r="44" fill="#f2ad91"/>
+    <circle cx="430" cy="158" r="28" fill="#e2795e"/>
+    <text x="22" y="252" fill="#913a2a" font-family="Arial, sans-serif" font-size="20" font-weight="700">Coral</text>
+    <text x="22" y="282" fill="#795950" font-family="Arial, sans-serif" font-size="14">Coral  #AD4835</text>
+    <text x="190" y="282" fill="#795950" font-family="Arial, sans-serif" font-size="14">Peach  #F2AD91</text>
+    <text x="355" y="282" fill="#795950" font-family="Arial, sans-serif" font-size="14">Shell  #FFF7F3</text>
+    <circle cx="30" cy="305" r="9" fill="#ad4835"/>
+    <circle cx="56" cy="305" r="9" fill="#f2ad91"/>
+    <circle cx="82" cy="305" r="9" fill="#fff7f3" stroke="#c9c6c0"/>
+  </g>
+
+  <g transform="translate(620 510)">
+    <rect width="520" height="330" rx="18" fill="#fff" stroke="#dedbd5"/>
+    <rect width="520" height="76" rx="18" fill="#242a32"/>
+    <rect y="58" width="520" height="18" fill="#242a32"/>
+    <text x="24" y="33" fill="#fff" font-family="Arial, sans-serif" font-size="21" font-weight="700">RATA SREE</text>
+    <text x="365" y="32" fill="#e9e6da" font-family="Arial, sans-serif" font-size="14">SHOP  ABOUT  CART</text>
+    <rect x="22" y="99" width="476" height="122" rx="12" fill="#f2f0e9"/>
+    <text x="42" y="143" fill="#242a32" font-family="Arial, sans-serif" font-size="23" font-weight="700">A little goodness</text>
+    <text x="42" y="169" fill="#62666b" font-family="Arial, sans-serif" font-size="15">Naturally delicious dry fruits</text>
+    <rect x="42" y="184" width="126" height="27" rx="13" fill="#c29a3e"/>
+    <text x="62" y="203" fill="#fff" font-family="Arial, sans-serif" font-size="13" font-weight="700">SHOP NOW</text>
+    <circle cx="430" cy="158" r="44" fill="#e7c86d"/>
+    <circle cx="430" cy="158" r="28" fill="#b88c32"/>
+    <text x="22" y="252" fill="#242a32" font-family="Arial, sans-serif" font-size="20" font-weight="700">Charcoal &amp; Gold</text>
+    <text x="22" y="282" fill="#62666b" font-family="Arial, sans-serif" font-size="14">Charcoal  #242A32</text>
+    <text x="228" y="282" fill="#62666b" font-family="Arial, sans-serif" font-size="14">Gold  #C29A3E</text>
+    <text x="385" y="282" fill="#62666b" font-family="Arial, sans-serif" font-size="14">Linen  #F7F5EF</text>
+    <circle cx="30" cy="305" r="9" fill="#242a32"/>
+    <circle cx="56" cy="305" r="9" fill="#c29a3e"/>
+    <circle cx="82" cy="305" r="9" fill="#f7f5ef" stroke="#c9c6c0"/>
+  </g>
+</svg>

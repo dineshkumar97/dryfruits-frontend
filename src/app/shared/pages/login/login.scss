@@ -4,19 +4,19 @@
    Angular 21 | SCSS ONLY
 ============================================================ */
 
-$green: #173d2c;
-$green-dark: #0b281c;
-$green-light: #285b42;
+$green: #624b40;
+$green-dark: #49342c;
+$green-light: #80685d;
 
-$gold: #d5ad57;
-$gold-light: #f5df9b;
-$gold-dark: #a47d34;
+$gold: #edb58e;
+$gold-light: #f6d7bf;
+$gold-dark: #a75f37;
 
-$ivory: #fffdf8;
-$cream: #f7f2e8;
-$pill-cream: #f3ecdd;
+$ivory: #fffaf6;
+$cream: #fff5ec;
+$pill-cream: #fff1e6;
 
-$text: #243b2e;
+$text: #624b40;
 $muted: #777;
 
 $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
@@ -41,7 +41,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   background:
     radial-gradient(circle at 8% 12%, rgba($gold, 0.08), transparent 28%),
     radial-gradient(circle at 92% 42%, rgba($green-light, 0.07), transparent 30%),
-    linear-gradient(135deg, $ivory 0%, $cream 48%, #fffefa 100%);
+    linear-gradient(135deg, $ivory 0%, $cream 48%, #fffaf6 100%);
   box-sizing: border-box;
 }
 
@@ -56,7 +56,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   overflow: hidden;
   border: 1px solid rgba($gold-dark, 0.25);
   border-radius: 18px;
-  background: #fffefa;
+  background: #fffaf6;
   box-shadow:
     0 14px 42px rgba($green-dark, 0.1),
     0 4px 14px rgba($gold-dark, 0.06);
@@ -89,8 +89,8 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   padding: 65px 50px;
   background:
     radial-gradient(circle at 85% 15%, rgba($gold, 0.18), transparent 42%),
-    linear-gradient(155deg, $green-dark 0%, $green 62%, #102f20 100%);
-  color: white;
+    linear-gradient(155deg, #fff5ec 0%, #f7e4d5 62%, #fff1e6 100%);
+  color: $text;
 
   &::before {
     content: "";
@@ -128,7 +128,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     }
 
     h1 {
-      color: $gold-light;
+      color: $gold-dark;
     }
   }
 
@@ -138,7 +138,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   }
 
   .brand-logo {
-    color: white;
+    color: $text;
     font-size: 38px;
     font-weight: 800;
     letter-spacing: 1px;
@@ -150,7 +150,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     }
 
     span {
-      color: $gold-light;
+      color: $gold-dark;
     }
   }
 
@@ -159,7 +159,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     align-items: center;
     gap: 8px;
     margin-top: 8px;
-    color: $gold-light;
+    color: $gold-dark;
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 3px;
@@ -176,7 +176,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     position: relative;
     margin: 65px 0 18px;
     padding-bottom: 12px;
-    color: white;
+    color: $text;
     font-size: 42px;
     line-height: 1.2;
     font-weight: 700;
@@ -200,7 +200,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   p {
     max-width: 350px;
     margin: 0;
-    color: #dce5de;
+    color: #80685d;
     font-size: 16px;
     line-height: 1.5;
     animation: login-text-reveal 1s $ease-royal 0.32s both;
@@ -208,7 +208,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
 
   .brand-footer {
     margin-top: 55px;
-    color: $gold-light;
+    color: $gold-dark;
     font-size: 16px;
     letter-spacing: 1px;
     animation: login-text-reveal 1s $ease-royal 0.42s both;
@@ -226,7 +226,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   padding: 50px;
   background:
     radial-gradient(circle at 90% 10%, rgba($gold, 0.08), transparent 36%),
-    #fffdf8;
+    #fffaf6;
   box-sizing: border-box;
 }
 
@@ -330,7 +330,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     border: 1px solid rgba($gold-dark, 0.28);
     border-radius: 8px;
     outline: none;
-    background: #fffefa;
+    background: #fffaf6;
     color: $text;
     font-family: inherit;
     font-size: 16px;
@@ -427,7 +427,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   border-radius: 10px;
   background:
     radial-gradient(circle at 82% 55%, rgba($gold-light, 0.24), transparent 45%),
-    linear-gradient(120deg, $green-dark, $green 60%, #102f20);
+    linear-gradient(120deg, $green-dark, $green 60%, #49342c);
   color: $gold-light;
   font-size: 14px;
   font-weight: 700;

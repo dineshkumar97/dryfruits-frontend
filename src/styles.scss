@@ -1,3 +1,5 @@
+@use './styles/design-system';
+
 * {
   font-family: 'Inter', sans-serif;
 }
@@ -11,5 +13,158 @@ h1, h2, h3, h4, h5, h6,
 body {
   font-size: 14px;
   line-height: 1.6;
-  color: #252b27;
+  color: var(--rs-ink);
+}
+
+/* ============================================================
+   RATA SREE — SHARED MOTION
+   Used by the directives in src/app/shared/directives
+   (reveal.ts, count-up.ts, bump.ts) and by a few icon effects.
+   All names start with "rs-" so they never clash with page styles.
+============================================================ */
+
+$rs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+/* ---------- Scroll reveal ----------
+   The directive adds .rs-reveal (hidden), then .rs-in when the element
+   scrolls into view. It uses an animation that ends on the normal style,
+   so hover effects on the element keep working afterwards. */
+
+.rs-reveal {
+  opacity: 0;
+}
+
+.rs-reveal.rs-in {
+  opacity: 1;
+  animation: rs-reveal-up 0.85s $rs-ease var(--rs-delay, 0ms) backwards;
+}
+
+.rs-reveal-left.rs-in {
+  animation-name: rs-reveal-left;
+}
+
+.rs-reveal-right.rs-in {
+  animation-name: rs-reveal-right;
+}
+
+.rs-reveal-zoom.rs-in {
+  animation-name: rs-reveal-zoom;
+}
+
+.rs-reveal-fade.rs-in {
+  animation-name: rs-reveal-fade;
+}
+
+@keyframes rs-reveal-up {
+  from { opacity: 0; transform: translateY(34px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes rs-reveal-left {
+  from { opacity: 0; transform: translateX(-44px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes rs-reveal-right {
+  from { opacity: 0; transform: translateX(44px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes rs-reveal-zoom {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes rs-reveal-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------- Icons ---------- */
+
+/* Gentle floating (uses "translate", so it never fights a transform). */
+@keyframes rs-float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -10px; }
+}
+
+/* Sparkle used by the ✦ icon in page headers. */
+@keyframes rs-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg);    opacity: 0.85; }
+  50%      { transform: scale(1.18) rotate(90deg); opacity: 1; }
+}
+
+.header-icon span {
+  display: inline-block;
+  animation: rs-twinkle 3.6s ease-in-out infinite;
+}
+
+/* Tick marks and small icons that pop in. */
+@keyframes rs-pop {
+  0%   { transform: scale(0.3); opacity: 0; }
+  60%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Heart: pops when a product is added to the wishlist. */
+@keyframes rs-heart-pop {
+  0%   { scale: 1; }
+  30%  { scale: 1.45; }
+  60%  { scale: 0.9; }
+  100% { scale: 1; }
+}
+
+.wishlist-btn.active {
+  animation: rs-heart-pop 0.5s ease-out;
+}
+
+/* Quick side-to-side shake for icons on hover. */
+@keyframes rs-wiggle {
+  0%, 100% { rotate: 0deg; }
+  25%      { rotate: -14deg; }
+  50%      { rotate: 12deg; }
+  75%      { rotate: -6deg; }
+}
+
+/* ---------- Page change ----------
+   The page that the router places after <router-outlet> fades in.
+   Opacity only, so fixed-position items inside the page are not affected. */
+
+@keyframes rs-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+router-outlet + * {
+  animation: rs-page-in 0.55s $rs-ease backwards;
+}
+
+/* ---------- Accessibility & print ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-reveal,
+  .rs-reveal.rs-in {
+    opacity: 1;
+    animation: none;
+  }
+
+  router-outlet + *,
+  .header-icon span,
+  .wishlist-btn.active {
+    animation: none;
+  }
+}
+
+@media print {
+  .rs-reveal {
+    opacity: 1 !important;
+  }
 }

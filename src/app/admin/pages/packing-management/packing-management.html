@@ -133,27 +133,27 @@
 
       <div class="summary-card">
         <span class="summary-label">Packs Produced</span>
-        <h3>{{ totalFilteredPacks | number }}</h3>
+        <h3 [appCountUp]="totalFilteredPacks" countDecimals="0"></h3>
         <small>{{ getFilterLabel() }} production</small>
       </div>
 
       <div class="summary-card">
         <span class="summary-label">Packed Weight</span>
-        <h3>{{ filteredTotalKg | number:'1.2-2' }} KG</h3>
+        <h3 [appCountUp]="filteredTotalKg" countSuffix=" KG"></h3>
         <small>{{ getFilterLabel() }} raw material used</small>
       </div>
 
       <div class="summary-card">
         <span class="summary-label">Packing Batches</span>
-        <h3>{{ filteredBatchCount }}</h3>
+        <h3 [appCountUp]="filteredBatchCount" countDecimals="0"></h3>
         <small>{{ getFilterLabel() }} batches</small>
       </div>
 
       <div class="summary-card">
         <span class="summary-label">Available Packed Stock</span>
-        <h3>{{ totalAvailablePacks | number }}</h3>
+        <h3 [appCountUp]="totalAvailablePacks" countDecimals="0"></h3>
         <small>
-          {{ totalPackedStockKg | number:'1.2-2' }} KG currently available
+          <span [appCountUp]="totalPackedStockKg" countSuffix=" KG"></span> currently available
         </small>
       </div>
 
@@ -337,7 +337,7 @@
               </div>
 
               <span class="stock-total">
-                {{ totalRawStockKg | number:'1.2-2' }} KG
+                <span [appCountUp]="totalRawStockKg" countSuffix=" KG"></span>
               </span>
 
             </div>
@@ -362,7 +362,7 @@
                       <td>{{ stock.productName }}</td>
                       <td>{{ stock.category }}</td>
                       <td class="quantity">
-                        {{ stock.availableGrams / 1000 | number:'1.2-2' }} KG
+                        <span [appCountUp]="stock.availableGrams / 1000" countSuffix=" KG"></span>
                       </td>
                     </tr>
 
@@ -395,7 +395,7 @@
               </div>
 
               <span class="stock-total">
-                {{ totalPackedStockKg | number:'1.2-2' }} KG
+                <span [appCountUp]="totalPackedStockKg" countSuffix=" KG"></span>
               </span>
 
             </div>
@@ -421,7 +421,7 @@
                       <td>{{ item.productName }}</td>
                       <td>{{ item.weight }}</td>
                       <td class="quantity">
-                        {{ item.availablePacks }}
+                        <span [appCountUp]="item.availablePacks" countDecimals="0"></span>
                       </td>
                       <td>
                         {{ formatGrams(item.totalAvailableGrams || 0) }}
@@ -475,7 +475,7 @@
 
           <div class="summary-content">
             <span>Total Packs Produced</span>
-            <strong>{{ totalFilteredPacks | number }}</strong>
+            <strong [appCountUp]="totalFilteredPacks" countDecimals="0"></strong>
           </div>
 
         </div>
@@ -550,7 +550,7 @@
                   </td>
 
                   <td class="quantity">
-                    {{ batch.numberOfPacks }}
+                    <span [appCountUp]="batch.numberOfPacks" countDecimals="0"></span>
                   </td>
 
                   <td class="total-weight">
@@ -591,7 +591,7 @@
           </span>
 
           <span>
-            Total packs: <strong>{{ totalFilteredPacks | number }}</strong>
+            Total packs: <strong [appCountUp]="totalFilteredPacks" countDecimals="0"></strong>
           </span>
 
         </div>

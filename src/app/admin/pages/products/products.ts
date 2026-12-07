@@ -19,7 +19,7 @@ import {
   Validators
 } from '@angular/forms';
 
-import { DecimalPipe, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import {
@@ -34,6 +34,7 @@ import {
 } from '../../../core/services/category';
 
 import { Toast } from '../../../core/services/toast';
+import { CountUp } from '../../../shared/directives/count-up';
 
 // =====================================
 // PRODUCT FORM TYPES
@@ -99,7 +100,7 @@ const priceValidator: ValidatorFn = (
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    DecimalPipe
+    CountUp
   ],
   templateUrl: './products.html',
   styleUrl: './products.scss'

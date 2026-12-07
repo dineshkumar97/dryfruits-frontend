@@ -4,11 +4,12 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { OrderService, Order } from '../../../core/services/order';
+import { CountUp } from '../../../shared/directives/count-up';
 
 @Component({
   selector: 'app-track-order',
   standalone: true,
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, CountUp],
   templateUrl: './track-order.html',
   styleUrl: './track-order.scss'
 })

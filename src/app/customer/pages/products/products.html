@@ -30,7 +30,8 @@
         : selectedCategories().join(', ') }}
       </h2> -->
 
-        <span>{{ filteredProducts().length }} Products</span>
+        <span [appCountUp]="filteredProducts().length" countDecimals="0"
+          [countSuffix]="filteredProducts().length === 1 ? ' Product' : ' Products'"></span>
       </div>
 
       <div class="product-grid">
@@ -96,7 +97,7 @@
                 {{ getStockStatus(product) }}
 
                 @if (available > 0) {
-                {{ available }}
+                <span [appCountUp]="available" countDecimals="0"></span>
                 }
 
               </span>
@@ -106,26 +107,19 @@
             <!-- Price -->
             <div class="product-price">
 
-              <strong>
-                ₹{{ product.price | number:'1.0-2' }}
-              </strong>
+              <strong [appCountUp]="product.price" countPrefix="₹"></strong>
 
               @if (product.oldPrice > product.price) {
 
-              <del>
-                ₹{{ product.oldPrice | number:'1.0-2' }}
-              </del>
+              <del [appCountUp]="product.oldPrice" countPrefix="₹"></del>
 
-              <span class="discount">
-                {{ getDiscountPercentage(product) }}% OFF
-              </span>
+              <span class="discount" [appCountUp]="getDiscountPercentage(product)" countDecimals="0"
+                countSuffix="% OFF"></span>
 
               }
               @if (getSavings(product) > 0) {
 
-              <small class="savings">
-                You save ₹{{ getSavings(product) | number:'1.0-2' }}
-              </small>
+              <small class="savings" [appCountUp]="getSavings(product)" countPrefix="You save ₹"></small>
 
               }
 
@@ -142,7 +136,7 @@
                   −
                 </button>
 
-                <span>{{ quantity }}</span>
+                <span [appBump]="quantity">{{ quantity }}</span>
 
                 <button type="button" (click)="increaseQuantity(product)" [disabled]="quantity >= available">
                   +
@@ -157,16 +151,15 @@
 
               <span>Total</span>
 
-              <strong>
-                ₹{{ getTotalPrice(product) | number:'1.0-2' }}
-              </strong>
+              <strong [appCountUp]="getTotalPrice(product)" countPrefix="₹"></strong>
 
             </div>
 
 
 
             <!-- Add to Cart -->
-            <button type="button" class="add-cart-btn" [disabled]="available <= 0 || quantity > available"
+            <button type="button" class="add-cart-btn" [appBump]="cartActionCount()" bumpEffect="pop"
+              [disabled]="available <= 0 || quantity > available"
               (click)="addToCart(product)">
 
               {{ available <= 0 ? 'Out of Stock' : 'Add to Cart' }} </button>

@@ -17,13 +17,15 @@ import {
 
 import { filter } from 'rxjs';
 import { Cart } from '../../../core/services/cart';
+import { Bump } from '../../directives/bump';
 
 @Component({
   selector: 'app-header',
   standalone: true,
   imports: [
     RouterLink,
-    RouterLinkActive
+    RouterLinkActive,
+    Bump
   ],
   templateUrl: './header.html',
   styleUrl: './header.scss'
