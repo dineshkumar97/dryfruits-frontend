@@ -14,10 +14,17 @@
 
     @if (wishlistProducts().length > 0) {
 
-    <div class="wishlist-heading">
-      <h2>Saved Products</h2>
-      <span><span [appCountUp]="wishlistProducts().length" countDecimals="0"></span> Products</span>
-    </div>
+  <div class="wishlist-heading">
+  <h2>Saved Products</h2>
+
+  <span class="wishlist-count">
+    <span
+      [appCountUp]="wishlistProducts().length"
+      countDecimals="0">
+    </span>
+    Products
+  </span>
+</div>
 
     <div class="wishlist-grid">
 

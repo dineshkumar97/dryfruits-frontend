@@ -1,107 +1,231 @@
 $brand: #a75f37;
 $brand-dark: #80685d;
-$gold: #d99a6a;
 $ink: #624b40;
-$muted: #817873;
 $line: #eee3d7;
 $paper: #fffdfa;
 $canvas: #f8f2eb;
 $ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+
+
+$green: #624b40;
+$green-dark: #49342c;
+$green-light: #80685d;
+
+$gold: #edb58e;
+$gold-light: #f6d7bf;
+$gold-dark: #a75f37;
+
+$ivory: #fffaf6;
+$cream: #fff5ec;
+
+$background: #fff5ec;
+$text: #624b40;
+$muted: #807b78;
+$border-soft: rgba(237, 181, 142, 0.25);
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
 
 :host {
   display: block;
 }
 
 .contact-page {
-  min-height: 70vh;
-  padding: clamp(88px, 10vw, 132px) 20px 76px;
-  box-sizing: border-box;
-  color: $ink;
-  background:
-    radial-gradient(ellipse at 92% 10%, rgba($gold, 0.12), transparent 30%),
-    linear-gradient(180deg, #fcf8f3 0%, $canvas 100%);
+  position: relative;
+  min-height: 100vh;
+  padding: 85px 0;
+  overflow: hidden;
+  isolation: isolate;
+  margin-top: 1rem;
+  color: #624b40;
 }
 
+
+
 .container {
-  width: min(1120px, 100%);
+  position: relative;
+  z-index: 1;
+
+  width: min(1200px, calc(100% - 40px));
   margin: 0 auto;
 }
 
+@keyframes checkout-card-arrive {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 .orders-header {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 24px;
-  padding: clamp(24px, 4vw, 38px);
-  overflow: hidden;
-  border: 1px solid #ead8c7;
-  border-radius: 20px;
+  padding: 42px 44px;
+  margin-bottom: 30px;
+  border: 1px solid rgba($gold-dark, 0.24);
+  border-radius: 26px;
   background:
-    radial-gradient(ellipse at 100% 0, rgba($gold, 0.14), transparent 42%),
-    $paper;
-  box-shadow: 0 12px 32px rgba(98, 75, 64, 0.06);
-  animation: support-enter 0.65s $ease both;
+    radial-gradient(ellipse at 100% 0%, rgba($gold, 0.14), transparent 42%),
+    linear-gradient(135deg, #fffaf6 0%, #fff1e6 55%, #fff1e6 100%);
+  box-shadow:
+    0 14px 38px rgba(67, 55, 30, 0.06),
+    inset 0 1px 0 #ffffff;
+  transform: translateY(24px) scale(0.98);
+  opacity: 0;
+  animation: checkout-card-arrive 0.9s $ease-royal forwards;
+  transition:
+    transform 0.55s $ease-royal,
+    box-shadow 0.55s ease,
+    border-color 0.45s ease;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -100%;
+    left: -65%;
+    width: 55%;
+    height: 300%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba($gold-light, 0.16),
+      transparent
+    );
+    transform: rotate(25deg);
+    transition: left 1s $ease-royal;
+    pointer-events: none;
+  }
 
   &::after {
+    content: "";
     position: absolute;
     right: 0;
     bottom: 0;
-    width: 140px;
-    height: 3px;
-    content: "";
+    width: 180px;
+    height: 2px;
     background: linear-gradient(90deg, transparent, $gold);
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: translateY(-4px) scale(1.006);
+    border-color: rgba($gold, 0.72);
+    box-shadow:
+      0 20px 42px rgba($green-dark, 0.1),
+      0 8px 20px rgba($gold-dark, 0.09),
+      inset 0 0 0 1px rgba($gold, 0.1);
+
+    &::before {
+      left: 125%;
+    }
+
+    .header-icon {
+      transform: scale(1.08) rotate(12deg);
+      border-color: $gold;
+      box-shadow:
+        0 10px 26px rgba($gold-dark, 0.16),
+        inset 0 1px 0 #ffffff;
+    }
   }
 
   > div:first-child {
+    position: relative;
+    z-index: 1;
     min-width: 0;
   }
 
   .brand-label {
-    display: inline-block;
-    margin-bottom: 10px;
-    color: $gold;
-    font-size: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: $gold-dark;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+
+    &::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: #d99a6a;
+    }
   }
 
   h1 {
-    margin: 0;
-    color: $brand;
-    font-size: clamp(27px, 4vw, 38px);
-    font-weight: 750;
-    letter-spacing: -0.8px;
+    position: relative;
+    margin: 0 0 10px;
+    padding-bottom: 10px;
+    color: $green;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 4.4vw, 48px);
+    font-weight: 500;
+    letter-spacing: -1px;
+    line-height: 1.15;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 65px;
+      height: 3px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, $gold-dark, $gold-light, transparent);
+      transform-origin: left;
+      animation: checkout-underline-grow 1s $ease-royal 0.65s both;
+    }
   }
 
   p {
-    max-width: 600px;
-    margin: 9px 0 0;
-    color: $muted;
+    max-width: 580px;
+    margin: 0;
+    color: #806d61;
     font-size: 14px;
-    line-height: 1.65;
+    letter-spacing: 0.25px;
+    line-height: 1.7;
   }
 
   .header-icon {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
     display: grid;
-    flex: 0 0 54px;
-    width: 54px;
-    height: 54px;
     place-items: center;
-    border: 1px solid #efdfc4;
-    border-radius: 17px;
-    color: $brand;
-    background: #fff7e9;
-    font-size: 24px;
-    transition: transform 0.35s $ease, background 0.35s ease;
-  }
+    width: 68px;
+    height: 68px;
+    margin-right: 8px;
+    border: 1px solid rgba($gold-dark, 0.35);
+    border-radius: 50%;
+    color: #d99a6a;
+    background: linear-gradient(145deg, #fffaf6, #fff1e6);
+    box-shadow:
+      0 8px 25px rgba($gold-dark, 0.1),
+      inset 0 1px 0 #ffffff;
+    font-size: 28px;
+    transition:
+      transform 0.45s $ease-royal,
+      border-color 0.35s ease,
+      box-shadow 0.35s ease;
 
-  &:hover .header-icon {
-    transform: translateY(-3px) rotate(-6deg);
-    background: #fff1d8;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border: 1px solid rgba($gold-dark, 0.2);
+      border-radius: 50%;
+      pointer-events: none;
+    }
   }
 }
+
+
 
 .contact-content {
   display: grid;
@@ -400,6 +524,7 @@ $ease: cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
