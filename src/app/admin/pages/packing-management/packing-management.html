@@ -344,7 +344,7 @@
 
             <div class="table-responsive">
 
-              <table>
+              <table class="rs-cards">
 
                 <thead>
                   <tr>
@@ -359,9 +359,9 @@
                   @for (stock of rawStocks; track stock._id) {
 
                     <tr>
-                      <td>{{ stock.productName }}</td>
-                      <td>{{ stock.category }}</td>
-                      <td class="quantity">
+                      <td data-label="Product">{{ stock.productName }}</td>
+                      <td data-label="Category">{{ stock.category }}</td>
+                      <td data-label="Available KG" class="quantity">
                         <span [appCountUp]="stock.availableGrams / 1000" countSuffix=" KG"></span>
                       </td>
                     </tr>
@@ -402,7 +402,7 @@
 
             <div class="table-responsive">
 
-              <table>
+              <table class="rs-cards">
 
                 <thead>
                   <tr>
@@ -418,12 +418,12 @@
                   @for (item of packedInventory; track item._id) {
 
                     <tr>
-                      <td>{{ item.productName }}</td>
-                      <td>{{ item.weight }}</td>
-                      <td class="quantity">
+                      <td data-label="Product">{{ item.productName }}</td>
+                      <td data-label="Pack Size">{{ item.weight }}</td>
+                      <td data-label="Available Packs" class="quantity">
                         <span [appCountUp]="item.availablePacks" countDecimals="0"></span>
                       </td>
-                      <td>
+                      <td data-label="Weight">
                         {{ formatGrams(item.totalAvailableGrams || 0) }}
                       </td>
                     </tr>
@@ -512,7 +512,7 @@
         <!-- FILTERED HISTORY TABLE -->
         <div class="table-responsive history-table-wrapper">
 
-          <table>
+          <table class="rs-cards">
 
             <thead>
               <tr>
@@ -531,29 +531,29 @@
 
                 <tr>
 
-                  <td>
+                  <td data-label="Date">
                     {{ batch.packagingDate | date:'dd MMM yyyy' }}
                   </td>
 
-                  <td class="batch-number">
+                  <td data-label="Batch Number" class="batch-number">
                     {{ batch.batchNumber }}
                   </td>
 
-                  <td class="product-name">
+                  <td data-label="Product" class="product-name">
                     {{ batch.productName }}
                   </td>
 
-                  <td>
+                  <td data-label="Pack Size">
                     <span class="pack-size">
                       {{ batch.weight }}
                     </span>
                   </td>
 
-                  <td class="quantity">
+                  <td data-label="Packs Produced" class="quantity">
                     <span [appCountUp]="batch.numberOfPacks" countDecimals="0"></span>
                   </td>
 
-                  <td class="total-weight">
+                  <td data-label="Total Weight" class="total-weight">
                     {{ formatGrams(batch.totalGramsUsed) }}
                   </td>
 

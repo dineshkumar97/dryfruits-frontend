@@ -1,0 +1,265 @@
+/* ============================================================
+   RESPONSIVE FIXES — loaded after the design system
+============================================================ */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+:root body :is(.store-content, .admin-content) [class$='-page'] {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+:root body .admin-layout :is(.admin-main, .admin-content) {
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+
+  /* page banners: use the full width for text */
+  :root body .store-content .orders-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 26px 20px;
+
+    .header-icon {
+      display: none;
+    }
+
+    .brand-label {
+      letter-spacing: 2px;
+    }
+  }
+
+  :root body .store-content :is(.policy-hero, .terms-hero, .refund-hero) {
+    padding: 26px 20px;
+  }
+
+  /* admin tables: every row becomes a card */
+  :root body .admin-content table.rs-cards {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tfoot {
+      display: block;
+    }
+
+    tr {
+      display: block;
+      margin-bottom: 12px;
+      padding: 6px 14px;
+      border: 1px solid var(--rs-border);
+      border-radius: 12px;
+      background: var(--rs-paper);
+    }
+
+    td {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      padding: 9px 0;
+      border: 0;
+      border-bottom: 1px dashed var(--rs-border);
+      text-align: right;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    td:last-child {
+      border-bottom: 0;
+    }
+
+    td[data-label]::before {
+      content: attr(data-label);
+      margin-right: auto;
+      color: var(--rs-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    /* "no data" rows spanning the table */
+    td[colspan] {
+      justify-content: center;
+      text-align: center;
+    }
+  }
+
+  :root body .admin-content .table-wrapper {
+    border: 0;
+  }
+
+  /* admin orders: stacked search must keep its height */
+  :root body .admin-content .orders-toolbar :is(input, select) {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 43px;
+  }
+
+  /* admin reports: remove the tall gaps between date fields */
+  :root body .admin-content .date-fields .date-field,
+  :root body .admin-content .date-fields .apply-filter-btn {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* customer enquiries: wrap long email addresses */
+  :root body .admin-content .enquiry-item {
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  :root body .admin-content .enquiry-meta,
+  :root body .admin-content .enquiry-meta > span {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 360px) {
+  :root body .store-content .product-details-page .quantity-selector,
+  :root body .store-content .product-details-page .quantity-row {
+    flex-wrap: wrap;
+  }
+
+  :root body .store-content .product-details-page .quantity-control {
+    flex-shrink: 0;
+    min-width: max-content;
+  }
+}
+
+/* wishlist: cards fill the row; one per row on phones */
+:root body .store-content .wishlist-page .wishlist-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+@media (max-width: 520px) {
+  :root body .store-content .wishlist-page {
+    .wishlist-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .wishlist-heading {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .wishlist-actions {
+      flex-direction: column;
+      align-items: stretch;
+
+      > * {
+        width: 100%;
+        flex: 0 0 auto;
+      }
+    }
+  }
+}
+
+/* ============================================================
+   ONE SIDE GAP FOR EVERY PAGE (phones and small tablets)
+   Store pages: 14px each side. Admin pages: 12px each side.
+   Page padding and container padding used to stack up.
+============================================================ */
+@media (max-width: 700px) {
+
+  /* store: pages that have an inner container */
+  :root body .store-content [class$='-page']:has(> :is(.container, .enquiries-container, .track-container)) {
+    padding-right: 0;
+    padding-left: 0;
+
+    > :is(.container, .enquiries-container, .track-container) {
+      box-sizing: border-box;
+      width: calc(100% - 28px);
+      max-width: 1200px;
+      margin-right: auto;
+      margin-left: auto;
+      padding-right: 0;
+      padding-left: 0;
+    }
+  }
+
+  /* store: pages whose cards sit directly in the page */
+  :root body .store-content [class$='-page']:not(:has(> :is(.container, .enquiries-container, .track-container))) {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  /* admin: one gutter, set on the content area only */
+  :root body .admin-layout .admin-content {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  :root body .admin-layout .admin-content [class$='-page'] {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
+
+/* first block must never hide under the fixed store header */
+@media (max-width: 700px) {
+  :root body .store-content [class$='-page'] {
+    scroll-margin-top: 80px;
+  }
+}
+
+/* same top and bottom spacing on every store page, clear of the fixed header */
+@media (max-width: 700px) {
+  :root body .store-content [class$='-page']:not(.login-page) {
+    margin-top: 0;
+    padding-top: 92px;
+    padding-bottom: 48px;
+
+    > :is(.container, .enquiries-container, .track-container) {
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-top: 0;
+    }
+  }
+}
+
+/* track order: the container is itself the white card, so it keeps its inner padding */
+@media (max-width: 700px) {
+  :root body .store-content .track-page.track-page > .track-container.track-container {
+    padding: 22px 16px;
+  }
+
+  /* admin profile: no tall empty space above the card */
+  :root body .admin-layout .admin-content .profile-page {
+    min-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 24px;
+  }
+}
+
+/* admin profile: same fix on desktop (it reuses the store profile's top margin) */
+:root body .admin-layout .admin-content .profile-page {
+  margin-top: 0;
+  min-height: 0;
+}

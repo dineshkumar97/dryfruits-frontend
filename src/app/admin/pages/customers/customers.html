@@ -128,7 +128,7 @@
       <!-- CUSTOMER TABLE -->
       <div class="table-wrapper">
 
-        <table>
+        <table class="rs-cards">
           <thead>
             <tr>
               <th>Customer</th>
@@ -146,7 +146,7 @@
             @for (customer of paginatedCustomers(); track customer._id) {
               <tr>
 
-                <td>
+                <td data-label="Customer">
                   <div class="customer-cell">
                     <div class="customer-avatar">
                       {{ customer.name ? customer.name.charAt(0).toUpperCase() : 'C' }}
@@ -159,30 +159,30 @@
                   </div>
                 </td>
 
-                <td>
+                <td data-label="Customer ID">
                   <span class="customer-id">
                     {{ customer.uniqueUserId || 'N/A' }}
                   </span>
                 </td>
 
-                <td>{{ customer.mobile || '-' }}</td>
+                <td data-label="Mobile Number">{{ customer.mobile || '-' }}</td>
 
-                <td>
+                <td data-label="Total Orders">
                   <span class="orders-count">
                     <span [appCountUp]="customer.totalOrders" countDecimals="0"></span>
                   </span>
                 </td>
 
-                <td>
+                <td data-label="Total Amount">
                   <strong class="table-amount" [appCountUp]="customer.totalAmount" countPrefix="₹"
                     countLocale="en-IN"></strong>
                 </td>
 
-                <td>
+                <td data-label="Registered Date">
                   {{ customer.createdAt | date:'dd MMM yyyy' }}
                 </td>
 
-                <td>
+                <td data-label="Account Status">
                   <span
                     class="status-badge"
                     [class.active]="customer.status.toUpperCase() === 'ACTIVE'"
@@ -192,7 +192,7 @@
                   </span>
                 </td>
 
-                <td>
+                <td data-label="Action">
                   <button
                     type="button"
                     class="view-btn"

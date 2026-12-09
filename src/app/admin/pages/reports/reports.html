@@ -293,7 +293,7 @@
     @if (isSectionExpanded('topProducts')) {
     @if (topProducts().length > 0) {
     <div class="table-responsive">
-      <table>
+      <table class="rs-cards">
         <thead>
           <tr>
             <th>Product</th>
@@ -305,10 +305,10 @@
         <tbody>
           @for (product of topProducts(); track product.productId) {
           <tr>
-            <td class="product-name">{{ product.name }}</td>
-            <td>{{ product.weight }}</td>
-            <td><span [appCountUp]="product.quantitySold" countDecimals="0"></span></td>
-            <td class="product-revenue">
+            <td data-label="Product" class="product-name">{{ product.name }}</td>
+            <td data-label="Weight">{{ product.weight }}</td>
+            <td data-label="Quantity Sold"><span [appCountUp]="product.quantitySold" countDecimals="0"></span></td>
+            <td data-label="Revenue" class="product-revenue">
               <span [appCountUp]="product.revenue" countPrefix="₹"></span>
             </td>
           </tr>
@@ -460,7 +460,7 @@
 
     @if (topCustomers().length > 0) {
     <div class="table-responsive">
-      <table>
+      <table class="rs-cards">
         <thead>
           <tr>
             <th>Customer ID</th>
@@ -473,11 +473,11 @@
         <tbody>
           @for (customer of topCustomers(); track customer.uniqueUserId || customer.mobile) {
           <tr>
-            <td>{{ customer.uniqueUserId || '-' }}</td>
-            <td class="product-name">{{ customer.name }}</td>
-            <td>{{ customer.mobile }}</td>
-            <td><span [appCountUp]="customer.totalOrders" countDecimals="0"></span></td>
-            <td class="product-revenue">
+            <td data-label="Customer ID">{{ customer.uniqueUserId || '-' }}</td>
+            <td data-label="Name" class="product-name">{{ customer.name }}</td>
+            <td data-label="Mobile">{{ customer.mobile }}</td>
+            <td data-label="Orders"><span [appCountUp]="customer.totalOrders" countDecimals="0"></span></td>
+            <td data-label="Total Spent" class="product-revenue">
               <span [appCountUp]="customer.totalSpent" countPrefix="₹"></span>
             </td>
           </tr>
@@ -541,7 +541,7 @@
 
     @if (lowStockProducts().length > 0) {
     <div class="table-responsive">
-      <table>
+      <table class="rs-cards">
         <thead>
           <tr>
             <th>Product</th>
@@ -554,11 +554,11 @@
         <tbody>
           @for (product of lowStockProducts(); track product.productId) {
           <tr>
-            <td class="product-name">{{ product.name }}</td>
-            <td>{{ product.category }}</td>
-            <td>{{ product.weight }}</td>
-            <td><span [appCountUp]="product.stock" countDecimals="0"></span></td>
-            <td><span class="stock-status low-stock">Low Stock</span></td>
+            <td data-label="Product" class="product-name">{{ product.name }}</td>
+            <td data-label="Category">{{ product.category }}</td>
+            <td data-label="Weight">{{ product.weight }}</td>
+            <td data-label="Available Stock"><span [appCountUp]="product.stock" countDecimals="0"></span></td>
+            <td data-label="Status"><span class="stock-status low-stock">Low Stock</span></td>
           </tr>
           }
         </tbody>
@@ -577,7 +577,7 @@
 
     @if (outOfStockProducts().length > 0) {
     <div class="table-responsive">
-      <table>
+      <table class="rs-cards">
         <thead>
           <tr>
             <th>Product</th>
@@ -589,10 +589,10 @@
         <tbody>
           @for (product of outOfStockProducts(); track product.productId) {
           <tr>
-            <td class="product-name">{{ product.name }}</td>
-            <td>{{ product.category }}</td>
-            <td>{{ product.weight }}</td>
-            <td><span class="stock-status out-stock">Out of Stock</span></td>
+            <td data-label="Product" class="product-name">{{ product.name }}</td>
+            <td data-label="Category">{{ product.category }}</td>
+            <td data-label="Weight">{{ product.weight }}</td>
+            <td data-label="Status"><span class="stock-status out-stock">Out of Stock</span></td>
           </tr>
           }
         </tbody>

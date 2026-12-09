@@ -106,7 +106,7 @@
       } @else if (categorySales.length > 0) {
 
         <div class="table-wrapper">
-          <table>
+          <table class="rs-cards">
             <thead>
               <tr>
                 <th>Product Category</th>
@@ -118,20 +118,20 @@
             <tbody>
               @for (item of categorySales; track trackCategory($index, item)) {
                 <tr>
-                  <td>
+                  <td data-label="Product Category">
                     <div class="category-name">
                       <span class="category-dot"></span>
                       <strong>{{ item.category }}</strong>
                     </div>
                   </td>
 
-                  <td class="text-center">
+                  <td data-label="Packs Sold" class="text-center">
                     <span class="quantity-badge">
                       <span [appCountUp]="item.quantity" countDecimals="0"></span>
                     </span>
                   </td>
 
-                  <td class="text-right revenue-value">
+                  <td data-label="Product Revenue" class="text-right revenue-value">
                     <span [appCountUp]="item.revenue" countPrefix="₹"></span>
                   </td>
                 </tr>
@@ -140,11 +140,11 @@
 
             <tfoot>
               <tr>
-                <td><strong>Total</strong></td>
-                <td class="text-center">
+                <td data-label="Product Category"><strong>Total</strong></td>
+                <td data-label="Packs Sold" class="text-center">
                   <strong [appCountUp]="totalCategoryQuantity" countDecimals="0"></strong>
                 </td>
-                <td class="text-right revenue-value">
+                <td data-label="Product Revenue" class="text-right revenue-value">
                   <strong [appCountUp]="totalCategoryRevenue" countPrefix="₹"></strong>
                 </td>
               </tr>
@@ -246,7 +246,7 @@
           @if (outOfStockExpanded) {
             @if (outOfStockItems.length > 0) {
               <div class="table-wrapper">
-                <table class="stock-table">
+                <table class="rs-cards stock-table">
                   <thead>
                     <tr>
                       <th>Product</th>
@@ -260,21 +260,21 @@
                   <tbody>
                     @for (item of outOfStockItems; track trackStock($index, item)) {
                       <tr>
-                        <td>
+                        <td data-label="Product">
                           <strong class="stock-product-name">
                             {{ item.productName }}
                           </strong>
                         </td>
-                        <td>
+                        <td data-label="Pack Weight">
                           <span class="weight-badge">{{ item.weight }}</span>
                         </td>
-                        <td class="text-center">
+                        <td data-label="Packs Sold" class="text-center">
                           <span [appCountUp]="item.sold" countDecimals="0"></span>
                         </td>
-                        <td class="text-center">
+                        <td data-label="Available Packs" class="text-center">
                           <strong class="stock-zero" [appCountUp]="item.available" countDecimals="0"></strong>
                         </td>
-                        <td>
+                        <td data-label="Stock Status">
                           <span class="stock-status out-of-stock">Out of Stock</span>
                         </td>
                       </tr>
@@ -314,7 +314,7 @@
           @if (lowStockExpanded) {
             @if (lowStockItems.length > 0) {
               <div class="table-wrapper">
-                <table class="stock-table">
+                <table class="rs-cards stock-table">
                   <thead>
                     <tr>
                       <th>Product</th>
@@ -328,21 +328,21 @@
                   <tbody>
                     @for (item of lowStockItems; track trackStock($index, item)) {
                       <tr>
-                        <td>
+                        <td data-label="Product">
                           <strong class="stock-product-name">
                             {{ item.productName }}
                           </strong>
                         </td>
-                        <td>
+                        <td data-label="Pack Weight">
                           <span class="weight-badge">{{ item.weight }}</span>
                         </td>
-                        <td class="text-center">
+                        <td data-label="Packs Sold" class="text-center">
                           <span [appCountUp]="item.sold" countDecimals="0"></span>
                         </td>
-                        <td class="text-center">
+                        <td data-label="Available Packs" class="text-center">
                           <strong class="stock-positive" [appCountUp]="item.available" countDecimals="0"></strong>
                         </td>
-                        <td>
+                        <td data-label="Stock Status">
                           <span class="stock-status low-stock">Low Stock</span>
                         </td>
                       </tr>
@@ -382,7 +382,7 @@
           @if (inStockExpanded) {
             @if (inStockItems.length > 0) {
               <div class="table-wrapper">
-                <table class="stock-table">
+                <table class="rs-cards stock-table">
                   <thead>
                     <tr>
                       <th>Product</th>
@@ -396,21 +396,21 @@
                   <tbody>
                     @for (item of inStockItems; track trackStock($index, item)) {
                       <tr>
-                        <td>
+                        <td data-label="Product">
                           <strong class="stock-product-name">
                             {{ item.productName }}
                           </strong>
                         </td>
-                        <td>
+                        <td data-label="Pack Weight">
                           <span class="weight-badge">{{ item.weight }}</span>
                         </td>
-                        <td class="text-center">
+                        <td data-label="Packs Sold" class="text-center">
                           <span [appCountUp]="item.sold" countDecimals="0"></span>
                         </td>
-                        <td class="text-center">
+                        <td data-label="Available Packs" class="text-center">
                           <strong class="stock-positive" [appCountUp]="item.available" countDecimals="0"></strong>
                         </td>
-                        <td>
+                        <td data-label="Stock Status">
                           <span class="stock-status in-stock">In Stock</span>
                         </td>
                       </tr>
@@ -462,7 +462,7 @@
       } @else if (recentOrders.length > 0) {
 
         <div class="table-wrapper">
-          <table>
+          <table class="rs-cards">
             <thead>
               <tr>
                 <th>Order ID</th>
@@ -476,21 +476,21 @@
             <tbody>
               @for (order of recentOrders; track trackOrder($index, order)) {
                 <tr>
-                  <td>
+                  <td data-label="Order ID">
                     <strong class="order-id">{{ order.orderId }}</strong>
                   </td>
 
-                  <td>
+                  <td data-label="Customer">
                     <strong>{{ order.customer }}</strong>
                   </td>
 
-                  <td>{{ order.date }}</td>
+                  <td data-label="Order Date">{{ order.date }}</td>
 
-                  <td class="text-right revenue-value">
+                  <td data-label="Product Amount" class="text-right revenue-value">
                     <span [appCountUp]="order.amount" countPrefix="₹"></span>
                   </td>
 
-                  <td>
+                  <td data-label="Order Status">
                     <span
                       class="status-badge"
                       [class.status-confirmed]="order.status.toLowerCase() === 'confirmed'"

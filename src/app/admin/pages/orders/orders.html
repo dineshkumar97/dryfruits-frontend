@@ -73,7 +73,7 @@
 
     <div class="table-wrapper">
 
-      <table>
+      <table class="rs-cards">
 
         <thead>
           <tr>
@@ -96,14 +96,14 @@
           <tr>
 
             <!-- ORDER ID -->
-            <td>
+            <td data-label="Order ID">
               <strong class="order-id">
                 {{ order.orderId }}
               </strong>
             </td>
 
             <!-- CUSTOMER -->
-            <td>
+            <td data-label="Customer">
               <div class="customer-info">
                 <strong>{{ order.customer.name }}</strong>
                 <span>{{ order.customer.mobile }}</span>
@@ -111,30 +111,30 @@
             </td>
 
             <!-- CUSTOMER ID -->
-            <td>
+            <td data-label="Customer ID">
               <span class="order-id">
                 {{ order.customer.uniqueUserId || '-' }}
               </span>
             </td>
 
             <!-- DATE -->
-            <td>
+            <td data-label="Order Date">
               {{ order.createdAt | date:'dd MMM yyyy' }}
             </td>
 
             <!-- ITEMS -->
-            <td>
+            <td data-label="Items">
               <span [appCountUp]="order.items.length" countDecimals="0"></span>
               {{ order.items.length === 1 ? 'item' : 'items' }}
             </td>
 
             <!-- AMOUNT -->
-            <td>
+            <td data-label="Amount">
               <strong class="order-amount" [appCountUp]="order.totalAmount" countPrefix="₹"></strong>
             </td>
 
             <!-- PAYMENT -->
-            <td>
+            <td data-label="Payment">
               <strong>
                 {{ order.paymentMethod === 'COD'
                 ? 'Cash on Delivery'
@@ -143,14 +143,14 @@
             </td>
 
             <!-- STATUS -->
-            <td>
+            <td data-label="Status">
               <span class="status-label" [ngClass]="getStatusClass(order.status)">
                 {{ order.status }}
               </span>
             </td>
 
             <!-- ACTION -->
-            <td>
+            <td data-label="Action">
               <button type="button" class="view-btn" (click)="viewOrder(order)">
                 View Details
               </button>

@@ -504,7 +504,7 @@
     </div>
     } @else {
     <div class="table-wrapper">
-      <table class="inventory-table">
+      <table class="rs-cards inventory-table">
         <thead>
           <tr>
             <th>Product</th>
@@ -516,9 +516,9 @@
         <tbody>
           @for (stock of bulkStocks(); track stock._id) {
           <tr>
-            <td><strong>{{ stock.productName }}</strong></td>
-            <td>{{ stock.category }}</td>
-            <td>
+            <td data-label="Product"><strong>{{ stock.productName }}</strong></td>
+            <td data-label="Category">{{ stock.category }}</td>
+            <td data-label="Available Stock (KG)">
               <strong>
                 <span [appCountUp]="stock.availableGrams / 1000" countDecimals="3" countSuffix=" KG"></span>
               </strong>
@@ -591,7 +591,7 @@
     </div>
     } @else {
     <div class="table-wrapper">
-      <table class="inventory-table">
+      <table class="rs-cards inventory-table">
         <thead>
           <tr>
             <th>Purchase Number</th>
@@ -611,34 +611,34 @@
           @for (purchase of bulkPurchases(); track purchase._id) {
           <tr [class.editing-row]="editingPurchaseId() === purchase._id">
 
-            <td><strong>{{ purchase.purchaseNumber }}</strong></td>
-            <td>{{ purchase.invoiceNumber || '—' }}</td>
+            <td data-label="Purchase Number"><strong>{{ purchase.purchaseNumber }}</strong></td>
+            <td data-label="Invoice Number">{{ purchase.invoiceNumber || '—' }}</td>
 
-            <td><strong>{{ purchase.productName }}</strong></td>
+            <td data-label="Product"><strong>{{ purchase.productName }}</strong></td>
 
-            <td>{{ purchase.supplierName || '—' }}</td>
+            <td data-label="Supplier">{{ purchase.supplierName || '—' }}</td>
 
-            <td>            <strong [appCountUp]="purchase.quantityKg" countSuffix=" KG"></strong></td>
+            <td data-label="Qty (KG)">            <strong [appCountUp]="purchase.quantityKg" countSuffix=" KG"></strong></td>
 
-            <td>
+            <td data-label="Per (KG)">
               <strong [appCountUp]="purchase.costPerKg" countPrefix="₹"></strong>
             </td>
 
-            <td>
+            <td data-label="Total Cost">
               <strong>
                 <span [appCountUp]="purchase.totalPurchaseCost" countPrefix="₹"></span>
               </strong>
             </td>
 
-            <td>
+            <td data-label="Stock (KG)">
               <strong>
                 <span [appCountUp]="purchase.availableGrams / 1000" countDecimals="3" countSuffix=" KG"></span>
               </strong>
             </td>
 
-            <td>{{ purchase.purchaseDate | date:'dd MMM yyyy' }}</td>
+            <td data-label="Purchase Date">{{ purchase.purchaseDate | date:'dd MMM yyyy' }}</td>
 
-            <td>
+            <td data-label="Actions">
               <div class="table-actions">
                 <button type="button" class="edit-btn" (click)="editBulkPurchase(purchase)" [disabled]="isPurchaseUpdating() ||
                           isBulkPurchaseSaving() ||
@@ -776,7 +776,7 @@
       <!-- VERIFICATION TABLE -->
       <div class="table-wrapper">
 
-        <table class="inventory-table packed-verification-table">
+        <table class="rs-cards inventory-table packed-verification-table">
 
           <thead>
             <tr>
@@ -801,41 +801,41 @@
 
               <tr>
 
-                <td>
+                <td data-label="Product">
                   <strong>{{ item.productName }}</strong>
                   <span class="sub-text">
                     <span [appCountUp]="item.batchCount" countDecimals="0"></span> packaging batches
                   </span>
                 </td>
 
-                <td>{{ item.category }}</td>
+                <td data-label="Category">{{ item.category }}</td>
 
-                <!-- <td>
+                <!-- <td data-label="Originally Packed">
                   <strong>
                     {{ item.totalPackedPacks }}
                   </strong>
                 </td>
 
-                <td>
+                <td data-label="Batch Remaining">
                   <strong>
                     {{ item.batchRemainingPacks }}
                   </strong>
                 </td> -->
 
-                <td>
+                <td data-label="Inventory Packs">
                   <strong>
                     <span [appCountUp]="item.inventoryAvailablePacks" countDecimals="0"></span>
                   </strong>
                 </td>
 
-                <td>
+                <td data-label="Available Weight">
                   <strong>
                     <span [appCountUp]="item.inventoryAvailableGrams / 1000"
                       countDecimals="3" countSuffix=" KG"></span>
                   </strong>
                 </td>
 
-                <td>
+                <td data-label="Pack Difference">
                   <strong
                     [class.verification-positive]="item.packDifference === 0"
                     [class.verification-negative]="item.packDifference !== 0">
@@ -846,7 +846,7 @@
                   </strong>
                 </td>
 
-                <td>
+                <td data-label="Weight Difference">
                   <strong
                     [class.verification-positive]="Math.abs(item.gramDifference) < 0.01"
                     [class.verification-negative]="Math.abs(item.gramDifference) >= 0.01">
@@ -857,7 +857,7 @@
                   </strong>
                 </td>
 
-                <td>
+                <td data-label="Verification">
 
                   @if (item.isMatched) {
 
@@ -1078,7 +1078,7 @@
     </div>
     } @else {
     <div class="table-wrapper">
-      <table class="inventory-table">
+      <table class="rs-cards inventory-table">
         <thead>
           <tr>
             <th>Product</th>
@@ -1099,32 +1099,32 @@
           <tr class="clickable-product-row" (click)="selectProductForPackaging(product)"
             title="Click to select this product for packaging">
 
-            <td><strong>{{ product.name }}</strong></td>
-            <td>{{ product.category }}</td>
-            <td>{{ product.weight }}</td>
+            <td data-label="Product"><strong>{{ product.name }}</strong></td>
+            <td data-label="Category">{{ product.category }}</td>
+            <td data-label="Weight">{{ product.weight }}</td>
 
-            <td><span [appCountUp]="product.oldPrice" countPrefix="₹"></span></td>
-            <td><span [appCountUp]="product.price" countPrefix="₹"></span></td>
+            <td data-label="Original Price"><span [appCountUp]="product.oldPrice" countPrefix="₹"></span></td>
+            <td data-label="Selling Price"><span [appCountUp]="product.price" countPrefix="₹"></span></td>
 
-            <td>
+            <td data-label="Discount Price">
               <span class="discount" [appCountUp]="getDiscountPercentage(product)" countDecimals="0"
                 countSuffix="% OFF"></span>
             </td>
 
-            <td><strong [appCountUp]="product.stock" countDecimals="0"></strong></td>
+            <td data-label="Available Packs"><strong [appCountUp]="product.stock" countDecimals="0"></strong></td>
 
-            <td>
+            <td data-label="Qty (KG)">
               <strong [appCountUp]="product.totalAvailableGrams / 1000"
                 countDecimals="2" countSuffix=" KG"></strong>
             </td>
 
-            <td>
+            <td data-label="Status">
               <span class="stock-status" [class]="getStockClass(product.stock)">
                 {{ getStockStatus(product.stock) }}
               </span>
             </td>
 
-            <td>
+            <td data-label="Action">
               <button type="button" class="edit-btn" (click)="editProduct(product); $event.stopPropagation()">
                 Edit
               </button>
