@@ -69,8 +69,15 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   border: 1px solid rgba($gold-dark, 0.24);
   border-radius: 26px;
   background:
-    radial-gradient(ellipse at 100% 0%, rgba($gold, 0.14), transparent 42%),
-    linear-gradient(135deg, #fffaf6 0%, #fff1e6 55%, #fff1e6 100%);
+   radial-gradient(
+      ellipse at 92% 8%,
+      rgba(237, 181, 142, 0.28),
+      transparent 42%),
+    linear-gradient(
+      118deg,
+      #fff5ec,
+      #f7e4d5 58%,
+      #fff1e6) !important;
   box-shadow:
     0 14px 38px rgba(67, 55, 30, 0.06),
     inset 0 1px 0 #ffffff;
