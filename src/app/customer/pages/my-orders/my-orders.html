@@ -22,7 +22,7 @@
           <span class="stat-icon">◷</span>
         </div>
 
-        <strong [appCountUp]="getActiveOrdersCount()" countDecimals="0"></strong>
+        <strong>{{ getActiveOrdersCount() }}</strong>
         <small>Currently in progress</small>
       </article>
 
@@ -32,7 +32,7 @@
           <span class="stat-icon">▤</span>
         </div>
 
-        <strong [appCountUp]="getTotalOrdersCount()" countDecimals="0"></strong>
+        <strong>{{ getTotalOrdersCount() }}</strong>
         <small>Your purchase history</small>
       </article>
 
@@ -46,7 +46,7 @@
       </div>
 
       <span class="order-count">
-        <span [appCountUp]="getTotalOrdersCount()" countDecimals="0"></span> ORDERS
+        {{ getTotalOrdersCount() }} ORDERS
       </span>
     </div>
 
@@ -93,7 +93,7 @@
             </span>
 
             <h3>
-              <span [appCountUp]="order.items.length || 0" countDecimals="0"></span> Products
+              {{ order.items.length || 0 }} Products
             </h3>
 
             <span class="order-date">
@@ -301,7 +301,7 @@
                 <div class="item-information">
                   <strong>{{ item.name }}</strong>
 
-                  <span>{{ item.weight }} · Qty: <span [appCountUp]="item.quantity" countDecimals="0"></span></span>
+                  <span>{{ item.weight }} · Qty: {{ item.quantity }}</span>
 
                   <div class="item-price">
                     <strong [appCountUp]="item.price" countPrefix="₹"></strong>

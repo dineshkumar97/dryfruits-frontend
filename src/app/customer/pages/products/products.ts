@@ -53,6 +53,7 @@ export class Products {
 
   private updateSeo(): void {
   const selected = this.selectedCategories();
+
   const categoryName = selected.includes('All Products')
     ? ''
     : selected.join(', ');

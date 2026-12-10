@@ -2,17 +2,17 @@
 :host {
   display: block;
 
-  --primary: #624b40;
-  --primary-dark: #49342c;
-  --primary-light: #f2edea;
-  --gold: #d99a6a;
-  --gold-light: #fff5ec;
-  --cream: #fffaf6;
+  --primary: #173d2c;
+  --primary-dark: #102e21;
+  --primary-light: #eaf2ec;
+  --gold: #c69b45;
+  --gold-light: #f8f0df;
+  --cream: #fffdf8;
   --background: #f7f7f2;
-  --text: #624b40;
-  --muted: #806d61;
-  --border: #efddcf;
-  --success: #356b45;
+  --text: #26352c;
+  --muted: #788278;
+  --border: #e6e9e2;
+  --success: #23845a;
   --danger: #cf4848;
   --warning: #bd8124;
 
@@ -106,11 +106,11 @@ button {
   color: white;
   font-size: 14px;
   font-weight: 750;
-  box-shadow: 0 4px 10px rgba(98, 75, 64, 0.12);
+  box-shadow: 0 4px 10px rgba(23, 61, 44, 0.12);
 
   &:hover:not(:disabled) {
     background: var(--primary-dark);
-    box-shadow: 0 6px 16px rgba(98, 75, 64, 0.2);
+    box-shadow: 0 6px 16px rgba(23, 61, 44, 0.2);
     transform: translateY(-1px);
   }
 }
@@ -153,7 +153,7 @@ button {
   border: 1px solid var(--border);
   border-radius: 13px;
   background: white;
-  box-shadow: 0 3px 14px rgba(98, 75, 64, 0.035);
+  box-shadow: 0 3px 14px rgba(30, 50, 35, 0.035);
 
   .summary-icon {
     display: grid;
@@ -210,7 +210,7 @@ button {
   border: 1px solid var(--border);
   border-radius: 14px;
   background: white;
-  box-shadow: 0 3px 15px rgba(98, 75, 64, 0.035);
+  box-shadow: 0 3px 15px rgba(30, 50, 35, 0.035);
 }
 
 .section-header {
@@ -277,7 +277,7 @@ button {
     width: 100%;
     min-height: 44px;
     padding: 11px 13px;
-    border: 1px solid #e5dfdc;
+    border: 1px solid #dfe5dc;
     border-radius: 8px;
     outline: none;
     background: #fff;
@@ -290,17 +290,17 @@ button {
       background 0.2s ease;
 
     &::placeholder {
-      color: #aaa4a0;
+      color: #a0aaa0;
     }
 
     &:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(98, 75, 64, 0.09);
+      box-shadow: 0 0 0 3px rgba(23, 61, 44, 0.09);
     }
 
     &:disabled {
-      background: #f4f1f0;
-      color: #806d61;
+      background: #f2f4f0;
+      color: #788278;
       cursor: not-allowed;
     }
   }
@@ -348,7 +348,7 @@ button {
   padding: 15px;
   border: 1px solid #e8e9df;
   border-radius: 9px;
-  background: #fcf9f8;
+  background: #fbfcf8;
 
   span {
     color: var(--muted);
@@ -390,7 +390,7 @@ button {
   text-align: left;
 
   thead {
-    background: #f7f4f2;
+    background: #f4f7f2;
 
     th {
       padding: 15px 14px;
@@ -406,7 +406,7 @@ button {
 
   tbody {
     tr {
-      border-bottom: 1px solid #f0edeb;
+      border-bottom: 1px solid #edf0eb;
       transition: background 0.2s ease;
 
       &:last-child {
@@ -414,7 +414,7 @@ button {
       }
 
       &:hover {
-        background: #fcf9f8;
+        background: #fafcf8;
       }
 
       td {
@@ -465,13 +465,13 @@ button {
 }
 
 .edit-btn {
-  border: 1px solid #e5dcd6;
-  background: #fff5ec;
+  border: 1px solid #d6e5d9;
+  background: #eff7f0;
   color: var(--primary);
 
   &:hover:not(:disabled) {
     border-color: var(--primary);
-    background: #efe7e2;
+    background: #e2efe4;
   }
 }
 
@@ -500,8 +500,8 @@ button {
 }
 
 .in-stock {
-  background: #f6eee9;
-  color: #a75f37;
+  background: #e9f6ed;
+  color: #23845a;
 }
 
 .low-stock {
@@ -519,9 +519,9 @@ button {
 .packaging-details {
   margin-top: 22px;
   padding: 20px;
-  border: 1px solid #efddcf;
+  border: 1px solid #e8e4d7;
   border-radius: 11px;
-  background: #fffaf6;
+  background: #fffdf7;
 
   h3 {
     margin: 0 0 16px;
@@ -544,9 +544,9 @@ button {
 }
 
 .success-alert {
-  border: 1px solid #cce8d3;
-  background: #eaf5ec;
-  color: #356b45;
+  border: 1px solid #cce8d4;
+  background: #eff9f1;
+  color: #23845a;
 }
 
 .danger-alert {
@@ -567,7 +567,7 @@ button {
   select {
     min-height: 43px;
     padding: 10px 13px;
-    border: 1px solid #e5dfdc;
+    border: 1px solid #dfe5dc;
     border-radius: 8px;
     outline: none;
     background: white;
@@ -577,7 +577,7 @@ button {
 
     &:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(98, 75, 64, 0.08);
+      box-shadow: 0 0 0 3px rgba(23, 61, 44, 0.08);
     }
   }
 
@@ -600,9 +600,9 @@ button {
   justify-content: center;
   min-height: 150px;
   padding: 25px;
-  border: 1px dashed #e3ddd9;
+  border: 1px dashed #dce3d9;
   border-radius: 10px;
-  background: #fffaf6;
+  background: #fbfcf9;
   text-align: center;
   color: var(--muted);
   font-size: 13px;
@@ -793,9 +793,9 @@ button {
   justify-content: center;
   min-height: 42px;
   padding: 0 16px;
-  border: 1px solid #e6e0dc;
+  border: 1px solid #dce6dc;
   border-radius: 9px;
-  background: #f6f2f0;
+  background: #f1f6f0;
   color: var(--primary);
   font-size: 12px;
   font-weight: 750;
@@ -848,9 +848,9 @@ button {
     gap: 14px;
     min-width: 0;
     padding: 20px;
-    border: 1px solid #efddcf;
+    border: 1px solid #e8e5dc;
     border-radius: 12px;
-    background: #fffaf6;
+    background: #fffdf8;
 
     .summary-icon {
       display: flex;
@@ -872,7 +872,7 @@ button {
 
     h2 {
       margin: 7px 0 0;
-      color: #624b40;
+      color: #173d2c;
       font-size: 21px;
       font-weight: 700;
       overflow-wrap: anywhere;
@@ -892,8 +892,8 @@ button {
   }
 }
 .discount {
-    background: #fff5ec;
-    color: #a75f37;
+    background: #e8f3e9;
+    color: #218044;
     padding: 4px 7px;
     border-radius: 5px;
     font-size: 14px;
@@ -911,9 +911,9 @@ button {
   gap: 14px;
   margin: 24px 0;
   padding: 6px;
-  border: 1px solid #efddcf;
+  border: 1px solid #e7e9df;
   border-radius: 13px;
-  background: #faf7f6;
+  background: #f8faf6;
 
   button {
     display: flex;
@@ -929,13 +929,13 @@ button {
 
     &:hover {
       background: #fff;
-      border-color: #efddcf;
+      border-color: #e7e9df;
     }
 
     &.active {
       border-color: var(--gold);
-      background: #fffaf6;
-      box-shadow: 0 3px 12px rgba(98, 75, 64, 0.07);
+      background: #fffdf8;
+      box-shadow: 0 3px 12px rgba(30, 50, 35, 0.07);
 
       .mode-icon {
         background: var(--primary);
@@ -1056,9 +1056,9 @@ button {
 
 .multiple-product-row {
   padding: 19px;
-  border: 1px solid #efddcf;
+  border: 1px solid #e5e9df;
   border-radius: 11px;
-  background: #fdfaf9;
+  background: #fcfdf9;
   transition: border-color 0.2s ease;
 
   &:hover {
@@ -1117,7 +1117,7 @@ button {
   padding: 10px 13px;
   border: 1px solid #e9e4d6;
   border-radius: 8px;
-  background: #fffaf6;
+  background: #fffdf7;
 
   span {
     color: var(--muted);
@@ -1142,9 +1142,9 @@ button {
   gap: 14px;
   margin-top: 23px;
   padding: 18px;
-  border: 1px solid #efddcf;
+  border: 1px solid #e7e4d9;
   border-radius: 11px;
-  background: #faf7f5;
+  background: #f9faf5;
 }
 
 .invoice-summary-item {
@@ -1169,10 +1169,10 @@ button {
 
 .invoice-grand-total {
   padding-left: 17px;
-  border-left: 1px solid #efddcf;
+  border-left: 1px solid #e3e4d9;
 
   strong {
-    color: #a75f37;
+    color: #a47d34;
   }
 }
 
@@ -1226,7 +1226,7 @@ button {
 
   .invoice-summary-item {
     padding-bottom: 13px;
-    border-bottom: 1px solid #efddcf;
+    border-bottom: 1px solid #e3e4d9;
 
     &:last-child {
       padding-bottom: 0;
@@ -1257,9 +1257,9 @@ button {
 }
 
 .verification-matched {
-  border: 1px solid #fff5ec;
-  background: #f6eee9;
-  color: #a75f37;
+  border: 1px solid #cce8d4;
+  background: #e9f6ed;
+  color: #23845a;
 }
 
 .verification-mismatch {
@@ -1271,9 +1271,9 @@ button {
 .verification-note {
   margin-top: 18px;
   padding: 15px 17px;
-  border: 1px solid #efddcf;
+  border: 1px solid #e8e4d7;
   border-radius: 9px;
-  background: #fffaf6;
+  background: #fffdf7;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.7;

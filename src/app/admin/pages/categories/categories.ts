@@ -26,7 +26,6 @@ import {
 } from '../../../core/services/category';
 
 import { Toast } from '../../../core/services/toast';
-import { CountUp } from '../../../shared/directives/count-up';
 
 // TYPED CATEGORY FORM
 type CategoryFormGroup = FormGroup<{
@@ -41,8 +40,7 @@ type CategoryFormGroup = FormGroup<{
   standalone: true,
   imports: [
     FormsModule,
-    ReactiveFormsModule,
-    CountUp
+    ReactiveFormsModule
   ],
   templateUrl: './categories.html',
   styleUrl: './categories.scss'

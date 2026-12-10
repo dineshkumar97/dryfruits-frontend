@@ -133,27 +133,27 @@
 
       <div class="summary-card">
         <span class="summary-label">Packs Produced</span>
-        <h3 [appCountUp]="totalFilteredPacks" countDecimals="0"></h3>
+        <h3>{{ totalFilteredPacks | number }}</h3>
         <small>{{ getFilterLabel() }} production</small>
       </div>
 
       <div class="summary-card">
         <span class="summary-label">Packed Weight</span>
-        <h3 [appCountUp]="filteredTotalKg" countSuffix=" KG"></h3>
+        <h3>{{ filteredTotalKg | number:'1.2-2' }} KG</h3>
         <small>{{ getFilterLabel() }} raw material used</small>
       </div>
 
       <div class="summary-card">
         <span class="summary-label">Packing Batches</span>
-        <h3 [appCountUp]="filteredBatchCount" countDecimals="0"></h3>
+        <h3>{{ filteredBatchCount }}</h3>
         <small>{{ getFilterLabel() }} batches</small>
       </div>
 
       <div class="summary-card">
         <span class="summary-label">Available Packed Stock</span>
-        <h3 [appCountUp]="totalAvailablePacks" countDecimals="0"></h3>
+        <h3>{{ totalAvailablePacks | number }}</h3>
         <small>
-          <span [appCountUp]="totalPackedStockKg" countSuffix=" KG"></span> currently available
+          {{ totalPackedStockKg | number:'1.2-2' }} KG currently available
         </small>
       </div>
 
@@ -337,14 +337,14 @@
               </div>
 
               <span class="stock-total">
-                <span [appCountUp]="totalRawStockKg" countSuffix=" KG"></span>
+                {{ totalRawStockKg | number:'1.2-2' }} KG
               </span>
 
             </div>
 
             <div class="table-responsive">
 
-              <table class="rs-cards">
+              <table>
 
                 <thead>
                   <tr>
@@ -359,10 +359,10 @@
                   @for (stock of rawStocks; track stock._id) {
 
                     <tr>
-                      <td data-label="Product">{{ stock.productName }}</td>
-                      <td data-label="Category">{{ stock.category }}</td>
-                      <td data-label="Available KG" class="quantity">
-                        <span [appCountUp]="stock.availableGrams / 1000" countSuffix=" KG"></span>
+                      <td>{{ stock.productName }}</td>
+                      <td>{{ stock.category }}</td>
+                      <td class="quantity">
+                        {{ stock.availableGrams / 1000 | number:'1.2-2' }} KG
                       </td>
                     </tr>
 
@@ -395,14 +395,14 @@
               </div>
 
               <span class="stock-total">
-                <span [appCountUp]="totalPackedStockKg" countSuffix=" KG"></span>
+                {{ totalPackedStockKg | number:'1.2-2' }} KG
               </span>
 
             </div>
 
             <div class="table-responsive">
 
-              <table class="rs-cards">
+              <table>
 
                 <thead>
                   <tr>
@@ -418,12 +418,12 @@
                   @for (item of packedInventory; track item._id) {
 
                     <tr>
-                      <td data-label="Product">{{ item.productName }}</td>
-                      <td data-label="Pack Size">{{ item.weight }}</td>
-                      <td data-label="Available Packs" class="quantity">
-                        <span [appCountUp]="item.availablePacks" countDecimals="0"></span>
+                      <td>{{ item.productName }}</td>
+                      <td>{{ item.weight }}</td>
+                      <td class="quantity">
+                        {{ item.availablePacks }}
                       </td>
-                      <td data-label="Weight">
+                      <td>
                         {{ formatGrams(item.totalAvailableGrams || 0) }}
                       </td>
                     </tr>
@@ -475,7 +475,7 @@
 
           <div class="summary-content">
             <span>Total Packs Produced</span>
-            <strong [appCountUp]="totalFilteredPacks" countDecimals="0"></strong>
+            <strong>{{ totalFilteredPacks | number }}</strong>
           </div>
 
         </div>
@@ -512,7 +512,7 @@
         <!-- FILTERED HISTORY TABLE -->
         <div class="table-responsive history-table-wrapper">
 
-          <table class="rs-cards">
+          <table>
 
             <thead>
               <tr>
@@ -531,29 +531,29 @@
 
                 <tr>
 
-                  <td data-label="Date">
+                  <td>
                     {{ batch.packagingDate | date:'dd MMM yyyy' }}
                   </td>
 
-                  <td data-label="Batch Number" class="batch-number">
+                  <td class="batch-number">
                     {{ batch.batchNumber }}
                   </td>
 
-                  <td data-label="Product" class="product-name">
+                  <td class="product-name">
                     {{ batch.productName }}
                   </td>
 
-                  <td data-label="Pack Size">
+                  <td>
                     <span class="pack-size">
                       {{ batch.weight }}
                     </span>
                   </td>
 
-                  <td data-label="Packs Produced" class="quantity">
-                    <span [appCountUp]="batch.numberOfPacks" countDecimals="0"></span>
+                  <td class="quantity">
+                    {{ batch.numberOfPacks }}
                   </td>
 
-                  <td data-label="Total Weight" class="total-weight">
+                  <td class="total-weight">
                     {{ formatGrams(batch.totalGramsUsed) }}
                   </td>
 
@@ -591,7 +591,7 @@
           </span>
 
           <span>
-            Total packs: <strong [appCountUp]="totalFilteredPacks" countDecimals="0"></strong>
+            Total packs: <strong>{{ totalFilteredPacks | number }}</strong>
           </span>
 
         </div>

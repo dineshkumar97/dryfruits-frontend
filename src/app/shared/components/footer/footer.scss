@@ -1,8 +1,8 @@
 
 .footer {
   width: 100%;
-  background: #f7e4d5;
-  color: #624b40;
+  background: #173d2c;
+  color: #fff;
   padding-top: 55px;
   box-sizing: border-box;
   overflow: hidden;
@@ -27,7 +27,7 @@
   min-width: 0;
 
   h2 {
-    color: #edb58e;
+    color: #d5ad57;
     font-family: Georgia, serif;
     font-size: 36px;
     font-weight: 700;
@@ -35,7 +35,7 @@
   }
 
   p {
-    color: #806d61;
+    color: #e7e3d9;
     font-size: 16px;
     margin: 0 0 5px;
     overflow-wrap: anywhere;
@@ -53,26 +53,26 @@
   min-width: 0;
 
   h3 {
-    color: #edb58e;
+    color: #d5ad57;
     font-size: 22px;
     font-weight: 700;
     margin: 0 0 10px;
   }
 
   a {
-    color: #624b40;
+    color: #fff;
     font-size: 16px;
     text-decoration: none;
     overflow-wrap: anywhere;
     transition: color 0.2s ease;
 
     &:hover {
-      color: #edb58e;
+      color: #d5ad57;
     }
   }
 
   p {
-    color: #806d61;
+    color: #e7e3d9;
     font-size: 16px;
    
     margin: 0;
@@ -83,10 +83,10 @@
 /* Bottom */
 
 .footer-bottom {
-  border-top: 1px solid #efddcf;
+  border-top: 1px solid #42604e;
   padding: 22px 15px;
   text-align: center;
-  color: #806d61;
+  color: #e7e3d9;
   font-size: 15px;
   line-height: 1.7;
 }

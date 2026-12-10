@@ -23,8 +23,8 @@
   margin: 0 auto 20px;
 
   border: 4px solid transparent;
-  border-top-color: #624b40;
-  border-right-color: #624b40;
+  border-top-color: #173f2b;
+  border-right-color: #173f2b;
   border-radius: 50%;
 
   animation: nutnest-spin 0.9s linear infinite;
@@ -35,8 +35,8 @@
     inset: 6px;
 
     border: 3px solid transparent;
-    border-bottom-color: #d99a6a;
-    border-left-color: #d99a6a;
+    border-bottom-color: #c5a253;
+    border-left-color: #c5a253;
     border-radius: 50%;
 
     animation: nutnest-spin-reverse 1.2s linear infinite;
@@ -50,7 +50,7 @@
     top: 50%;
     left: 50%;
 
-    background: #d99a6a;
+    background: #c5a253;
     border-radius: 50%;
     transform: translate(-50%, -50%);
     box-shadow: 0 0 12px rgba(197, 162, 83, 0.7);
@@ -77,8 +77,8 @@
   margin: 0 auto 20px;
 
   border: 5px solid rgba(197, 162, 83, 0.15);
-  border-top: 5px solid #624b40;
-  border-right: 5px solid #d99a6a;
+  border-top: 5px solid #173f2b;
+  border-right: 5px solid #c5a253;
   border-radius: 50%;
 
   animation: nutnest-spinner 0.7s cubic-bezier(0.5, 0, 0.5, 1) infinite;
@@ -101,28 +101,28 @@
 
   background: conic-gradient(
     from 0deg,
-    #624b40 0deg,
-    #624b40 45deg,
+    #173f2b 0deg,
+    #173f2b 45deg,
     transparent 45deg,
     transparent 65deg,
-    #d99a6a 65deg,
-    #d99a6a 110deg,
+    #c5a253 65deg,
+    #c5a253 110deg,
     transparent 110deg,
     transparent 130deg,
-    #624b40 130deg,
-    #624b40 175deg,
+    #173f2b 130deg,
+    #173f2b 175deg,
     transparent 175deg,
     transparent 195deg,
-    #d99a6a 195deg,
-    #d99a6a 240deg,
+    #c5a253 195deg,
+    #c5a253 240deg,
     transparent 240deg,
     transparent 260deg,
-    #624b40 260deg,
-    #624b40 305deg,
+    #173f2b 260deg,
+    #173f2b 305deg,
     transparent 305deg,
     transparent 325deg,
-    #d99a6a 325deg,
-    #d99a6a 360deg
+    #c5a253 325deg,
+    #c5a253 360deg
   );
 
   -webkit-mask: radial-gradient(
@@ -157,13 +157,13 @@
   border-radius: 50%;
   border: 5px solid transparent;
 
-  border-top-color: #624b40;
-  border-right-color: #d99a6a;
-  border-bottom-color: rgba(98, 75, 64, 0.2);
+  border-top-color: #173f2b;
+  border-right-color: #c5a253;
+  border-bottom-color: rgba(23, 63, 43, 0.2);
 
   animation: nutnest-spin 0.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 
-  filter: drop-shadow(0 3px 5px rgba(98, 75, 64, 0.15));
+  filter: drop-shadow(0 3px 5px rgba(23, 63, 43, 0.15));
 }
 
 @keyframes nutnest-spin {
@@ -180,9 +180,9 @@
   width: 52px;
   height: 52px;
   margin: 0 auto 20px;
-  border: 4px solid #efddcf;
-  border-top-color: #624b40;
-  border-right-color: #d99a6a;
+  border: 4px solid #e8e5dc;
+  border-top-color: #173f2b;
+  border-right-color: #c5a253;
   border-radius: 50%;
   animation: nutnest-spin 0.8s linear infinite;
 }
@@ -212,11 +212,11 @@
   align-items: center;
   gap: 13px;
   padding: 15px 17px;
-  border: 1px solid rgba(165, 83, 53, 0.2);
+  border: 1px solid rgba(113, 136, 59, 0.2);
   border-left: 4px solid var(--rs-accent-deep);
   border-radius: 15px;
   background: var(--rs-paper);
-  box-shadow: 0 18px 42px rgba(98, 75, 64, 0.2);
+  box-shadow: 0 18px 42px rgba(11, 40, 28, 0.2);
   animation: rs-toast-enter 460ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: auto;
   transition: transform 220ms var(--rs-ease), box-shadow 220ms ease;
@@ -224,7 +224,7 @@
 
 .toast-message:hover {
   transform: translateY(-2px);
-  box-shadow: 0 22px 48px rgba(98, 75, 64, 0.24);
+  box-shadow: 0 22px 48px rgba(11, 40, 28, 0.24);
 }
 
 .toast-icon {
@@ -234,7 +234,7 @@
   flex: 0 0 34px;
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(165, 83, 53, 0.15);
+  border: 1px solid rgba(113, 136, 59, 0.15);
   border-radius: 12px;
   background: var(--rs-accent-pale);
   color: var(--rs-ink);
@@ -266,7 +266,7 @@
 }
 
 .toast-text {
-  color: #615b57;
+  color: #586157;
   font-size: 13px;
   line-height: 1.45;
 }
@@ -278,7 +278,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #706a66;
+  color: #677066;
   font-size: 22px;
   cursor: pointer;
   transition: background 180ms ease, color 180ms ease;
@@ -290,8 +290,8 @@
 }
 
 .toast-success .toast-icon {
-  background: var(--rs-accent-pale);
-  color: var(--rs-ink);
+  background: #e8f2d4;
+  color: #486622;
 }
 
 .toast-error {

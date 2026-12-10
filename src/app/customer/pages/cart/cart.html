@@ -66,8 +66,7 @@
 
                     <span class="stock-dot"></span>
 
-                    {{ getStockStatus(item) }}
-                    <span [appCountUp]="available" countDecimals="0"></span>
+                    {{ getStockStatus(item) }} {{available}}
 
                   </span>
 
@@ -252,11 +251,6 @@
           <a routerLink="/products" class="continue-shopping">
             ← Continue Shopping
           </a>
-
-          <div class="customer-support-callout">
-            <span>Questions about your order?</span>
-            <a href="tel:+918438386165">Call us: 8438386165</a>
-          </div>
 
         </div>
 

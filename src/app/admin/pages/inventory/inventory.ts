@@ -31,7 +31,6 @@ import {
 } from '../../../core/services/product';
 
 import { Toast } from '../../../core/services/toast';
-import { CountUp } from '../../../shared/directives/count-up';
 
 type SectionKey =
   | 'rawStock'
@@ -75,8 +74,7 @@ interface InventorySummary {
   imports: [
     ReactiveFormsModule,
     DecimalPipe,
-    DatePipe,
-    CountUp
+    DatePipe
   ],
   templateUrl: './inventory.html',
   styleUrl: './inventory.scss'

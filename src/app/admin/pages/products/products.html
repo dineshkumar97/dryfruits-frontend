@@ -18,17 +18,17 @@
 
     <div class="summary-card">
       <span>Total Products</span>
-      <strong [appCountUp]="totalProducts()" countDecimals="0"></strong>
+      <strong>{{ totalProducts() }}</strong>
     </div>
 
     <div class="summary-card">
       <span>Active Products</span>
-      <strong [appCountUp]="availableProducts()" countDecimals="0"></strong>
+      <strong>{{ availableProducts() }}</strong>
     </div>
 
     <div class="summary-card">
       <span>Inactive Products</span>
-      <strong [appCountUp]="inactiveProducts()" countDecimals="0"></strong>
+      <strong>{{ inactiveProducts() }}</strong>
     </div>
 
   </div>
@@ -454,7 +454,7 @@
 
       <div>
         <h3>Product Catalogue</h3>
-        <p><span [appCountUp]="filteredProducts().length" countDecimals="0"></span> products found</p>
+        <p>{{ filteredProducts().length }} products found</p>
       </div>
 
     </div>
@@ -496,7 +496,7 @@
 
     <div class="table-wrapper">
 
-      <table class="rs-cards">
+      <table>
 
         <thead>
           <tr>
@@ -517,7 +517,7 @@
 
           <tr>
 
-            <td data-label="Product">
+            <td>
               <div class="product-cell">
 
                 @if (product.image) {
@@ -531,19 +531,24 @@
               </div>
             </td>
 
-            <td data-label="Category">{{ product.category }}</td>
+            <td>{{ product.category }}</td>
 
-            <td data-label="Weight">{{ product.weight }}</td>
-            <td data-label="Original Price">
-              <del [appCountUp]="product.oldPrice" countPrefix="₹"></del>
+            <td>{{ product.weight }}</td>
+            <td>
+              <del>
+                ₹{{ product.oldPrice | number:'1.2-2' }}
+              </del>
             </td>
-            <td data-label="Selling Price">
-              <strong [appCountUp]="product.price" countPrefix="₹"></strong>
+            <td>
+              <strong>
+                ₹{{ product.price | number:'1.2-2' }}
+              </strong>
             </td>
-            <td data-label="Discount Price">
-              <span class="discount" [appCountUp]="getDiscountPercentage(product)" countDecimals="0"
-                countSuffix="% OFF"></span>
-            <td data-label="Status">
+            <td>
+              <span class="discount">
+              {{ getDiscountPercentage(product) }}% OFF
+            </span>
+            <td>
 
               <button type="button" class="status-btn" [class.inactive]="!product.active"
                 (click)="toggleAvailability(product)">
@@ -554,7 +559,7 @@
 
             </td>
 
-            <td data-label="Actions">
+            <td>
 
               <div class="action-buttons">
 
@@ -584,9 +589,8 @@
     <div class="products-pagination">
 
       <div class="pagination-info">
-        Showing <span [appCountUp]="startItem()" countDecimals="0"></span>–<span [appCountUp]="endItem()"
-          countDecimals="0"></span>
-        of <span [appCountUp]="filteredProducts().length" countDecimals="0"></span> products
+        Showing {{ startItem() }}–{{ endItem() }}
+        of {{ filteredProducts().length }} products
       </div>
 
       <div class="pagination-controls">

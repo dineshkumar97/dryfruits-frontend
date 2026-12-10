@@ -6,12 +6,11 @@ import { DatePipe, isPlatformBrowser, NgClass } from '@angular/common';
 
 import { OrderService, Order } from '../../../core/services/order';
 import { Toast } from '../../../core/services/toast';
-import { CountUp } from '../../../shared/directives/count-up';
 
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [FormsModule, DatePipe, NgClass, CountUp],
+  imports: [FormsModule, DatePipe, NgClass],
   templateUrl: './orders.html',
   styleUrl: './orders.scss'
 })

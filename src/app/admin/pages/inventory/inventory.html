@@ -5,7 +5,7 @@
     <div>
       <h1>Inventory Management</h1>
       <p>Manage products, raw materials, purchases and packaging.</p>
-      <p>Products loaded: <span [appCountUp]="products().length" countDecimals="0"></span></p>
+      <p>Products loaded: {{ products().length }}</p>
     </div>
 
     <div class="header-actions">
@@ -26,7 +26,7 @@
       <div class="summary-icon">📦</div>
       <div>
         <span>Total Products</span>
-        <h2 [appCountUp]="totalProducts()" countDecimals="0"></h2>
+        <h2>{{ totalProducts() }}</h2>
       </div>
     </div>
 
@@ -34,7 +34,7 @@
       <div class="summary-icon">🛍️</div>
       <div>
         <span>Total Packed Stock</span>
-        <h2 [appCountUp]="totalStock()" countDecimals="0"></h2>
+        <h2>{{ totalStock() }}</h2>
       </div>
     </div>
 
@@ -42,7 +42,7 @@
       <div class="summary-icon">⚠️</div>
       <div>
         <span>Low Stock</span>
-        <h2 [appCountUp]="lowStockCount()" countDecimals="0"></h2>
+        <h2>{{ lowStockCount() }}</h2>
       </div>
     </div>
 
@@ -50,7 +50,7 @@
       <div class="summary-icon">❌</div>
       <div>
         <span>Out of Stock</span>
-        <h2 [appCountUp]="outOfStockCount()" countDecimals="0"></h2>
+        <h2>{{ outOfStockCount() }}</h2>
       </div>
     </div>
 
@@ -58,7 +58,7 @@
       <div class="summary-icon">🛒</div>
       <div>
         <span>Sold Out Count</span>
-        <h2 [appCountUp]="soldOutCount()" countDecimals="0"></h2>
+        <h2>{{ soldOutCount() }}</h2>
       </div>
     </div>
 
@@ -66,7 +66,7 @@
       <div class="summary-icon">📦</div>
       <div>
         <span>Remaining Packed Count</span>
-        <h2 [appCountUp]="remainingPackedCount()" countDecimals="0"></h2>
+        <h2>{{ remainingPackedCount() }}</h2>
       </div>
     </div>
   </section>
@@ -241,17 +241,17 @@
       <div class="purchase-calculation">
         <div class="calculation-item">
           <span>Purchase Quantity</span>
-          <strong [appCountUp]="purchaseQuantityKg()" countDecimals="3" countSuffix=" KG"></strong>
+          <strong>{{ purchaseQuantityKg() | number:'1.2-3' }} KG</strong>
         </div>
 
         <div class="calculation-item">
           <span>Cost Per KG</span>
-          <strong [appCountUp]="estimatedPurchaseCostPerKg()" countPrefix="₹"></strong>
+          <strong>₹{{ estimatedPurchaseCostPerKg() | number:'1.2-2' }}</strong>
         </div>
 
         <div class="calculation-item">
           <span>Total Purchase Cost</span>
-          <strong [appCountUp]="purchaseTotalCost()" countPrefix="₹"></strong>
+          <strong>₹{{ purchaseTotalCost() | number:'1.2-2' }}</strong>
         </div>
       </div>
       }
@@ -433,17 +433,17 @@
 
         <div class="invoice-summary-item">
           <span>Total Products</span>
-          <strong [appCountUp]="multipleTotalProducts()" countDecimals="0"></strong>
+          <strong>{{ multipleTotalProducts() }}</strong>
         </div>
 
         <div class="invoice-summary-item">
           <span>Total Quantity</span>
-          <strong [appCountUp]="multipleTotalQuantityKg()" countDecimals="3" countSuffix=" KG"></strong>
+          <strong>{{ multipleTotalQuantityKg() | number:'1.2-3' }} KG</strong>
         </div>
 
         <div class="invoice-summary-item invoice-grand-total">
           <span>Invoice Total</span>
-          <strong [appCountUp]="multipleTotalPurchaseCost()" countPrefix="₹"></strong>
+          <strong>₹{{ multipleTotalPurchaseCost() | number:'1.2-2' }}</strong>
         </div>
 
       </div>
@@ -504,7 +504,7 @@
     </div>
     } @else {
     <div class="table-wrapper">
-      <table class="rs-cards inventory-table">
+      <table class="inventory-table">
         <thead>
           <tr>
             <th>Product</th>
@@ -516,11 +516,11 @@
         <tbody>
           @for (stock of bulkStocks(); track stock._id) {
           <tr>
-            <td data-label="Product"><strong>{{ stock.productName }}</strong></td>
-            <td data-label="Category">{{ stock.category }}</td>
-            <td data-label="Available Stock (KG)">
+            <td><strong>{{ stock.productName }}</strong></td>
+            <td>{{ stock.category }}</td>
+            <td>
               <strong>
-                <span [appCountUp]="stock.availableGrams / 1000" countDecimals="3" countSuffix=" KG"></span>
+                {{ stock.availableGrams / 1000 | number:'1.2-3' }} KG
               </strong>
             </td>
           </tr>
@@ -560,7 +560,7 @@
         <div class="summary-icon">🧾</div>
         <div>
           <span>Total Purchases</span>
-          <h2 [appCountUp]="purchaseSummary().totalPurchases" countDecimals="0"></h2>
+          <h2>{{ purchaseSummary().totalPurchases }}</h2>
         </div>
       </div>
 
@@ -568,7 +568,7 @@
         <div class="summary-icon">📦</div>
         <div>
           <span>Total Quantity Purchased</span>
-          <h2 [appCountUp]="purchaseSummary().totalQuantityKg" countSuffix=" KG"></h2>
+          <h2>{{ purchaseSummary().totalQuantityKg }} KG</h2>
         </div>
       </div>
 
@@ -576,7 +576,7 @@
         <div class="summary-icon">💰</div>
         <div>
           <span>Total Purchase Investment</span>
-          <h2 [appCountUp]="purchaseSummary().totalPurchaseCost" countPrefix="₹"></h2>
+          <h2>₹{{ purchaseSummary().totalPurchaseCost | number:'1.2-2' }}</h2>
         </div>
       </div>
     </div>
@@ -591,7 +591,7 @@
     </div>
     } @else {
     <div class="table-wrapper">
-      <table class="rs-cards inventory-table">
+      <table class="inventory-table">
         <thead>
           <tr>
             <th>Purchase Number</th>
@@ -611,34 +611,34 @@
           @for (purchase of bulkPurchases(); track purchase._id) {
           <tr [class.editing-row]="editingPurchaseId() === purchase._id">
 
-            <td data-label="Purchase Number"><strong>{{ purchase.purchaseNumber }}</strong></td>
-            <td data-label="Invoice Number">{{ purchase.invoiceNumber || '—' }}</td>
+            <td><strong>{{ purchase.purchaseNumber }}</strong></td>
+            <td>{{ purchase.invoiceNumber || '—' }}</td>
 
-            <td data-label="Product"><strong>{{ purchase.productName }}</strong></td>
+            <td><strong>{{ purchase.productName }}</strong></td>
 
-            <td data-label="Supplier">{{ purchase.supplierName || '—' }}</td>
+            <td>{{ purchase.supplierName || '—' }}</td>
 
-            <td data-label="Qty (KG)">            <strong [appCountUp]="purchase.quantityKg" countSuffix=" KG"></strong></td>
+            <td><strong>{{ purchase.quantityKg }} KG</strong></td>
 
-            <td data-label="Per (KG)">
-              <strong [appCountUp]="purchase.costPerKg" countPrefix="₹"></strong>
+            <td>
+              <strong>₹{{ purchase.costPerKg | number:'1.2-2' }}</strong>
             </td>
 
-            <td data-label="Total Cost">
+            <td>
               <strong>
-                <span [appCountUp]="purchase.totalPurchaseCost" countPrefix="₹"></span>
+                ₹{{ purchase.totalPurchaseCost | number:'1.2-2' }}
               </strong>
             </td>
 
-            <td data-label="Stock (KG)">
+            <td>
               <strong>
-                <span [appCountUp]="purchase.availableGrams / 1000" countDecimals="3" countSuffix=" KG"></span>
+                {{ purchase.availableGrams / 1000 | number:'1.2-3' }} KG
               </strong>
             </td>
 
-            <td data-label="Purchase Date">{{ purchase.purchaseDate | date:'dd MMM yyyy' }}</td>
+            <td>{{ purchase.purchaseDate | date:'dd MMM yyyy' }}</td>
 
-            <td data-label="Actions">
+            <td>
               <div class="table-actions">
                 <button type="button" class="edit-btn" (click)="editBulkPurchase(purchase)" [disabled]="isPurchaseUpdating() ||
                           isBulkPurchaseSaving() ||
@@ -735,7 +735,7 @@
           <div>
             <span>Total Products</span>
             <h2>
-              <span [appCountUp]="packedVerificationSummary().totalProducts" countDecimals="0"></span>
+              {{ packedVerificationSummary().totalProducts }}
             </h2>
           </div>
         </div>
@@ -745,7 +745,7 @@
           <div>
             <span>Batch Remaining Packs</span>
             <h2>
-              <span [appCountUp]="packedVerificationSummary().totalRemainingPacks" countDecimals="0"></span>
+              {{ packedVerificationSummary().totalRemainingPacks }}
             </h2>
           </div>
         </div>
@@ -755,8 +755,10 @@
           <div>
             <span>Available Weight</span>
             <h2>
-              <span [appCountUp]="packedVerificationSummary().totalAvailableGrams / 1000"
-                countDecimals="3" countSuffix=" KG"></span>
+              {{
+                packedVerificationSummary().totalAvailableGrams / 1000
+                  | number:'1.2-3'
+              }} KG
             </h2>
           </div>
         </div>
@@ -766,7 +768,7 @@
           <div>
             <span>Matched Products</span>
             <h2>
-              <span [appCountUp]="packedVerificationSummary().matchedProducts" countDecimals="0"></span>
+              {{ packedVerificationSummary().matchedProducts }}
             </h2>
           </div>
         </div>
@@ -776,7 +778,7 @@
       <!-- VERIFICATION TABLE -->
       <div class="table-wrapper">
 
-        <table class="rs-cards inventory-table packed-verification-table">
+        <table class="inventory-table packed-verification-table">
 
           <thead>
             <tr>
@@ -801,63 +803,67 @@
 
               <tr>
 
-                <td data-label="Product">
+                <td>
                   <strong>{{ item.productName }}</strong>
                   <span class="sub-text">
-                    <span [appCountUp]="item.batchCount" countDecimals="0"></span> packaging batches
+                    {{ item.batchCount }} packaging batches
                   </span>
                 </td>
 
-                <td data-label="Category">{{ item.category }}</td>
+                <td>{{ item.category }}</td>
 
-                <!-- <td data-label="Originally Packed">
+                <!-- <td>
                   <strong>
                     {{ item.totalPackedPacks }}
                   </strong>
                 </td>
 
-                <td data-label="Batch Remaining">
+                <td>
                   <strong>
                     {{ item.batchRemainingPacks }}
                   </strong>
                 </td> -->
 
-                <td data-label="Inventory Packs">
+                <td>
                   <strong>
-                    <span [appCountUp]="item.inventoryAvailablePacks" countDecimals="0"></span>
+                    {{ item.inventoryAvailablePacks }}
                   </strong>
                 </td>
 
-                <td data-label="Available Weight">
+                <td>
                   <strong>
-                    <span [appCountUp]="item.inventoryAvailableGrams / 1000"
-                      countDecimals="3" countSuffix=" KG"></span>
+                    {{
+                      item.inventoryAvailableGrams / 1000
+                        | number:'1.2-3'
+                    }} KG
                   </strong>
                 </td>
 
-                <td data-label="Pack Difference">
+                <td>
                   <strong
                     [class.verification-positive]="item.packDifference === 0"
                     [class.verification-negative]="item.packDifference !== 0">
 
-                    <span [appCountUp]="item.packDifference" countDecimals="0"
-                      [countPrefix]="item.packDifference > 0 ? '+' : ''"></span>
+                    {{ item.packDifference > 0 ? '+' : '' }}
+                    {{ item.packDifference }}
 
                   </strong>
                 </td>
 
-                <td data-label="Weight Difference">
+                <td>
                   <strong
                     [class.verification-positive]="Math.abs(item.gramDifference) < 0.01"
                     [class.verification-negative]="Math.abs(item.gramDifference) >= 0.01">
 
-                    <span [appCountUp]="item.gramDifference / 1000"
-                      countDecimals="3" countSuffix=" KG"></span>
+                    {{
+                      item.gramDifference / 1000
+                        | number:'1.2-3'
+                    }} KG
 
                   </strong>
                 </td>
 
-                <td data-label="Verification">
+                <td>
 
                   @if (item.isMatched) {
 
@@ -980,25 +986,25 @@
           <div class="calculation-item">
             <span>Available Raw Stock</span>
             <strong>
-              <span [appCountUp]="availableBulkGrams() / 1000" countDecimals="3" countSuffix=" KG"></span>
+              {{ availableBulkGrams() / 1000 | number:'1.2-3' }} KG
             </strong>
           </div>
 
           <div class="calculation-item">
             <span>Required Raw Stock</span>
             <strong>
-              <span [appCountUp]="requiredGrams() / 1000" countDecimals="3" countSuffix=" KG"></span>
+              {{ requiredGrams() / 1000 | number:'1.2-3' }} KG
             </strong>
           </div>
 
           <div class="calculation-item">
             <span>Estimated Cost Per Pack</span>
-            <strong [appCountUp]="estimatedCostPerPack()" countPrefix="₹"></strong>
+            <strong>₹{{ estimatedCostPerPack() | number:'1.2-2' }}</strong>
           </div>
 
           <div class="calculation-item">
             <span>Total Packaging Cost</span>
-            <strong [appCountUp]="estimatedTotalPackagingCost()" countPrefix="₹"></strong>
+            <strong>₹{{ estimatedTotalPackagingCost() | number:'1.2-2' }}</strong>
           </div>
         </div>
 
@@ -1011,7 +1017,7 @@
         <div class="stock-alert danger-alert">
           Insufficient raw material stock.
           Additional
-          <span [appCountUp]="bulkStockShortage() / 1000" countDecimals="3" countSuffix=" KG"></span> required.
+          {{ bulkStockShortage() / 1000 | number:'1.2-3' }} KG required.
         </div>
         } @else {
         <div class="stock-alert success-alert">
@@ -1078,7 +1084,7 @@
     </div>
     } @else {
     <div class="table-wrapper">
-      <table class="rs-cards inventory-table">
+      <table class="inventory-table">
         <thead>
           <tr>
             <th>Product</th>
@@ -1099,32 +1105,34 @@
           <tr class="clickable-product-row" (click)="selectProductForPackaging(product)"
             title="Click to select this product for packaging">
 
-            <td data-label="Product"><strong>{{ product.name }}</strong></td>
-            <td data-label="Category">{{ product.category }}</td>
-            <td data-label="Weight">{{ product.weight }}</td>
+            <td><strong>{{ product.name }}</strong></td>
+            <td>{{ product.category }}</td>
+            <td>{{ product.weight }}</td>
 
-            <td data-label="Original Price"><span [appCountUp]="product.oldPrice" countPrefix="₹"></span></td>
-            <td data-label="Selling Price"><span [appCountUp]="product.price" countPrefix="₹"></span></td>
+            <td>₹{{ product.oldPrice | number:'1.2-2' }}</td>
+            <td>₹{{ product.price | number:'1.2-2' }}</td>
 
-            <td data-label="Discount Price">
-              <span class="discount" [appCountUp]="getDiscountPercentage(product)" countDecimals="0"
-                countSuffix="% OFF"></span>
+            <td>
+              <span class="discount">
+                {{ getDiscountPercentage(product) }}% OFF
+              </span>
             </td>
 
-            <td data-label="Available Packs"><strong [appCountUp]="product.stock" countDecimals="0"></strong></td>
+            <td><strong>{{ product.stock }}</strong></td>
 
-            <td data-label="Qty (KG)">
-              <strong [appCountUp]="product.totalAvailableGrams / 1000"
-                countDecimals="2" countSuffix=" KG"></strong>
+            <td>
+              <strong>
+                {{ product.totalAvailableGrams / 1000 | number:'1.2-2' }} KG
+              </strong>
             </td>
 
-            <td data-label="Status">
+            <td>
               <span class="stock-status" [class]="getStockClass(product.stock)">
                 {{ getStockStatus(product.stock) }}
               </span>
             </td>
 
-            <td data-label="Action">
+            <td>
               <button type="button" class="edit-btn" (click)="editProduct(product); $event.stopPropagation()">
                 Edit
               </button>

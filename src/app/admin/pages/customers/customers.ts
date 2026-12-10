@@ -9,11 +9,11 @@ import {
 
 import {
   DatePipe,
+  CurrencyPipe,
   isPlatformBrowser
 } from '@angular/common';
 
 import { FormsModule } from '@angular/forms';
-import { CountUp } from '../../../shared/directives/count-up';
 
 import {
   OrderService,
@@ -61,7 +61,7 @@ interface CustomerRecord {
 @Component({
   selector: 'app-customers',
   standalone: true,
-  imports: [FormsModule, DatePipe, CountUp],
+  imports: [FormsModule, DatePipe, CurrencyPipe],
   templateUrl: './customers.html',
   styleUrl: './customers.scss'
 })

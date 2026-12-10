@@ -105,7 +105,7 @@
           <span class="summary-icon">₹</span>
           <span class="summary-label">Total Revenue</span>
         </div>
-        <h2 [appCountUp]="report.summary.totalRevenue" countPrefix="₹"></h2>
+        <h2>₹{{ report.summary.totalRevenue | number:'1.0-2' }}</h2>
         <p>Revenue excluding cancelled orders</p>
       </div>
 
@@ -114,7 +114,7 @@
           <span class="summary-icon">▤</span>
           <span class="summary-label">Total Orders</span>
         </div>
-        <h2 [appCountUp]="report.summary.totalOrders" countDecimals="0"></h2>
+        <h2>{{ report.summary.totalOrders }}</h2>
         <p>Orders in selected period</p>
       </div>
 
@@ -123,7 +123,7 @@
           <span class="summary-icon">✓</span>
           <span class="summary-label">Delivered Revenue</span>
         </div>
-        <h2 [appCountUp]="report.summary.deliveredRevenue" countPrefix="₹"></h2>
+        <h2>₹{{ report.summary.deliveredRevenue | number:'1.0-2' }}</h2>
         <p>Revenue from delivered orders</p>
       </div>
 
@@ -132,7 +132,7 @@
           <span class="summary-icon">!</span>
           <span class="summary-label">Cancelled Orders</span>
         </div>
-        <h2 [appCountUp]="report.summary.cancelledOrders" countDecimals="0"></h2>
+        <h2>{{ report.summary.cancelledOrders }}</h2>
         <p>Cancelled orders in this period</p>
       </div>
 
@@ -141,7 +141,7 @@
           <span class="summary-icon">◉</span>
           <span class="summary-label">Average Order Value</span>
         </div>
-        <h2 [appCountUp]="report.summary.averageOrderValue" countPrefix="₹"></h2>
+        <h2>₹{{ report.summary.averageOrderValue | number:'1.0-2' }}</h2>
         <p>Average value per order</p>
       </div>
 
@@ -150,7 +150,7 @@
           <span class="summary-icon">♙</span>
           <span class="summary-label">Customers</span>
         </div>
-        <h2 [appCountUp]="report.summary.totalCustomers" countDecimals="0"></h2>
+        <h2>{{ report.summary.totalCustomers }}</h2>
         <p>Customers with orders in this period</p>
       </div>
 
@@ -179,7 +179,7 @@
         @for (item of dailySales(); track item._id) {
         <div class="chart-column">
           <div class="chart-value">
-            <span [appCountUp]="item.revenue" countPrefix="₹" countDecimals="0"></span>
+            ₹{{ item.revenue | number:'1.0-0' }}
           </div>
           <div class="chart-bar-area">
             <div class="chart-bar" [style.height.%]="getDailyBarHeight(item.revenue)"
@@ -187,7 +187,7 @@
             </div>
           </div>
           <span class="chart-date">{{ item._id }}</span>
-          <small><span [appCountUp]="item.orders" countDecimals="0"></span> orders</small>
+          <small>{{ item.orders }} orders</small>
         </div>
         }
       </div>
@@ -221,7 +221,7 @@
         <div class="report-list-item">
           <div class="report-list-info">
             <strong>{{ getStatusLabel(item._id) }}</strong>
-            <span><span [appCountUp]="item.count" countDecimals="0"></span> orders</span>
+            <span>{{ item.count }} orders</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" [style.width.%]="getStatusPercentage(item.count)">
@@ -258,9 +258,9 @@
           <div class="report-list-info">
             <div>
               <strong>{{ item._id }}</strong>
-              <span><span [appCountUp]="item.orders" countDecimals="0"></span> orders</span>
+              <span>{{ item.orders }} orders</span>
             </div>
-            <strong [appCountUp]="item.revenue" countPrefix="₹"></strong>
+            <strong>₹{{ item.revenue | number:'1.0-2' }}</strong>
           </div>
           <div class="progress-track">
             <div class="progress-fill payment-progress" [style.width.%]="getPaymentPercentage(item.orders)">
@@ -293,7 +293,7 @@
     @if (isSectionExpanded('topProducts')) {
     @if (topProducts().length > 0) {
     <div class="table-responsive">
-      <table class="rs-cards">
+      <table>
         <thead>
           <tr>
             <th>Product</th>
@@ -305,11 +305,11 @@
         <tbody>
           @for (product of topProducts(); track product.productId) {
           <tr>
-            <td data-label="Product" class="product-name">{{ product.name }}</td>
-            <td data-label="Weight">{{ product.weight }}</td>
-            <td data-label="Quantity Sold"><span [appCountUp]="product.quantitySold" countDecimals="0"></span></td>
-            <td data-label="Revenue" class="product-revenue">
-              <span [appCountUp]="product.revenue" countPrefix="₹"></span>
+            <td class="product-name">{{ product.name }}</td>
+            <td>{{ product.weight }}</td>
+            <td>{{ product.quantitySold }}</td>
+            <td class="product-revenue">
+              ₹{{ product.revenue | number:'1.0-2' }}
             </td>
           </tr>
           }
@@ -340,7 +340,7 @@
     <div class="analytics-highlight">
       <div>
         <span>Total Category Revenue</span>
-        <h2 [appCountUp]="totalCategoryRevenue()" countPrefix="₹"></h2>
+        <h2>₹{{ totalCategoryRevenue() | number:'1.0-2' }}</h2>
       </div>
       <span class="analytics-icon">₹</span>
     </div>
@@ -353,11 +353,11 @@
           <div>
             <strong>{{ item.category }}</strong>
             <small>
-              <span [appCountUp]="item.quantitySold" countDecimals="0"></span> units sold ·
-              <span [appCountUp]="item.products" countDecimals="0"></span> products
+              {{ item.quantitySold }} units sold ·
+              {{ item.products }} products
             </small>
           </div>
-          <strong [appCountUp]="item.revenue" countPrefix="₹"></strong>
+          <strong>₹{{ item.revenue | number:'1.0-2' }}</strong>
         </div>
         <div class="progress-track">
           <div class="progress-fill category-progress" [style.width.%]="getCategoryPercentage(item.revenue)">
@@ -390,15 +390,15 @@
     <div class="mini-stats-grid">
       <div class="mini-stat">
         <span>Product Variants Sold</span>
-        <strong [appCountUp]="totalProductsSold()" countDecimals="0"></strong>
+        <strong>{{ totalProductsSold() }}</strong>
       </div>
       <div class="mini-stat">
         <span>Total Units Sold</span>
-        <strong [appCountUp]="totalQuantitySold()" countDecimals="0"></strong>
+        <strong>{{ totalQuantitySold() }}</strong>
       </div>
       <div class="mini-stat">
         <span>Top Product Entries</span>
-        <strong [appCountUp]="topProducts().length" countDecimals="0"></strong>
+        <strong>{{ topProducts().length }}</strong>
       </div>
     </div>
     }
@@ -420,26 +420,26 @@
     <div class="mini-stats-grid">
       <div class="mini-stat">
         <span>Total Customers</span>
-        <strong [appCountUp]="customerAnalytics()?.totalCustomers ?? 0" countDecimals="0"></strong>
+        <strong>{{ customerAnalytics()?.totalCustomers ?? 0 }}</strong>
       </div>
       <div class="mini-stat">
         <span>New Registrations</span>
-        <strong [appCountUp]="newCustomers()" countDecimals="0"></strong>
+        <strong>{{ newCustomers() }}</strong>
       </div>
       <div class="mini-stat">
         <span>Repeat Customers</span>
-        <strong [appCountUp]="repeatCustomers()" countDecimals="0"></strong>
+        <strong>{{ repeatCustomers() }}</strong>
       </div>
       <div class="mini-stat">
         <span>Single-Order Customers</span>
-        <strong [appCountUp]="singleOrderCustomers()" countDecimals="0"></strong>
+        <strong>{{ singleOrderCustomers() }}</strong>
       </div>
     </div>
 
     <div class="customer-distribution">
       <div class="customer-distribution-heading">
         <strong>Customer Distribution</strong>
-        <span><span [appCountUp]="customerAnalytics()?.totalCustomers ?? 0" countDecimals="0"></span> customers</span>
+        <span>{{ customerAnalytics()?.totalCustomers ?? 0 }} customers</span>
       </div>
       <div class="customer-bar">
         <div class="customer-bar-new" [style.width.%]="getCustomerPercentage(singleOrderCustomers())">
@@ -460,7 +460,7 @@
 
     @if (topCustomers().length > 0) {
     <div class="table-responsive">
-      <table class="rs-cards">
+      <table>
         <thead>
           <tr>
             <th>Customer ID</th>
@@ -473,12 +473,12 @@
         <tbody>
           @for (customer of topCustomers(); track customer.uniqueUserId || customer.mobile) {
           <tr>
-            <td data-label="Customer ID">{{ customer.uniqueUserId || '-' }}</td>
-            <td data-label="Name" class="product-name">{{ customer.name }}</td>
-            <td data-label="Mobile">{{ customer.mobile }}</td>
-            <td data-label="Orders"><span [appCountUp]="customer.totalOrders" countDecimals="0"></span></td>
-            <td data-label="Total Spent" class="product-revenue">
-              <span [appCountUp]="customer.totalSpent" countPrefix="₹"></span>
+            <td>{{ customer.uniqueUserId || '-' }}</td>
+            <td class="product-name">{{ customer.name }}</td>
+            <td>{{ customer.mobile }}</td>
+            <td>{{ customer.totalOrders }}</td>
+            <td class="product-revenue">
+              ₹{{ customer.totalSpent | number:'1.0-2' }}
             </td>
           </tr>
           }
@@ -509,26 +509,26 @@
     <div class="mini-stats-grid">
       <div class="mini-stat">
         <span>Active Products</span>
-        <strong [appCountUp]="inventoryAnalytics()?.activeProducts ?? 0" countDecimals="0"></strong>
+        <strong>{{ inventoryAnalytics()?.activeProducts ?? 0 }}</strong>
       </div>
       <div class="mini-stat">
         <span>Total Stock Units</span>
-        <strong [appCountUp]="totalStockUnits()" countDecimals="0"></strong>
+        <strong>{{ totalStockUnits() }}</strong>
       </div>
       <div class="mini-stat warning-stat">
         <span>Low Stock</span>
-        <strong [appCountUp]="inventoryAnalytics()?.lowStockCount ?? 0" countDecimals="0"></strong>
+        <strong>{{ inventoryAnalytics()?.lowStockCount ?? 0 }}</strong>
       </div>
       <div class="mini-stat danger-stat">
         <span>Out of Stock</span>
-        <strong [appCountUp]="inventoryAnalytics()?.outOfStockCount ?? 0" countDecimals="0"></strong>
+        <strong>{{ inventoryAnalytics()?.outOfStockCount ?? 0 }}</strong>
       </div>
     </div>
 
     <div class="inventory-valuation">
       <div>
         <span>Current Inventory Selling-Price Valuation</span>
-        <h2 [appCountUp]="stockValuation()" countPrefix="₹"></h2>
+        <h2>₹{{ stockValuation() | number:'1.0-2' }}</h2>
         <small>Current stock × current selling price</small>
       </div>
       <span class="analytics-icon">▤</span>
@@ -541,7 +541,7 @@
 
     @if (lowStockProducts().length > 0) {
     <div class="table-responsive">
-      <table class="rs-cards">
+      <table>
         <thead>
           <tr>
             <th>Product</th>
@@ -554,11 +554,11 @@
         <tbody>
           @for (product of lowStockProducts(); track product.productId) {
           <tr>
-            <td data-label="Product" class="product-name">{{ product.name }}</td>
-            <td data-label="Category">{{ product.category }}</td>
-            <td data-label="Weight">{{ product.weight }}</td>
-            <td data-label="Available Stock"><span [appCountUp]="product.stock" countDecimals="0"></span></td>
-            <td data-label="Status"><span class="stock-status low-stock">Low Stock</span></td>
+            <td class="product-name">{{ product.name }}</td>
+            <td>{{ product.category }}</td>
+            <td>{{ product.weight }}</td>
+            <td>{{ product.stock }}</td>
+            <td><span class="stock-status low-stock">Low Stock</span></td>
           </tr>
           }
         </tbody>
@@ -577,7 +577,7 @@
 
     @if (outOfStockProducts().length > 0) {
     <div class="table-responsive">
-      <table class="rs-cards">
+      <table>
         <thead>
           <tr>
             <th>Product</th>
@@ -589,10 +589,10 @@
         <tbody>
           @for (product of outOfStockProducts(); track product.productId) {
           <tr>
-            <td data-label="Product" class="product-name">{{ product.name }}</td>
-            <td data-label="Category">{{ product.category }}</td>
-            <td data-label="Weight">{{ product.weight }}</td>
-            <td data-label="Status"><span class="stock-status out-stock">Out of Stock</span></td>
+            <td class="product-name">{{ product.name }}</td>
+            <td>{{ product.category }}</td>
+            <td>{{ product.weight }}</td>
+            <td><span class="stock-status out-stock">Out of Stock</span></td>
           </tr>
           }
         </tbody>
@@ -622,34 +622,34 @@
     @if (financialAnalytics(); as financial) {
     <div class="financial-main-card">
       <span>Total Revenue</span>
-      <h2 [appCountUp]="financial.totalRevenue" countPrefix="₹"></h2>
-      <small><span [appCountUp]="financial.totalOrders" countDecimals="0"></span> non-cancelled orders</small>
+      <h2>₹{{ financial.totalRevenue | number:'1.0-2' }}</h2>
+      <small>{{ financial.totalOrders }} non-cancelled orders</small>
     </div>
 
     <div class="financial-grid">
       <div class="financial-item">
         <span>Product Sales</span>
-        <strong [appCountUp]="financial.productSales" countPrefix="₹"></strong>
+        <strong>₹{{ financial.productSales | number:'1.0-2' }}</strong>
       </div>
       <div class="financial-item">
         <span>Total Purchase Cost</span>
-        <strong [appCountUp]="financial.totalPurchaseCost ?? 0" countPrefix="₹"></strong>
+        <strong>₹{{ (financial.totalPurchaseCost ?? 0) | number:'1.0-2' }}</strong>
       </div>
       <div class="financial-item">
         <span>Original Delivery Charges</span>
-        <strong [appCountUp]="financial.deliveryBaseCharges" countPrefix="₹"></strong>
+        <strong>₹{{ financial.deliveryBaseCharges | number:'1.0-2' }}</strong>
       </div>
       <div class="financial-item discount-item">
         <span>Delivery Discounts</span>
-        <strong [appCountUp]="financial.deliveryDiscounts" countPrefix="-₹"></strong>
+        <strong>-₹{{ financial.deliveryDiscounts | number:'1.0-2' }}</strong>
       </div>
       <div class="financial-item">
         <span>Actual Delivery Charges</span>
-        <strong [appCountUp]="financial.deliveryCharges" countPrefix="₹"></strong>
+        <strong>₹{{ financial.deliveryCharges | number:'1.0-2' }}</strong>
       </div>
       <div class="financial-item">
         <span>Handling Charges</span>
-        <strong [appCountUp]="financial.handlingCharges" countPrefix="₹"></strong>
+        <strong>₹{{ financial.handlingCharges | number:'1.0-2' }}</strong>
       </div>
     </div>
 
@@ -659,7 +659,7 @@
         <span>Estimated Gross Profit</span>
         <span class="profit-icon">₹</span>
       </div>
-      <h2 [appCountUp]="financial.estimatedProfit" countPrefix="₹"></h2>
+      <h2>₹{{ financial.estimatedProfit | number:'1.0-2' }}</h2>
       <p>Product sales minus the purchase cost of products sold.</p>
     </div>
     } @else {
@@ -695,19 +695,19 @@
     <div class="profit-summary-grid">
       <div class="profit-summary-card">
         <span>Product Sales</span>
-        <h2 [appCountUp]="financialAnalytics()?.productSales ?? 0" countPrefix="₹"></h2>
+        <h2>₹{{ financialAnalytics()?.productSales ?? 0 | number:'1.0-2' }}</h2>
       </div>
       <div class="profit-summary-card">
         <span>Purchase Cost</span>
-        <h2 [appCountUp]="financialAnalytics()?.totalPurchaseCost ?? 0" countPrefix="₹"></h2>
+        <h2>₹{{ financialAnalytics()?.totalPurchaseCost ?? 0 | number:'1.0-2' }}</h2>
       </div>
       <div class="profit-summary-card profit-highlight">
         <span>Gross Profit</span>
-        <h2 [appCountUp]="financialAnalytics()?.estimatedProfit ?? 0" countPrefix="₹"></h2>
+        <h2>₹{{ financialAnalytics()?.estimatedProfit ?? 0 | number:'1.0-2' }}</h2>
       </div>
       <div class="profit-summary-card">
         <span>Gross Margin</span>
-        <h2 [appCountUp]="financialAnalytics()?.grossProfitMargin ?? 0" countSuffix="%"></h2>
+        <h2>{{ financialAnalytics()?.grossProfitMargin ?? 0 | number:'1.2-2' }}%</h2>
       </div>
     </div>
 
@@ -726,31 +726,31 @@
         <tbody>
           <tr>
             <td>Total Orders</td>
-            <td><span [appCountUp]="financialAnalytics()?.totalOrders ?? 0" countDecimals="0"></span></td>
+            <td>{{ financialAnalytics()?.totalOrders ?? 0 }}</td>
           </tr>
           <tr>
             <td>Total Units Sold</td>
-            <td><span [appCountUp]="totalQuantitySold()" countDecimals="0"></span></td>
+            <td>{{ totalQuantitySold() }}</td>
           </tr>
           <tr>
             <td>Total Revenue</td>
-            <td><span [appCountUp]="financialAnalytics()?.totalRevenue ?? 0" countPrefix="₹"></span></td>
+            <td>₹{{ financialAnalytics()?.totalRevenue ?? 0 | number:'1.0-2' }}</td>
           </tr>
           <tr>
             <td>Product Sales</td>
-            <td><span [appCountUp]="financialAnalytics()?.productSales ?? 0" countPrefix="₹"></span></td>
+            <td>₹{{ financialAnalytics()?.productSales ?? 0 | number:'1.0-2' }}</td>
           </tr>
           <tr>
             <td>Total Purchase Cost</td>
-            <td><span [appCountUp]="financialAnalytics()?.totalPurchaseCost ?? 0" countPrefix="₹"></span></td>
+            <td>₹{{ financialAnalytics()?.totalPurchaseCost ?? 0 | number:'1.0-2' }}</td>
           </tr>
           <tr>
             <td>Gross Profit</td>
-            <td><span [appCountUp]="financialAnalytics()?.estimatedProfit ?? 0" countPrefix="₹"></span></td>
+            <td>₹{{ financialAnalytics()?.estimatedProfit ?? 0 | number:'1.0-2' }}</td>
           </tr>
           <tr>
             <td>Remaining Packs</td>
-            <td><span [appCountUp]="totalRemainingPacks()" countDecimals="0"></span></td>
+            <td>{{ totalRemainingPacks() }}</td>
           </tr>
         </tbody>
       </table>

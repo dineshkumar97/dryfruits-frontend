@@ -311,7 +311,7 @@
             </div>
 
             <span class="item-count">
-              <span [appCountUp]="getTotalQuantity" countDecimals="0"></span> items
+              {{ getTotalQuantity }} items
             </span>
           </div>
 
@@ -329,8 +329,7 @@
                    countSuffix="!"></span>
                 </strong>
                 <p>
-                  <span [appCountUp]="totalSavingsPercentage" countDecimals="0" countSuffix="%"></span>
-                  savings on your products
+                  {{ totalSavingsPercentage }}% savings on your products
                 </p>
               </div>
             </div>
@@ -339,7 +338,7 @@
           <!-- PRODUCTS -->
 
           <div class="products-heading">
-            <span>Shipment of <span [appCountUp]="getTotalQuantity" countDecimals="0"></span> items</span>
+            <span>Shipment of {{ getTotalQuantity }} items</span>
           </div>
 
           @for (item of cartItems; track item.productId + item.weight) {
@@ -349,7 +348,7 @@
               <div class="product-image">
                 <img [src]="item.image" [alt]="item.name">
                 <span class="quantity-badge">
-                  <span [appCountUp]="item.quantity" countDecimals="0"></span>
+                  {{ item.quantity }}
                 </span>
               </div>
 
@@ -374,7 +373,7 @@
                       countPrefix="₹"></del>
 
                     <span class="discount">
-                      <span [appCountUp]="getProductDiscount(item)" countDecimals="0" countSuffix="% OFF"></span>
+                      {{ getProductDiscount(item) }}% OFF
                     </span>
                   }
 
@@ -486,11 +485,6 @@
           <div class="secure-note">
             <span>🔒</span>
             Your information is safe and secure
-          </div>
-
-          <div class="customer-support-callout">
-            <span>Need help completing your order?</span>
-            <a href="tel:+918438386165">Call us: 8438386165</a>
           </div>
 
           <a routerLink="/cart" class="back-to-cart">

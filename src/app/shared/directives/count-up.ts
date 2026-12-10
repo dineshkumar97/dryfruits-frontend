@@ -34,7 +34,8 @@ export function toNumber(value: number | string | null | undefined): number {
  * - The directive writes the element's whole text, so keep the element
  *   empty in the template and put "₹", "You save ₹", "% OFF" and similar
  *   text in countPrefix / countSuffix.
- * - Values use the configured locale's grouping and up to 2 decimals.
+ * - Formatting matches the "number:'1.0-2'" pipe used elsewhere:
+ *   up to 2 decimals, thousands separators.
  * - On the server, and for visitors who prefer reduced motion, the final
  *   value is shown straight away with no animation.
  */
@@ -50,7 +51,6 @@ export class CountUp implements OnChanges, OnDestroy {
   // Text shown before and after the number.
   @Input() countPrefix = '';
   @Input() countSuffix = '';
-  @Input() countLocale = 'en-IN';
 
   // Maximum number of decimals (0 for whole numbers).
   @Input({ transform: toNumber }) countDecimals = 2;
@@ -59,7 +59,7 @@ export class CountUp implements OnChanges, OnDestroy {
   @Input({ transform: toNumber }) countDuration = 1000;
 
   private readonly isBrowser: boolean;
-  private readonly formatters = new Map<string, Intl.NumberFormat>();
+  private readonly formatters = new Map<number, Intl.NumberFormat>();
 
   private initialised = false;
   private animationsEnabled = false;
@@ -223,16 +223,15 @@ export class CountUp implements OnChanges, OnDestroy {
 
   private render(value: number, digits = this.digitsFor(value)): void {
 
-    const formatterKey = `${this.countLocale}:${digits}`;
-    let formatter = this.formatters.get(formatterKey);
+    let formatter = this.formatters.get(digits);
 
     if (!formatter) {
-      formatter = new Intl.NumberFormat(this.countLocale, {
+      formatter = new Intl.NumberFormat('en-US', {
         minimumFractionDigits: digits,
         maximumFractionDigits: digits
       });
 
-      this.formatters.set(formatterKey, formatter);
+      this.formatters.set(digits, formatter);
     }
 
     this.renderer.setProperty(

@@ -1,206 +1,251 @@
 <section class="enquiries-page">
-  <div class="enquiries-container">
-    <header class="page-header">
-      <div class="page-heading">
-        <span class="eyebrow">RATA SREE · CUSTOMER SUPPORT</span>
+  <div class="container">
+    <header class="orders-header">
+      <div>
+        <span class="brand-label">RATA SREE · MY ACCOUNT</span>
         <h1>My Enquiries</h1>
-        <p>Keep track of your questions and continue the conversation with our team.</p>
+        <p>View your enquiries and replies from our support team.</p>
       </div>
-      <a class="new-enquiry-btn" routerLink="/contact">
-        <span aria-hidden="true">＋</span>
-        New Enquiry
-      </a>
+
+      <div class="header-icon">
+        <span>✦</span>
+      </div>
     </header>
 
-    <section class="summary-grid" aria-label="Enquiry summary">
-      <article class="summary-card">
-        <span class="summary-icon total-icon" aria-hidden="true">✉</span>
-        <div>
-          <span class="summary-label">Total enquiries</span>
-          <strong [appCountUp]="enquiries.length" countDecimals="0"></strong>
-          <small>All conversations</small>
-        </div>
-      </article>
-      <article class="summary-card">
-        <span class="summary-icon active-icon" aria-hidden="true">●</span>
-        <div>
-          <span class="summary-label">In progress</span>
-          <strong [appCountUp]="activeEnquiries" countDecimals="0"></strong>
-          <small>Still open</small>
-        </div>
-      </article>
-      <article class="summary-card">
-        <span class="summary-icon closed-icon" aria-hidden="true">✓</span>
-        <div>
-          <span class="summary-label">Completed</span>
-          <strong [appCountUp]="closedEnquiries" countDecimals="0"></strong>
-          <small>Closed conversations</small>
-        </div>
-      </article>
-    </section>
 
-    @if (selectedEnquiry) {
-      <article class="detail-card">
-        <div class="detail-toolbar">
-          <button type="button" class="back-btn" (click)="backToList()">
-            <span aria-hidden="true">←</span>
-            All enquiries
-          </button>
-          <span class="status-badge" [ngClass]="getStatusClass(selectedEnquiry.status)">
-            {{ getStatusLabel(selectedEnquiry.status) }}
-          </span>
-        </div>
+  <!-- ================================= -->
+  <!-- CONVERSATION VIEW -->
+  <!-- ================================= -->
 
-        <header class="detail-heading">
-          <div>
-            <span class="eyebrow">YOUR CONVERSATION</span>
-            <h2>{{ selectedEnquiry.subject }}</h2>
-            <p>Submitted {{ selectedEnquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}</p>
-          </div>
-        </header>
+  @if (selectedEnquiry) {
 
-        <section class="thread-card">
-          <div class="thread-heading">
-            <div>
-              <h3>Message thread</h3>
-              <p>Messages between you and RATA SREE Support.</p>
-            </div>
-            <span class="message-count">
-              <span [appCountUp]="selectedEnquiry.replies.length + 1" countDecimals="0"></span>
-              messages
-            </span>
-          </div>
+  <div class="conversation-card">
 
-          @if (isDetailLoading) {
-            <div class="loading-state">
-              <span class="loading-spinner" aria-hidden="true"></span>
-              <span>Loading conversation…</span>
-            </div>
-          } @else {
-            <div class="message-thread">
-              <article class="message-item customer-message">
-                <span class="message-avatar" aria-hidden="true">Y</span>
-                <div class="message-content">
-                  <div class="message-meta">
-                    <strong>You</strong>
-                    <time>{{ selectedEnquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}</time>
-                  </div>
-                  <p class="message-bubble">{{ selectedEnquiry.message }}</p>
-                </div>
-              </article>
+    <!-- Conversation Header -->
+    <div class="conversation-header">
 
-              @for (reply of selectedEnquiry.replies || []; track reply._id || $index) {
-                <article class="message-item" [class.admin-message]="reply.sender === 'ADMIN'"
-                  [class.customer-message]="reply.sender === 'CUSTOMER'">
-                  <span class="message-avatar" aria-hidden="true">
-                    {{ reply.sender === 'ADMIN' ? 'R' : 'Y' }}
-                  </span>
-                  <div class="message-content">
-                    <div class="message-meta">
-                      <strong>{{ reply.sender === 'ADMIN' ? 'RATA SREE Support' : 'You' }}</strong>
-                      <time>{{ reply.createdAt | date:'dd MMM yyyy, hh:mm a' }}</time>
-                    </div>
-                    <p class="message-bubble">{{ reply.message }}</p>
-                  </div>
-                </article>
-              } @empty {
-                <div class="no-replies">
-                  <span class="no-replies-icon" aria-hidden="true">↗</span>
-                  <div>
-                    <strong>Conversation started</strong>
-                    <p>Our support team will respond here. We’ll keep your conversation in this account.</p>
-                  </div>
-                </div>
-              }
-            </div>
-          }
+      <button type="button" class="back-btn" (click)="backToList()">
 
-          @if (selectedEnquiry.status !== 'CLOSED') {
-            <div class="reply-section">
-              <div class="reply-heading">
-                <div>
-                  <h3>Reply to Support</h3>
-                  <p>Your response will be visible to our support team.</p>
-                </div>
-                <span class="character-count">{{ replyMessage.length }} / 5000</span>
-              </div>
-              <textarea [(ngModel)]="replyMessage" placeholder="Write your reply…" rows="4" maxlength="5000"
-                [disabled]="isSending" aria-label="Write a reply to support"></textarea>
-              <div class="reply-footer">
-                <span class="reply-hint">Please don’t include payment or password details.</span>
-                <button type="button" class="send-reply-btn" [disabled]="!replyMessage.trim() || isSending"
-                  (click)="sendReply()">
-                  @if (isSending) {
-                    <span class="button-spinner" aria-hidden="true"></span>
-                    Sending…
-                  } @else {
-                    Send Reply
-                    <span aria-hidden="true">→</span>
-                  }
-                </button>
-              </div>
-            </div>
-          } @else {
-            <div class="closed-notice">
-              <span aria-hidden="true">✓</span>
-              This enquiry has been closed.
-            </div>
-          }
-        </section>
-      </article>
+        ← Back to Enquiries
+
+      </button>
+
+      <span class="status-badge" [ngClass]="getStatusClass(selectedEnquiry.status)">
+
+        {{ getStatusLabel(selectedEnquiry.status) }}
+
+      </span>
+
+    </div>
+
+    <!-- Enquiry Information -->
+    <div class="enquiry-information">
+
+      <h2>{{ selectedEnquiry.subject }}</h2>
+
+      <p>
+        Submitted on
+        {{ selectedEnquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+      </p>
+
+    </div>
+
+    <!-- Conversation Loading -->
+    @if (isDetailLoading) {
+
+    <!-- <div class="conversation-loading">
+      <div class="loading-spinner"></div>
+      <p>Loading conversation...</p>
+    </div> -->
+
     } @else {
-      <section class="list-card">
-        <div class="list-heading">
-          <div>
-            <span class="eyebrow">YOUR ACCOUNT</span>
-            <h2>Recent enquiries</h2>
-            <p>Open any enquiry to read replies or send a follow-up.</p>
-          </div>
-          <span class="list-count">
-            <span [appCountUp]="enquiries.length" countDecimals="0"></span>
-            {{ enquiries.length === 1 ? 'enquiry' : 'enquiries' }}
-          </span>
+
+    <!-- Conversation Messages -->
+    <div class="message-thread">
+
+      <!-- Original Customer Message -->
+      <div class="message-item customer-message">
+
+        <div class="message-avatar">
+          Y
         </div>
 
-        @if (isLoading) {
-          <div class="loading-state list-loading">
-            <span class="loading-spinner" aria-hidden="true"></span>
-            <span>Loading your enquiries…</span>
+        <div class="message-content">
+
+          <div class="message-meta">
+
+            <strong>You</strong>
+
+            <span>
+              {{ selectedEnquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+            </span>
+
           </div>
-        } @else if (enquiries.length > 0) {
-          <div class="enquiry-list">
-            @for (enquiry of enquiries; track enquiry._id) {
-              <button type="button" class="enquiry-card" (click)="openEnquiry(enquiry)">
-                <span class="enquiry-icon" aria-hidden="true">✉</span>
-                <span class="enquiry-card-content">
-                  <span class="enquiry-card-top">
-                    <strong>{{ enquiry.subject }}</strong>
-                    <span class="status-badge" [ngClass]="getStatusClass(enquiry.status)">
-                      {{ getStatusLabel(enquiry.status) }}
-                    </span>
-                  </span>
-                  <span class="enquiry-preview">{{ enquiry.message }}</span>
-                  <span class="enquiry-card-footer">
-                    <span>{{ enquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}</span>
-                    <span class="enquiry-reply-count">
-                      {{ enquiry.replies.length + 1 }}
-                      {{ enquiry.replies.length === 0 ? 'message' : 'messages' }}
-                    </span>
-                    <span class="view-details">View conversation <span aria-hidden="true">→</span></span>
-                  </span>
-                </span>
-              </button>
-            }
+
+          <div class="message-bubble">
+            {{ selectedEnquiry.message }}
           </div>
-        } @else {
-          <div class="empty-state">
-            <span class="empty-icon" aria-hidden="true">✉</span>
-            <h3>No enquiries yet</h3>
-            <p>When you send us a question, you’ll find the conversation here.</p>
-            <a class="new-enquiry-btn" routerLink="/contact">Contact Support <span aria-hidden="true">→</span></a>
+
+        </div>
+
+      </div>
+
+      <!-- Replies -->
+      @for (
+      reply of selectedEnquiry.replies || [];
+      track reply._id || $index
+      ) {
+
+      <div class="message-item" [class.admin-message]="reply.sender === 'ADMIN'"
+        [class.customer-message]="reply.sender === 'CUSTOMER'">
+
+        <div class="message-avatar">
+
+          {{ reply.sender === 'ADMIN' ? 'R' : 'Y' }}
+
+        </div>
+
+        <div class="message-content">
+
+          <div class="message-meta">
+
+            <strong>
+              {{ reply.sender === 'ADMIN' ? 'RATA SREE Support' : 'You' }}
+            </strong>
+
+            <span>
+              {{ reply.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+            </span>
+
           </div>
-        }
-      </section>
+
+          <div class="message-bubble">
+            {{ reply.message }}
+          </div>
+
+        </div>
+
+      </div>
+
+      } @empty {
+
+      <div class="no-replies">
+        <span>Conversation started</span>
+        <p>Our support team will respond to your enquiry here.</p>
+      </div>
+
+      }
+
+    </div>
+
+    <!-- Reply Section -->
+    @if (selectedEnquiry.status !== 'CLOSED') {
+
+    <div class="reply-section">
+
+      <h3>Reply to Support</h3>
+
+      <textarea [(ngModel)]="replyMessage" placeholder="Type your reply here..." rows="4" maxlength="5000"
+        [disabled]="isSending">
+            </textarea>
+
+      <div class="reply-footer">
+
+        <span class="character-count">
+          {{ replyMessage.length }}/5000
+        </span>
+
+        <button type="button" class="send-reply-btn" [disabled]="!replyMessage.trim() || isSending"
+          (click)="sendReply()">
+
+          {{ isSending ? 'Sending...' : 'Send Reply' }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+    } @else {
+
+    <div class="closed-notice">
+      <span>✓</span>
+      This enquiry has been closed.
+    </div>
+
     }
+
+    }
+
+  </div>
+
+  } @else {
+
+  <!-- ================================= -->
+  <!-- ENQUIRY LIST -->
+  <!-- ================================= -->
+
+  @if (enquiries.length > 0) {
+
+  <div class="enquiry-list">
+
+    @for (enquiry of enquiries; track enquiry._id) {
+
+    <button type="button" class="enquiry-card" (click)="openEnquiry(enquiry)">
+
+      <div class="enquiry-card-content">
+
+        <div class="enquiry-card-header">
+
+          <h3>{{ enquiry.subject }}</h3>
+
+          <span class="status-badge" [ngClass]="getStatusClass(enquiry.status)">
+
+            {{ getStatusLabel(enquiry.status) }}
+
+          </span>
+
+        </div>
+
+        <p class="enquiry-preview">
+          {{ enquiry.message }}
+        </p>
+
+        <div class="enquiry-card-footer">
+
+          <span>
+            {{ enquiry.createdAt | date:'dd MMM yyyy' }}
+          </span>
+
+          <span class="view-details">
+            View Conversation →
+          </span>
+
+        </div>
+
+      </div>
+
+    </button>
+
+    }
+
+  </div>
+
+  } @else {
+
+  <div class="empty-state">
+
+    <div class="empty-icon">✉</div>
+
+    <h2>No Enquiries Yet</h2>
+
+    <p>Your submitted enquiries will appear here.</p>
+
+  </div>
+
+  }
+
+  }
+
   </div>
 </section>

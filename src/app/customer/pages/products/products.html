@@ -12,7 +12,7 @@
       </div>
     </header>
    
-    <div class="">
+    <div class="container">
 
       <div class="category-filter">
         @for (category of categories; track category) {
@@ -30,8 +30,7 @@
         : selectedCategories().join(', ') }}
       </h2> -->
 
-        <span [appCountUp]="filteredProducts().length" countDecimals="0"
-          [countSuffix]="filteredProducts().length === 1 ? ' Product' : ' Products'"></span>
+        <span [appCountUp]="filteredProducts().length" countDecimals="0" countSuffix=" Products"></span>
       </div>
 
       <div class="product-grid">
@@ -97,7 +96,7 @@
                 {{ getStockStatus(product) }}
 
                 @if (available > 0) {
-                <span [appCountUp]="available" countDecimals="0"></span>
+                {{ available }}
                 }
 
               </span>

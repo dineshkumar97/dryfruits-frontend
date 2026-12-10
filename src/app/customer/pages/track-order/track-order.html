@@ -117,7 +117,7 @@
             <strong>{{ item.name }}</strong>
 
             <span>Weight: {{ item.weight }}</span>
-            <span>Quantity: <span [appCountUp]="item.quantity" countDecimals="0" countSuffix=" packs"></span></span>
+            <span>Quantity: {{ item.quantity }} packs</span>
 
             <div class="price-line">
               <span>Price per pack:</span>
@@ -161,7 +161,7 @@
         </div>
 
         <div class="info-row">
-          <span>Total Discount (<span [appCountUp]="discountPercentage()" countDecimals="0" countSuffix="%"></span>)</span>
+          <span>Total Discount ({{ discountPercentage() }}%)</span>
           <strong
             class="discount-info"
             [appCountUp]="totalDiscount()"
