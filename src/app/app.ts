@@ -39,7 +39,7 @@ export class App {
       });
   }
 
-  /* @HostListener('document:keydown', ['$event'])
+  @HostListener('document:keydown', ['$event'])
   preventDevTools(event: KeyboardEvent): void {
 
     // F12
@@ -66,6 +66,6 @@ export class App {
   @HostListener('document:contextmenu', ['$event'])
   preventRightClick(event: MouseEvent): void {
     event.preventDefault();
-  } */
+  }
 
 }
