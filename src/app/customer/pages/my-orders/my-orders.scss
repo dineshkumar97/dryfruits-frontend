@@ -79,7 +79,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   isolation: isolate;
   // min-height: 75vh;
    padding: 36px 24px 78px;
-  margin-top: 4rem;
+  margin-top: 55px;
   overflow: hidden;
 background:
     radial-gradient(circle at 8% 12%, rgba($gold, 0.09), transparent 28%),
@@ -114,7 +114,7 @@ background:
   position: relative;
   z-index: 1;
 
-  width: min(1200px, calc(100% - 40px));
+  width: min(1200px, calc(100% - 0px));
   margin: 0 auto;
 }
 

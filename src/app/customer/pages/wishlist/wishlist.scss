@@ -1,4 +1,3 @@
-
 /* ============================================================
    RATASREE NUTRIX
    WISHLIST PAGE — ROYAL LUXURY EXPERIENCE
@@ -25,6 +24,8 @@ $cream: #f7f2e8;
 
 $text: #243b2e;
 $text-muted: #777970;
+$muted: #777970;
+$ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
 
 $ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
 $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
@@ -32,26 +33,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 $shadow-soft: 0 15px 45px rgba(11, 40, 28, 0.08);
 $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
 
-
-
-$green: #173d2c;
-$green-dark: #0b281c;
-$green-light: #285b42;
-
-$gold: #d5ad57;
-$gold-light: #f5df9b;
-$gold-dark: #a47d34;
-
-$ivory: #fffdf8;
-$cream: #f7f2e8;
-
-$text: #24352b;
-$muted: #788078;
-
-$ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
-$ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 /* 02. PAGE FOUNDATION
 ------------------------------------------------------------ */
+
 
 .wishlist-page {
   position: relative;
@@ -60,22 +44,19 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   width: 100%;
   min-height: 70vh;
 
-  padding: 85px 0 70px;
+  margin-top: 60px;
+  padding: 10px 0 80px;
 
   box-sizing: border-box;
   overflow: hidden;
 
   background:
-    radial-gradient(
-      ellipse at 8% 15%,
+    radial-gradient(ellipse at 8% 15%,
       rgba(213, 173, 87, 0.08),
-      transparent 32%
-    ),
-    radial-gradient(
-      ellipse at 95% 85%,
+      transparent 32%),
+    radial-gradient(ellipse at 95% 85%,
       rgba(23, 61, 44, 0.045),
-      transparent 35%
-    ),
+      transparent 35%),
     $ivory;
 
   color: $text;
@@ -98,22 +79,16 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   color: #fff;
 
   background:
-    radial-gradient(
-      ellipse at 50% 0%,
+    radial-gradient(ellipse at 50% 0%,
       rgba(213, 173, 87, 0.2),
-      transparent 50%
-    ),
-    radial-gradient(
-      ellipse at 90% 100%,
+      transparent 50%),
+    radial-gradient(ellipse at 90% 100%,
       rgba(40, 86, 62, 0.5),
-      transparent 45%
-    ),
-    linear-gradient(
-      135deg,
+      transparent 45%),
+    linear-gradient(135deg,
       $green-deep,
       $green-dark 55%,
-      $green
-    );
+      $green );
 
   box-shadow: 0 15px 40px rgba(6, 27, 18, 0.12);
 
@@ -154,21 +129,19 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     width: 35%;
     height: 300%;
 
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.06),
-      rgba(245, 223, 170, 0.18),
-      rgba(255, 255, 255, 0.06),
-      transparent
-    );
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(255, 255, 255, 0.06),
+        rgba(245, 223, 170, 0.18),
+        rgba(255, 255, 255, 0.06),
+        transparent);
 
     transform: rotate(23deg);
 
     animation: wishlistBannerShimmer 10s 1.5s ease-in-out infinite;
   }
 
-  > span {
+  >span {
     position: relative;
 
     display: inline-block;
@@ -190,12 +163,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
       margin: 12px auto 0;
 
-      background: linear-gradient(
-        90deg,
-        transparent,
-        $gold,
-        transparent
-      );
+      background: linear-gradient(90deg,
+          transparent,
+          $gold,
+          transparent);
     }
   }
 
@@ -236,18 +207,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 /* 04. MAIN CONTAINER
 ------------------------------------------------------------ */
 
-.container {
-  position: relative;
-
-  width: 100%;
-  max-width: 1200px;
-
-  margin: auto;
-  padding: 50px 20px;
-
-  box-sizing: border-box;
-}
-
 
 /* 05. WISHLIST HEADING
 ------------------------------------------------------------ */
@@ -278,11 +237,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     width: 90px;
     height: 2px;
 
-    background: linear-gradient(
-      90deg,
-      $gold,
-      transparent
-    );
+    background: linear-gradient(90deg,
+        $gold,
+        transparent);
   }
 
   h2 {
@@ -309,11 +266,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     font-size: 12px;
     font-weight: 700;
 
-    background: linear-gradient(
-      135deg,
-      #faf4e8,
-      #f2e8d2
-    );
+    background: linear-gradient(135deg,
+        #faf4e8,
+        #f2e8d2);
 
     border: 1px solid rgba(213, 173, 87, 0.28);
     border-radius: 30px;
@@ -366,15 +321,41 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow 0.75s ease,
     border-color 0.6s ease;
 
-  &:nth-child(1) { animation-delay: 0.08s; }
-  &:nth-child(2) { animation-delay: 0.16s; }
-  &:nth-child(3) { animation-delay: 0.24s; }
-  &:nth-child(4) { animation-delay: 0.32s; }
-  &:nth-child(5) { animation-delay: 0.40s; }
-  &:nth-child(6) { animation-delay: 0.48s; }
-  &:nth-child(7) { animation-delay: 0.56s; }
-  &:nth-child(8) { animation-delay: 0.64s; }
-  &:nth-child(9) { animation-delay: 0.72s; }
+  &:nth-child(1) {
+    animation-delay: 0.08s;
+  }
+
+  &:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+
+  &:nth-child(4) {
+    animation-delay: 0.32s;
+  }
+
+  &:nth-child(5) {
+    animation-delay: 0.40s;
+  }
+
+  &:nth-child(6) {
+    animation-delay: 0.48s;
+  }
+
+  &:nth-child(7) {
+    animation-delay: 0.56s;
+  }
+
+  &:nth-child(8) {
+    animation-delay: 0.64s;
+  }
+
+  &:nth-child(9) {
+    animation-delay: 0.72s;
+  }
 
   &::before {
     content: '';
@@ -387,14 +368,12 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     width: 100%;
     height: 2px;
 
-    background: linear-gradient(
-      90deg,
-      transparent,
-      $gold,
-      $gold-light,
-      $gold,
-      transparent
-    );
+    background: linear-gradient(90deg,
+        transparent,
+        $gold,
+        $gold-light,
+        $gold,
+        transparent);
 
     transform: scaleX(0);
     transform-origin: center;
@@ -440,11 +419,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
   overflow: hidden;
 
-  background: linear-gradient(
-    145deg,
-    #f8f4eb,
-    #eee5d5
-  );
+  background: linear-gradient(145deg,
+      #f8f4eb,
+      #eee5d5);
 
   &::before {
     content: '';
@@ -453,12 +430,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
     inset: 0;
 
-    background: linear-gradient(
-      180deg,
-      rgba(6, 27, 18, 0.02),
-      transparent 40%,
-      rgba(6, 27, 18, 0.08)
-    );
+    background: linear-gradient(180deg,
+        rgba(6, 27, 18, 0.02),
+        transparent 40%,
+        rgba(6, 27, 18, 0.08));
 
     pointer-events: none;
   }
@@ -474,12 +449,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     width: 65%;
     height: 100%;
 
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.28),
-      transparent
-    );
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(255, 255, 255, 0.28),
+        transparent);
 
     transform: skewX(-20deg);
 
@@ -703,12 +676,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 .add-cart-btn {
   color: #fff;
 
-  background: linear-gradient(
-    110deg,
-    $green-dark,
-    $green,
-    $green-light
-  );
+  background: linear-gradient(110deg,
+      $green-dark,
+      $green,
+      $green-light );
 
   border: 1px solid $green;
 
@@ -723,12 +694,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     width: 75%;
     height: 100%;
 
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.35),
-      transparent
-    );
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(255, 255, 255, 0.35),
+        transparent);
 
     transform: skewX(-25deg);
 
@@ -738,12 +707,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   &:hover {
     color: $green-dark;
 
-    background: linear-gradient(
-      110deg,
-      $gold-dark,
-      $gold,
-      $gold-light
-    );
+    background: linear-gradient(110deg,
+        $gold-dark,
+        $gold,
+        $gold-light );
 
     border-color: $gold;
 
@@ -849,11 +816,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   text-align: center;
 
   background:
-    radial-gradient(
-      ellipse at 50% 0%,
+    radial-gradient(ellipse at 50% 0%,
       rgba(213, 173, 87, 0.12),
-      transparent 60%
-    ),
+      transparent 60%),
     #fff;
 
   border: 1px solid #eee8dc;
@@ -938,12 +903,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid $gold;
   border-radius: 50px;
 
-  background: linear-gradient(
-    110deg,
-    $green-dark,
-    $green,
-    $green-light
-  );
+  background: linear-gradient(110deg,
+      $green-dark,
+      $green,
+      $green-light );
 
   color: #fff;
 
@@ -971,12 +934,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     width: 70%;
     height: 100%;
 
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.35),
-      transparent
-    );
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(255, 255, 255, 0.35),
+        transparent);
 
     transform: skewX(-25deg);
 
@@ -986,12 +947,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   &:hover {
     color: $green-dark;
 
-    background: linear-gradient(
-      110deg,
-      $gold-dark,
-      $gold,
-      $gold-light
-    );
+    background: linear-gradient(110deg,
+        $gold-dark,
+        $gold,
+        $gold-light );
 
     transform: translateY(-4px);
 
@@ -1022,7 +981,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes wishlistBannerRings {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.55;
     transform: translate(-50%, -50%) scale(0.94);
   }
@@ -1034,7 +995,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes wishlistBannerShimmer {
-  0%, 55%, 100% {
+
+  0%,
+  55%,
+  100% {
     left: -65%;
   }
 
@@ -1096,7 +1060,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes wishlistHeartFloat {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0) scale(1);
   }
 
@@ -1106,12 +1072,12 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 
-/* 20. TABLET RESPONSIVE
+/* 20. TABLET RESPONSIVE — MATCH PRODUCTS PAGE
 ------------------------------------------------------------ */
 
 @media (max-width: 900px) {
   .wishlist-banner {
-    padding: 60px 20px;
+    padding: 48px 20px;
   }
 
   .container {
@@ -1120,11 +1086,11 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
   .wishlist-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
+    gap: 23px;
   }
 
   .wishlist-image {
-    height: 230px;
+    height: 240px;
   }
 
   .wishlist-info {
@@ -1133,24 +1099,31 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 
-/* 21. MOBILE RESPONSIVE
+/* 21. MOBILE RESPONSIVE — MATCH PRODUCTS PAGE
 ------------------------------------------------------------ */
 
 @media (max-width: 600px) {
   .wishlist-page {
-    padding: 70px 0 40px;
+    padding: 45px 0;
+  }
+
+  .container {
+    width: calc(100% - 28px);
+    padding: 0;
   }
 
   .wishlist-banner {
-    padding: 48px 16px;
+    padding: 43px 17px;
+    margin-bottom: 35px;
+    border-radius: 18px;
 
-    > span {
+    >span {
       font-size: 10px;
-      letter-spacing: 2.8px;
+      letter-spacing: 2px;
     }
 
     h1 {
-      font-size: 33px;
+      font-size: 34px;
       margin: 15px 0;
     }
 
@@ -1165,18 +1138,14 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 
-  .container {
-    padding: 32px 15px;
-  }
-
   .wishlist-heading {
     align-items: center;
-
-    margin-bottom: 24px;
+    gap: 10px;
+    margin-bottom: 20px;
     padding-bottom: 16px;
 
     h2 {
-      font-size: 19px;
+      font-size: 23px;
     }
 
     span {
@@ -1187,30 +1156,31 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .wishlist-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
+    grid-template-columns: 1fr;
+    gap: 22px;
   }
 
   .wishlist-card {
-    border-radius: 14px;
+    border-radius: 17px;
+
+    &:hover {
+      transform: translateY(-5px);
+    }
   }
 
   .wishlist-image {
-    height: 175px;
+    height: 230px;
   }
 
   .remove-btn {
-    top: 9px;
-    right: 9px;
-
-    width: 35px;
-    height: 35px;
-
-    font-size: 19px;
+    top: 12px;
+    right: 12px;
+    width: 39px;
+    height: 39px;
   }
 
   .wishlist-info {
-    padding: 15px;
+    padding: 17px;
 
     .product-category {
       font-size: 9px;
@@ -1218,14 +1188,13 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     h3 {
-      font-size: 16px;
-      line-height: 1.35;
-
+      font-size: 17px;
+      line-height: 1.4;
       margin: 8px 0 6px;
     }
 
     p {
-      font-size: 11px;
+      font-size: 12px;
     }
   }
 
@@ -1234,7 +1203,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     margin: 14px 0;
 
     strong {
-      font-size: 19px;
+      font-size: 22px;
     }
 
     del {
@@ -1243,19 +1212,20 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .wishlist-actions {
-    flex-wrap: wrap;
-    gap: 7px;
+    flex-wrap: nowrap;
+    gap: 10px;
   }
 
   .add-cart-btn,
   .remove-text-btn,
   .stock-status {
-    height: 41px;
-    font-size: 10px;
+    min-height: 47px;
+    height: auto;
+    font-size: 12px;
   }
 
   .remove-text-btn {
-    flex-basis: 65px;
+    flex: 0 0 85px;
   }
 
   .empty-wishlist {
@@ -1285,47 +1255,48 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 ------------------------------------------------------------ */
 
 @media (max-width: 360px) {
+  .wishlist-page {
+    padding: 20px 0;
+  }
+
+  .container {
+    width: calc(100% - 22px);
+    margin: 20px auto !important;
+  }
+
   .wishlist-banner {
-    padding: 40px 12px;
+    padding: 38px 12px;
 
     h1 {
       font-size: 29px;
     }
   }
 
-  .container {
-    padding: 27px 11px;
-  }
-
   .wishlist-grid {
-    gap: 11px;
+    gap: 18px;
   }
 
   .wishlist-image {
-    height: 145px;
+    height: 210px;
   }
 
   .wishlist-info {
-    padding: 12px;
+    padding: 14px;
 
     h3 {
-      font-size: 14px;
+      font-size: 16px;
     }
   }
 
   .product-price strong {
-    font-size: 17px;
+    font-size: 20px;
   }
 
   .add-cart-btn,
   .remove-text-btn,
   .stock-status {
-    height: 38px;
-    font-size: 9px;
-  }
-
-  .remove-text-btn {
-    flex-basis: 55px;
+    min-height: 44px;
+    font-size: 11px;
   }
 }
 
@@ -1334,6 +1305,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 ------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
+
   .wishlist-page *,
   .wishlist-page *::before,
   .wishlist-page *::after {
@@ -1344,61 +1316,14 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-$green: #173d2c;
-$green-dark: #0b281c;
-$green-light: #28543d;
-
-$gold: #d5ad57;
-$gold-dark: #a47d34;
-$gold-light: #f5df9b;
-
-$ivory: #fffdf8;
-$cream: #f7f2e8;
-$background: #f5f3ec;
-$ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-:host {
-  display: block;
-  min-height: 100dvh;
-  background:
-    radial-gradient(
-      circle at 5% 8%,
-      rgba(213, 173, 87, 0.12),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 95% 35%,
-      rgba(23, 61, 44, 0.06),
-      transparent 34%
-    ),
-    $background;
-  overflow-x: clip;
-}
-
-
-
-.wishlist-page {
-  position: relative;
-  min-height: 100vh;
-  padding: 50px 0;
-  overflow: hidden;
-  isolation: isolate;
-  color: $text;
-
-  background:
-    radial-gradient(circle at 8% 12%, rgba($gold, 0.09), transparent 28%),
-    radial-gradient(circle at 92% 42%, rgba($green-light, 0.08), transparent 30%),
-    linear-gradient(135deg, $ivory 0%, $cream 48%, #fffefa 100%);
-
-}
 
 
 .container {
   position: relative;
   z-index: 1;
 
-  width: min(1200px, calc(100% - 40px));
-  margin: 0 auto;
+  width: min(1200px, 100% - 20px);
+  margin: 40px auto;
 }
 
 @keyframes checkout-card-arrive {
@@ -1407,6 +1332,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     transform: translateY(0) scale(1);
   }
 }
+
 .orders-header {
   position: relative;
   isolation: isolate;
@@ -1441,12 +1367,10 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     left: -65%;
     width: 55%;
     height: 300%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba($gold-light, 0.16),
-      transparent
-    );
+    background: linear-gradient(90deg,
+        transparent,
+        rgba($gold-light, 0.16),
+        transparent);
     transform: rotate(25deg);
     transition: left 1s $ease-royal;
     pointer-events: none;
@@ -1484,7 +1408,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 
-  > div:first-child {
+  >div:first-child {
     position: relative;
     z-index: 1;
     min-width: 0;
@@ -1572,63 +1496,6 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
       border: 1px solid rgba($gold-dark, 0.2);
       border-radius: 50%;
       pointer-events: none;
-    }
-  }
-}
-
-
-@keyframes ivory-star {
-  0%, 100% {
-    transform: translateY(-50%) rotate(0deg);
-  }
-  50% {
-    transform: translateY(calc(-50% - 5px)) rotate(8deg);
-  }
-}
-
-@media (max-width: 768px) {
-  .wishlist-page {
-    padding: 28px 16px 60px;
-  }
-
-  .orders-header {
-    padding: 34px 26px;
-
-    .header-icon {
-      right: 24px;
-      width: 56px;
-      height: 56px;
-      font-size: 25px;
-    }
-
-    h1 {
-      max-width: 78%;
-    }
-  }
-}
-
-@media (max-width: 520px) {
-  .wishlist-page {
-    padding: 22px 14px 48px;
-  }
-
-  .orders-header {
-    padding: 28px 20px;
-    border-radius: 20px;
-
-    h1 {
-      max-width: 100%;
-      font-size: 30px;
-    }
-
-    .header-icon {
-      top: 20px;
-      right: 16px;
-      width: 42px;
-      height: 42px;
-      font-size: 19px;
-      transform: none;
-      animation: none;
     }
   }
 }
