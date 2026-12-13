@@ -1351,7 +1351,7 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   }
 
   .container {
-    width: calc(100% - 28px);
+    width: calc(100% - 30px);
     padding: 0;
     margin: 20px auto;
   }
@@ -1487,6 +1487,7 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   .orders-header {
     padding: 28px 22px;
     gap: 15px;
+    margin-top:40px;
 
     .header-icon {
       width: 52px;
