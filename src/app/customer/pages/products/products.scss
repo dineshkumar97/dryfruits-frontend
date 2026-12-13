@@ -240,7 +240,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     &:hover {
-      color: $gold-light;
+      color: #d5ad57 !important;
       border-color: $gold !important;
 
       transform: translateY(-4px);
