@@ -65,16 +65,12 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   display: block;
   min-height: 100dvh;
   background:
-    radial-gradient(
-      circle at 5% 8%,
+    radial-gradient(circle at 5% 8%,
       rgba(213, 173, 87, 0.12),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 95% 38%,
+      transparent 30%),
+    radial-gradient(circle at 95% 38%,
       rgba(23, 61, 44, 0.06),
-      transparent 34%
-    ),
+      transparent 34%),
     $background;
   overflow-x: clip;
 }
@@ -141,12 +137,14 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   width: min(1200px, calc(100% - 0px));
   margin: 10px auto;
 }
+
 @keyframes checkout-card-arrive {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
+
 .orders-header {
   position: relative;
   isolation: isolate;
@@ -181,12 +179,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     left: -65%;
     width: 55%;
     height: 300%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba($gold-light, 0.16),
-      transparent
-    );
+    background: linear-gradient(90deg,
+        transparent,
+        rgba($gold-light, 0.16),
+        transparent);
     transform: rotate(25deg);
     transition: left 1s $ease-royal;
     pointer-events: none;
@@ -224,7 +220,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 
-  > div:first-child {
+  >div:first-child {
     position: relative;
     z-index: 1;
     min-width: 0;
@@ -435,11 +431,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid $border;
   border-radius: 19px;
   background:
-    radial-gradient(
-      circle at 100% 0%,
+    radial-gradient(circle at 100% 0%,
       rgba(213, 173, 87, 0.08),
-      transparent 40%
-    ),
+      transparent 40%),
     linear-gradient(145deg, #fffefa, #ffffff);
   box-shadow: 0 5px 22px rgba(23, 61, 44, 0.045);
   color: inherit;
@@ -460,13 +454,11 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     left: -120%;
     width: 65%;
     height: 2px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      $gold-light,
-      $gold,
-      transparent
-    );
+    background: linear-gradient(90deg,
+        transparent,
+        $gold-light,
+        $gold,
+        transparent);
     transition: left 0.9s $ease;
   }
 
@@ -478,12 +470,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     left: -100%;
     width: 60%;
     height: 100%;
-    background: linear-gradient(
-      110deg,
-      transparent,
-      rgba(213, 173, 87, 0.11),
-      transparent
-    );
+    background: linear-gradient(110deg,
+        transparent,
+        rgba(213, 173, 87, 0.11),
+        transparent);
     transition: left 0.75s ease;
     pointer-events: none;
   }
@@ -633,7 +623,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   padding-top: 16px;
   border-top: 1px solid #f0ede5;
 
-  > span:first-child {
+  >span:first-child {
     color: #99958b;
     font-size: 10px;
     font-weight: 650;
@@ -665,11 +655,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid rgba(164, 125, 52, 0.22);
   border-radius: 22px;
   background:
-    radial-gradient(
-      circle at 100% 0,
+    radial-gradient(circle at 100% 0,
       rgba(213, 173, 87, 0.09),
-      transparent 36%
-    ),
+      transparent 36%),
     $ivory;
   box-shadow:
     0 12px 35px rgba(23, 61, 44, 0.06),
@@ -911,11 +899,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     border-color: rgba(164, 125, 52, 0.24);
     border-radius: 15px 3px 15px 15px;
     background:
-      radial-gradient(
-        circle at 100% 0,
+      radial-gradient(circle at 100% 0,
         rgba(213, 173, 87, 0.12),
-        transparent 55%
-      ),
+        transparent 55%),
       #f7f4ec;
     color: #405044;
     text-align: left;
@@ -1145,11 +1131,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid rgba(164, 125, 52, 0.22);
   border-radius: 22px;
   background:
-    radial-gradient(
-      ellipse at 50% 0,
+    radial-gradient(ellipse at 50% 0,
       rgba(213, 173, 87, 0.13),
-      transparent 50%
-    ),
+      transparent 50%),
     linear-gradient(145deg, #fffefa, #faf7ef);
   box-shadow:
     0 12px 35px rgba(23, 61, 44, 0.055),
@@ -1253,7 +1237,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes ivory-star {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0) rotate(0deg);
   }
 
@@ -1311,7 +1297,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes badge-shine {
-  0%, 70% {
+
+  0%,
+  70% {
     left: -50%;
   }
 
@@ -1327,7 +1315,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes empty-icon-float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
 
@@ -1403,6 +1393,8 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
       height: 46px;
       font-size: 21px;
     }
+
+    margin-top: 10px !important;
   }
 
   .enquiry-toolbar {
@@ -1451,7 +1443,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   .enquiry-card-footer {
     gap: 10px;
 
-    > span:first-child {
+    >span:first-child {
       font-size: 9px;
     }
   }
@@ -1632,6 +1624,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 ========================= */
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
