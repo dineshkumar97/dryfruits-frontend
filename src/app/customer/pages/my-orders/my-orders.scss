@@ -130,6 +130,7 @@ background:
   overflow: hidden;
   display: flex;
   align-items: center;
+  margin-top: 20px;
   justify-content: space-between;
   gap: 24px;
   padding: 42px 44px;
@@ -2259,4 +2260,9 @@ background:
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+@media (max-width: 600px) {
+    .orders-header {
+     margin-top: 30px !important;
+    }
 }

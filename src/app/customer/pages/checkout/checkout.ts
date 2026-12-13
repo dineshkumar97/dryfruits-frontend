@@ -1,4 +1,3 @@
-
 import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import {
   FormBuilder,
@@ -6,7 +5,7 @@ import {
   Validators
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { isPlatformBrowser } from '@angular/common';
+import { DecimalPipe, isPlatformBrowser } from '@angular/common';
 
 import { Cart as CartService } from '../../../core/services/cart';
 import { OrderService } from '../../../core/services/order';
@@ -26,6 +25,15 @@ export class Checkout {
   checkoutForm;
   stockError = '';
   isSubmitting = false;
+
+  // Optional customer GPS location
+  isGettingLocation = false;
+  locationMessage = '';
+  customerLocation: {
+    latitude: number;
+    longitude: number;
+    accuracy?: number;
+  } | null = null;
 
   isChargesLoading = true;
   chargesLoaded = false;
@@ -106,6 +114,127 @@ export class Checkout {
     this.loadCustomerDetails();
     this.loadStoreCharges();
   }
+
+
+  // SHARE CUSTOMER'S CURRENT GPS LOCATION
+  async useMyCurrentLocation(): Promise<void> {
+    if (!this.isBrowser || !navigator.geolocation) {
+      this.locationMessage = 'GPS location is not available in this browser.';
+      return;
+    }
+
+    if (this.isGettingLocation) return;
+
+    this.isGettingLocation = true;
+    this.locationMessage = 'Getting your location...';
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude, accuracy } = position.coords;
+
+        this.customerLocation = {
+          latitude,
+          longitude,
+          accuracy
+        };
+
+        try {
+          const params = new URLSearchParams({
+            format: 'jsonv2',
+            lat: String(latitude),
+            lon: String(longitude),
+            zoom: '18',
+            addressdetails: '1',
+            layer: 'address',
+            'accept-language': 'en'
+          });
+
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?${params}`,
+            { signal: AbortSignal.timeout(10000) }
+          );
+
+          if (!response.ok) {
+            throw new Error(`Address lookup failed: ${response.status}`);
+          }
+
+          const result = await response.json();
+          const address = result.address ?? {};
+
+          const houseNumber = address.house_number || '';
+          const road = address.road || '';
+
+          const neighbourhood =
+            address.neighbourhood ||
+            address.suburb ||
+            address.quarter ||
+            '';
+
+          const city =
+            address.city ||
+            address.town ||
+            address.village ||
+            address.municipality ||
+            '';
+
+          const pincode = address.postcode || '';
+
+          // Prefer structured address components.
+          // Use display_name only as a fallback.
+          const fullAddress = [
+            houseNumber,
+            road,
+            neighbourhood
+          ].filter(Boolean).join(', ') || result.display_name || '';
+
+          // Always populate available city and PIN details.
+          this.checkoutForm.patchValue({
+            ...(fullAddress ? { address: fullAddress } : {}),
+            ...(city ? { city } : {}),
+            ...(pincode ? { pincode } : {})
+          });
+
+          if (!houseNumber || !road) {
+            this.locationMessage =
+              'GPS captured. Please enter and confirm your house number and street before placing the order.';
+          } else {
+            this.locationMessage =
+              'Address filled from GPS. Please verify your delivery address.';
+          }
+
+          if (accuracy > 100) {
+            this.locationMessage +=
+              ` GPS accuracy is approximately ${Math.round(accuracy)} metres.`;
+          }
+
+        } catch (error) {
+          console.error('Reverse geocoding failed:', error);
+
+          this.locationMessage =
+            'GPS captured, but address lookup failed. Please enter your address manually.';
+        } finally {
+          this.isGettingLocation = false;
+        }
+      },
+      (error) => {
+        this.customerLocation = null;
+
+        this.locationMessage =
+          error.code === error.PERMISSION_DENIED
+            ? 'Location permission denied. Please allow location access.'
+            : 'Unable to get your location. Please try again.';
+
+        this.isGettingLocation = false;
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 60000
+      }
+    );
+  }
+
+
 
   // LOAD STORE CHARGES FROM MONGODB
   loadStoreCharges(): void {
@@ -441,7 +570,7 @@ export class Checkout {
     );
 
     // BACKEND CALCULATES ALL CHARGES USING MONGODB SETTINGS
-    const json:any = {
+    const json: any = {
 
       customer: {
         name: formValue.name!,
@@ -454,7 +583,11 @@ export class Checkout {
         deliveryPhone: formValue.deliveryPhone!,
 
         city: formValue.city!,
-        pincode: formValue.pincode!
+        pincode: formValue.pincode!,
+
+        ...(this.customerLocation
+          ? { location: this.customerLocation }
+          : {})
       },
 
       items: currentCartItems,

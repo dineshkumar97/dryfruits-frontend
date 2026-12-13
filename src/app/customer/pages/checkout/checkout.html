@@ -1,12 +1,12 @@
-
 <section class="checkout-page">
 
   <div class="container">
-     <header class="orders-header">
+
+    <header class="orders-header">
       <div>
         <span class="brand-label">RATA SREE · Checkout</span>
-      <h1>Secure Checkout</h1>
-      <p> Complete your details and get your favourite dry fruits delivered.</p>
+        <h1>Secure Checkout</h1>
+        <p>Complete your details and get your favourite dry fruits delivered.</p>
       </div>
 
       <div class="header-icon">
@@ -39,20 +39,17 @@
             <div class="form-group">
               <label>Full Name *</label>
 
-              <input
-                type="text"
-                formControlName="name"
-                placeholder="Enter your full name">
+              <input type="text" formControlName="name" placeholder="Enter your full name">
 
               @if (checkoutForm.get('name')?.touched &&
               checkoutForm.get('name')?.invalid) {
-                <small class="error-message">
-                  @if (checkoutForm.get('name')?.errors?.['required']) {
-                    Full name is required.
-                  } @else if (checkoutForm.get('name')?.errors?.['minlength']) {
-                    Name must contain at least 3 characters.
-                  }
-                </small>
+              <small class="error-message">
+                @if (checkoutForm.get('name')?.errors?.['required']) {
+                Full name is required.
+                } @else if (checkoutForm.get('name')?.errors?.['minlength']) {
+                Name must contain at least 3 characters.
+                }
+              </small>
               }
             </div>
 
@@ -61,35 +58,28 @@
               <div class="form-group">
                 <label>Mobile Number *</label>
 
-                <input
-                  type="tel"
-                  formControlName="mobile"
-                  maxlength="10"
-                  [disabled]="isRegisteredCustomer"
+                <input type="tel" formControlName="mobile" maxlength="10" [disabled]="isRegisteredCustomer"
                   placeholder="10-digit mobile number">
 
                 @if (checkoutForm.get('mobile')?.touched &&
                 checkoutForm.get('mobile')?.invalid) {
-                  <small class="error-message">
-                    Enter a valid 10-digit Indian mobile number.
-                  </small>
+                <small class="error-message">
+                  Enter a valid 10-digit Indian mobile number.
+                </small>
                 }
               </div>
 
               <div class="form-group">
                 <label>Email Address</label>
 
-                <input
-                  type="email"
-                  formControlName="email"
-                  [disabled]="isRegisteredCustomer"
+                <input type="email" formControlName="email" [disabled]="isRegisteredCustomer"
                   placeholder="Enter your email">
 
                 @if (checkoutForm.get('email')?.touched &&
                 checkoutForm.get('email')?.invalid) {
-                  <small class="error-message">
-                    Please enter a valid email address.
-                  </small>
+                <small class="error-message">
+                  Please enter a valid email address.
+                </small>
                 }
               </div>
 
@@ -109,7 +99,6 @@
               </div>
             </div>
 
-         
             <!-- DELIVERY PERSON NAME -->
 
             <div class="form-group">
@@ -117,52 +106,48 @@
                 Delivery Person Name *
               </label>
 
-              <input
-                type="text"
-                id="deliveryPersonName"
-                formControlName="deliveryPersonName"
-                placeholder="Enter the name of the person receiving the order"
-                autocomplete="name">
+              <input type="text" id="deliveryPersonName" formControlName="deliveryPersonName"
+                placeholder="Enter the name of the person receiving the order" autocomplete="name">
 
               @if (checkoutForm.get('deliveryPersonName')?.touched &&
               checkoutForm.get('deliveryPersonName')?.invalid) {
 
-                <small class="error-message">
-                  @if (checkoutForm.get('deliveryPersonName')?.hasError('required')) {
-                    Delivery person name is required.
-                  } @else if (checkoutForm.get('deliveryPersonName')?.hasError('minlength')) {
-                    Name must contain at least 3 characters.
-                  }
-                </small>
+              <small class="error-message">
+                @if (checkoutForm.get('deliveryPersonName')?.hasError('required')) {
+                Delivery person name is required.
+                } @else if (checkoutForm.get('deliveryPersonName')?.hasError('minlength')) {
+                Name must contain at least 3 characters.
+                }
+              </small>
               }
             </div>
 
             <!-- DELIVERY PERSON EMAIL -->
 
             <!-- <div class="form-group">
-              <label for="deliveryPersonEmail">
-                Delivery Person Email Address *
-              </label>
+                <label for="deliveryPersonEmail">
+                  Delivery Person Email Address *
+                </label>
 
-              <input
-                type="email"
-                id="deliveryPersonEmail"
-                formControlName="deliveryPersonEmail"
-                placeholder="Enter delivery person email address"
-                autocomplete="email">
+                <input
+                  type="email"
+                  id="deliveryPersonEmail"
+                  formControlName="deliveryPersonEmail"
+                  placeholder="Enter delivery person email address"
+                  autocomplete="email">
 
-              @if (checkoutForm.get('deliveryPersonEmail')?.touched &&
-              checkoutForm.get('deliveryPersonEmail')?.invalid) {
+                @if (checkoutForm.get('deliveryPersonEmail')?.touched &&
+                checkoutForm.get('deliveryPersonEmail')?.invalid) {
 
-                <small class="error-message">
-                  @if (checkoutForm.get('deliveryPersonEmail')?.hasError('required')) {
-                    Delivery person email is required.
-                  } @else if (checkoutForm.get('deliveryPersonEmail')?.hasError('email')) {
-                    Enter a valid email address.
-                  }
-                </small>
-              }
-            </div> -->
+                  <small class="error-message">
+                    @if (checkoutForm.get('deliveryPersonEmail')?.hasError('required')) {
+                      Delivery person email is required.
+                    } @else if (checkoutForm.get('deliveryPersonEmail')?.hasError('email')) {
+                      Enter a valid email address.
+                    }
+                  </small>
+                }
+              </div> -->
 
             <!-- DELIVERY PHONE -->
 
@@ -171,56 +156,71 @@
                 Delivery Phone Number *
               </label>
 
-              <input
-                type="tel"
-                id="deliveryPhone"
-                formControlName="deliveryPhone"
-                placeholder="Enter 10-digit mobile number"
-                maxlength="10"
-                inputmode="numeric"
-                autocomplete="tel"
+              <input type="tel" id="deliveryPhone" formControlName="deliveryPhone"
+                placeholder="Enter 10-digit mobile number" maxlength="10" inputmode="numeric" autocomplete="tel"
                 (input)="$any($event.target).value =
-                  $any($event.target).value.replace(/[^0-9]/g, '').slice(0, 10)">
+                    $any($event.target).value.replace(/[^0-9]/g, '').slice(0, 10)">
 
               @if (checkoutForm.get('deliveryPhone')?.touched &&
               checkoutForm.get('deliveryPhone')?.errors) {
 
-                @if (checkoutForm.get('deliveryPhone')?.hasError('required')) {
-                  <small class="error-text">
-                    Delivery phone number is required.
-                  </small>
-                }
+              @if (checkoutForm.get('deliveryPhone')?.hasError('required')) {
+              <small class="error-text">
+                Delivery phone number is required.
+              </small>
+              }
 
-                @if (checkoutForm.get('deliveryPhone')?.hasError('pattern')) {
-                  <small class="error-text">
-                    Enter a valid 10-digit Indian mobile number starting with 6–9.
-                  </small>
-                }
+              @if (checkoutForm.get('deliveryPhone')?.hasError('pattern')) {
+              <small class="error-text">
+                Enter a valid 10-digit Indian mobile number starting with 6–9.
+              </small>
+              }
               }
             </div>
-               <!-- FULL ADDRESS -->
+
+            <!-- OPTIONAL CUSTOMER GEOLOCATION -->
+
+            <!-- OPTIONAL GPS LOCATION -->
+            <div class="form-group location-section">
+
+              <label>Share Delivery Location (Optional)</label>
+
+              <p>
+                Share your current GPS location to help our delivery team
+                find your address more easily.
+              </p>
+
+              <button type="button" class="location-button" [disabled]="isGettingLocation"
+                (click)="useMyCurrentLocation()">
+
+                @if (isGettingLocation) {
+                Getting your location...
+                } @else {
+                📍 Use My Current Location
+                }
+
+              </button>
+
+            </div>
+            <!-- FULL ADDRESS -->
 
             <div class="form-group">
               <label>Full Address *</label>
 
-              <textarea
-                formControlName="address"
-                rows="4"
-                placeholder="House number, street, area and landmark">
-              </textarea>
+              <textarea formControlName="address" rows="4" placeholder="House number, street, area and landmark">
+                </textarea>
 
               @if (checkoutForm.get('address')?.touched &&
               checkoutForm.get('address')?.invalid) {
-                <small class="error-message">
-                  @if (checkoutForm.get('address')?.errors?.['required']) {
-                    Delivery address is required.
-                  } @else if (checkoutForm.get('address')?.errors?.['minlength']) {
-                    Address must contain at least 10 characters.
-                  }
-                </small>
+              <small class="error-message">
+                @if (checkoutForm.get('address')?.errors?.['required']) {
+                Delivery address is required.
+                } @else if (checkoutForm.get('address')?.errors?.['minlength']) {
+                Address must contain at least 10 characters.
+                }
+              </small>
               }
             </div>
-
 
             <!-- CITY AND PIN CODE -->
 
@@ -229,34 +229,27 @@
               <div class="form-group">
                 <label>City *</label>
 
-                <input
-                  type="text"
-                  formControlName="city"
-                  placeholder="Enter your city">
+                <input type="text" formControlName="city" placeholder="Enter your city">
 
                 @if (checkoutForm.get('city')?.touched &&
                 checkoutForm.get('city')?.invalid) {
-                  <small class="error-message">
-                    Please enter a valid city.
-                  </small>
+                <small class="error-message">
+                  Please enter a valid city.
+                </small>
                 }
               </div>
 
               <div class="form-group">
                 <label>PIN Code *</label>
 
-                <input
-                  type="text"
-                  formControlName="pincode"
-                  maxlength="6"
-                  placeholder="6-digit PIN code"
+                <input type="text" formControlName="pincode" maxlength="6" placeholder="6-digit PIN code"
                   inputmode="numeric">
 
                 @if (checkoutForm.get('pincode')?.touched &&
                 checkoutForm.get('pincode')?.invalid) {
-                  <small class="error-message">
-                    Enter a valid 6-digit PIN code.
-                  </small>
+                <small class="error-message">
+                  Enter a valid 6-digit PIN code.
+                </small>
                 }
               </div>
 
@@ -278,10 +271,7 @@
 
             <label class="payment-option">
 
-              <input
-                type="radio"
-                formControlName="paymentMethod"
-                value="COD">
+              <input type="radio" formControlName="paymentMethod" value="COD">
 
               <span class="payment-icon">₹</span>
 
@@ -318,21 +308,18 @@
           <!-- SAVINGS BANNER -->
 
           @if (totalSavings > 0) {
-            <div class="savings-banner">
-              <div class="savings-icon">%</div>
+          <div class="savings-banner">
+            <div class="savings-icon">%</div>
 
-              <div>
-                <strong>
-                 <span
-                   [appCountUp]="totalSavings"
-                   countPrefix="You're saving ₹"
-                   countSuffix="!"></span>
-                </strong>
-                <p>
-                  {{ totalSavingsPercentage }}% savings on your products
-                </p>
-              </div>
+            <div>
+              <strong>
+                <span [appCountUp]="totalSavings" countPrefix="You're saving ₹" countSuffix="!"></span>
+              </strong>
+              <p>
+                {{ totalSavingsPercentage }}% savings on your products
+              </p>
             </div>
+          </div>
           }
 
           <!-- PRODUCTS -->
@@ -343,45 +330,41 @@
 
           @for (item of cartItems; track item.productId + item.weight) {
 
-            <div class="summary-product">
+          <div class="summary-product">
 
-              <div class="product-image">
-                <img [src]="item.image" [alt]="item.name">
-                <span class="quantity-badge">
-                  {{ item.quantity }}
+            <div class="product-image">
+              <img [src]="item.image" [alt]="item.name">
+              <span class="quantity-badge">
+                {{ item.quantity }}
+              </span>
+            </div>
+
+            <div class="summary-product-info">
+
+              <h3>{{ item.name }}</h3>
+
+              <p class="product-weight">
+                {{ item.weight }}
+              </p>
+
+              <div class="checkout-product-price">
+
+                <strong [appCountUp]="item.price * item.quantity" countPrefix="₹"></strong>
+
+                @if (item.oldPrice > item.price) {
+
+                <del [appCountUp]="item.oldPrice * item.quantity" countPrefix="₹"></del>
+
+                <span class="discount">
+                  {{ getProductDiscount(item) }}% OFF
                 </span>
-              </div>
-
-              <div class="summary-product-info">
-
-                <h3>{{ item.name }}</h3>
-
-                <p class="product-weight">
-                  {{ item.weight }}
-                </p>
-
-                <div class="checkout-product-price">
-
-                  <strong
-                    [appCountUp]="item.price * item.quantity"
-                    countPrefix="₹"></strong>
-
-                  @if (item.oldPrice > item.price) {
-
-                    <del
-                      [appCountUp]="item.oldPrice * item.quantity"
-                      countPrefix="₹"></del>
-
-                    <span class="discount">
-                      {{ getProductDiscount(item) }}% OFF
-                    </span>
-                  }
-
-                </div>
+                }
 
               </div>
 
             </div>
+
+          </div>
 
           }
 
@@ -396,7 +379,7 @@
 
               <div class="price-values">
                 @if (totalSavings > 0) {
-                  <del [appCountUp]="originalSubtotal" countPrefix="₹"></del>
+                <del [appCountUp]="originalSubtotal" countPrefix="₹"></del>
                 }
 
                 <strong [appCountUp]="subtotal" countPrefix="₹"></strong>
@@ -404,10 +387,10 @@
             </div>
 
             @if (totalSavings > 0) {
-              <div class="summary-row savings-row">
-                <span>Saved on items</span>
-                <strong [appCountUp]="totalSavings" countPrefix="-₹"></strong>
-              </div>
+            <div class="summary-row savings-row">
+              <span>Saved on items</span>
+              <strong [appCountUp]="totalSavings" countPrefix="-₹"></strong>
+            </div>
             }
 
             <div class="summary-row">
@@ -430,12 +413,10 @@
             </div>
 
             @if (totalSavings > 0) {
-              <div class="total-savings">
-                <span>✓</span>
-                <span
-                  [appCountUp]="totalSavings"
-                  countPrefix="Your total savings ₹"></span>
-              </div>
+            <div class="total-savings">
+              <span>✓</span>
+              <span [appCountUp]="totalSavings" countPrefix="Your total savings ₹"></span>
+            </div>
             }
 
           </div>
@@ -459,25 +440,22 @@
           <!-- STOCK ERROR -->
 
           @if (stockError) {
-            <div class="stock-error-message">
-              <span>⚠</span>
-              {{ stockError }}
-            </div>
+          <div class="stock-error-message">
+            <span>⚠</span>
+            {{ stockError }}
+          </div>
           }
 
           <!-- PLACE ORDER -->
 
-          <button
-            type="submit"
-            class="place-order-btn"
-            [disabled]="checkoutForm.invalid || isSubmitting">
+          <button type="submit" class="place-order-btn" [disabled]="checkoutForm.invalid || isSubmitting">
 
             @if (isSubmitting) {
-              <span class="button-spinner"></span>
-              Processing your order...
+            <span class="button-spinner"></span>
+            Processing your order...
             } @else {
-              Place Order ·
-              <span [appCountUp]="grandTotal" countPrefix="₹"></span>
+            Place Order ·
+            <span [appCountUp]="grandTotal" countPrefix="₹"></span>
             }
 
           </button>
@@ -499,12 +477,12 @@
 
     } @else {
 
-      <div class="empty-checkout">
-        <div class="empty-icon">🛒</div>
-        <h2>Your cart is empty</h2>
-        <p>Add some premium dry fruits to continue shopping.</p>
-        <a routerLink="/products">Explore Products</a>
-      </div>
+    <div class="empty-checkout">
+      <div class="empty-icon">🛒</div>
+      <h2>Your cart is empty</h2>
+      <p>Add some premium dry fruits to continue shopping.</p>
+      <a routerLink="/products">Explore Products</a>
+    </div>
 
     }
 

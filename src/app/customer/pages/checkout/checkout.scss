@@ -1372,3 +1372,177 @@ input:disabled:focus {
     }
   }
 }
+
+
+
+/* ============================================================
+   OPTIONAL CUSTOMER GEOLOCATION
+   RATASREE NUTRIX — PREMIUM CHECKOUT STYLE
+============================================================ */
+
+.location-section {
+  position: relative;
+  z-index: 1;
+  padding: 17px;
+  margin: 5px 0 22px;
+  border: 1px solid rgba($gold-dark, 0.25);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba($gold, 0.10),
+      transparent 45%
+    ),
+    linear-gradient(135deg, #fffefa, #f8f5ec);
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+
+  &:hover {
+    border-color: rgba($gold, 0.65);
+    box-shadow: 0 7px 18px rgba($green-dark, 0.06);
+  }
+}
+
+.location-heading {
+  margin-bottom: 13px;
+
+  strong {
+    display: block;
+    margin-bottom: 5px;
+    color: $green;
+    font-size: 14px;
+    font-weight: 750;
+  }
+
+  p {
+    margin: 0;
+    color: $muted;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
+
+.location-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 17px;
+  border: 1px solid $gold-dark;
+  border-radius: 8px;
+  background: linear-gradient(
+    115deg,
+    $green-dark,
+    $green,
+    $green-dark
+  );
+  color: $gold-light;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba($green-dark, 0.12);
+  transition:
+    transform 0.35s $ease-royal,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: $gold-light;
+    box-shadow: 0 9px 20px rgba($green-dark, 0.18);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    box-shadow: none;
+  }
+}
+
+.location-icon {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.location-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba($gold-light, 0.35);
+  border-top-color: $gold-light;
+  border-radius: 50%;
+  animation: checkout-spin 0.7s linear infinite;
+}
+
+.location-message {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.location-success {
+  color: #28733c;
+}
+
+.location-error {
+  color: #b54747;
+}
+
+.location-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 11px;
+  padding: 10px 12px;
+  border: 1px solid #dcebdc;
+  border-radius: 7px;
+  background: #f0f7ed;
+
+  span {
+    color: #28733c;
+    font-size: 12px;
+    font-weight: 750;
+  }
+
+  small {
+    color: #65816a;
+    font-size: 11px;
+  }
+}
+
+/* GEOLOCATION MOBILE */
+
+@media (max-width: 600px) {
+  .location-section {
+    padding: 14px;
+    margin-bottom: 19px;
+  }
+
+  .location-button {
+    width: 100%;
+    padding: 14px 10px;
+    font-size: 13px;
+  }
+}
+
+/* GEOLOCATION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .location-button,
+  .location-section {
+    transition: none;
+  }
+
+  .location-spinner {
+    animation-duration: 1.5s;
+  }
+}

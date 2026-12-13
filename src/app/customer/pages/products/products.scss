@@ -1,4 +1,3 @@
-
 /* ============================================================
    RATASREE NUTRIX
    ROYAL CINEMATIC MOTION EXPERIENCE
@@ -597,6 +596,34 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
+/* Out of Stock — Red Button */
+.product-info .add-cart-btn:disabled {
+  color: #c34d4d;
+
+  background: #fff1f0;
+  border: 1px solid #e8b9b5;
+
+  opacity: 1;
+  cursor: not-allowed;
+
+  box-shadow: none;
+  transform: none;
+
+  &::before {
+    display: none;
+  }
+}
+
+.quantity-control button:disabled {
+  opacity: 0.4;
+  background: #e5e5e5;
+  color: #999;
+  border-color: #ccc;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  transform: none;
+}
 
 /* ============================================================
    WISHLIST BUTTON
@@ -1429,6 +1456,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   gap: 24px;
   padding: 42px 44px;
   margin-bottom: 30px;
+  margin-top: 10px;
   border: 1px solid rgba($gold-dark, 0.24);
   border-radius: 26px;
   background:
@@ -1654,3 +1682,15 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     min-height: 230px !important;
   }
 }
+
+@media (max-width: 600px) {
+    .orders-header {
+     margin-top: 30px !important;
+    }
+}
+/* ============================================================
+   PRODUCTS HEADER — keep "RATA SREE · Products" on ONE line
+   (append at the very end of the file; only touches the label
+   and the small-screen spacing that was squeezing it)
+============================================================ */
+

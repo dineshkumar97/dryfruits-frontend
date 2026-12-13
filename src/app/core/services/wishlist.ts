@@ -140,4 +140,26 @@ export class Wishlist {
     this.saveWishlist();
   }
 
+refreshProductStock(latestProducts: Product[]): void {
+  const latestByMongoId = new Map(
+    latestProducts
+      .filter(product => product.mongoId)
+      .map(product => [product.mongoId!, product])
+  );
+
+  this.wishlistItems.update(items =>
+    items.map(savedProduct => {
+      const latestProduct = savedProduct.mongoId
+        ? latestByMongoId.get(savedProduct.mongoId)
+        : undefined;
+
+      return latestProduct
+        ? { ...savedProduct, ...latestProduct }
+        : savedProduct;
+    })
+  );
+
+  this.saveWishlist();
+}
+
 }

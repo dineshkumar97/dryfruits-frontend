@@ -22,67 +22,68 @@
     <div class="wishlist-grid">
 
       @for (product of wishlistProducts(); track product.id) {
+      @let available = getAvailableQuantity(product);
+      @let quantity = getQuantity(product);
 
       <div class="wishlist-card">
 
         <div class="wishlist-image">
           <img [src]="product.image" [alt]="product.name">
 
-          <button
-            type="button"
-            class="remove-btn"
-            (click)="removeFromWishlist(product.id)">
+          <button type="button" class="remove-btn" (click)="removeFromWishlist(product.id)">
             ♥
           </button>
         </div>
 
-        <div class="wishlist-info">
-
-          <span class="product-category">
-            {{ product.category }}
-          </span>
+        <div class="product-info">
 
           <h3>{{ product.name }}</h3>
 
-          <p>{{ product.weight }}</p>
 
+          <!-- Stock -->
+          <div class="stock-information">
+
+            <span class="stock-status" [class.in-stock]="available > 5"
+              [class.low-stock]="available > 0 && available <= 5" [class.out-of-stock]="available === 0">
+
+              <span class="stock-dot"></span>
+
+              {{ getStockStatus(product) }}
+
+              @if (available > 0) {
+              {{ available }}
+              }
+
+            </span>
+
+          </div>
+
+          <!-- Price -->
           <div class="product-price">
             <strong [appCountUp]="product.price" countPrefix="₹"></strong>
+            @if (product.oldPrice > product.price) {
             <del [appCountUp]="product.oldPrice" countPrefix="₹"></del>
-          </div>
-
-          <!-- Stock and Cart Actions -->
-          <div class="wishlist-actions">
-
-            @if (isOutOfStock(product)) {
-
-            <div class="stock-status out-of-stock">
-              <span class="stock-dot"></span>
-              Out of Stock
-            </div>
-
-            } @else {
-
-            <button
-              type="button"
-              class="add-cart-btn"
-              (click)="addToCart(product)">
-              Add to Cart
-            </button>
-
+            <span class="discount" [appCountUp]="getDiscountPercentage(product)" countDecimals="0"
+              countSuffix="% OFF"></span>
+            }
+            @if (getSavings(product) > 0) {
+            <small class="savings" [appCountUp]="getSavings(product)" countPrefix="You save ₹"></small>
             }
 
-            <button
-              type="button"
-              class="remove-text-btn"
-              (click)="removeFromWishlist(product.id)">
-              Remove
-            </button>
+          </div>
+          <!-- Total -->
+          <div class="total-price">
+
+            <span>Total</span>
+
+            <strong [appCountUp]="getTotalPrice(product)" countPrefix="₹"></strong>
 
           </div>
-
+          <!-- Add to Cart -->
+          <button type="button" class="add-cart-btn" [appBump]="cartActionCount()" bumpEffect="pop"
+            [disabled]="available <= 0 || quantity > available" (click)="addToCart(product)">
+            {{ available <= 0 ? 'Out of Stock' : 'Add to Cart' }} </button>
         </div>
-
       </div>
 
       }

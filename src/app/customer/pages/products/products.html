@@ -126,21 +126,15 @@
 
             <!-- Quantity -->
             <div class="quantity-section">
-
               <span>Quantity</span>
-
               <div class="quantity-control">
-
                 <button type="button" (click)="decreaseQuantity(product)" [disabled]="quantity <= 1">
                   −
                 </button>
-
                 <span [appBump]="quantity">{{ quantity }}</span>
-
                 <button type="button" (click)="increaseQuantity(product)" [disabled]="quantity >= available">
                   +
                 </button>
-
               </div>
 
             </div>
