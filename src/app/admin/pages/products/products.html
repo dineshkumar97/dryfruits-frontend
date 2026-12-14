@@ -496,7 +496,7 @@
 
     <div class="table-wrapper">
 
-      <table>
+      <table class="rs-cards">
 
         <thead>
           <tr>
@@ -517,7 +517,7 @@
 
           <tr>
 
-            <td>
+            <td data-label="Product">
               <div class="product-cell">
 
                 @if (product.image) {
@@ -531,24 +531,24 @@
               </div>
             </td>
 
-            <td>{{ product.category }}</td>
+            <td data-label="Category">{{ product.category }}</td>
 
-            <td>{{ product.weight }}</td>
-            <td>
+            <td data-label="Weight">{{ product.weight }}</td>
+            <td data-label="Original Price">
               <del>
                 ₹{{ product.oldPrice | number:'1.2-2' }}
               </del>
             </td>
-            <td>
+            <td data-label="Selling Price">
               <strong>
                 ₹{{ product.price | number:'1.2-2' }}
               </strong>
             </td>
-            <td>
+            <td data-label="Discount Price">
               <span class="discount">
               {{ getDiscountPercentage(product) }}% OFF
             </span>
-            <td>
+            <td data-label="Status">
 
               <button type="button" class="status-btn" [class.inactive]="!product.active"
                 (click)="toggleAvailability(product)">
@@ -559,7 +559,7 @@
 
             </td>
 
-            <td>
+            <td data-label="Actions">
 
               <div class="action-buttons">
 

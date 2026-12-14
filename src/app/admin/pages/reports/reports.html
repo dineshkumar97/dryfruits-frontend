@@ -293,7 +293,7 @@
     @if (isSectionExpanded('topProducts')) {
     @if (topProducts().length > 0) {
     <div class="table-responsive">
-      <table>
+      <table class="rs-cards">
         <thead>
           <tr>
             <th>Product</th>
@@ -305,10 +305,10 @@
         <tbody>
           @for (product of topProducts(); track product.productId) {
           <tr>
-            <td class="product-name">{{ product.name }}</td>
-            <td>{{ product.weight }}</td>
-            <td>{{ product.quantitySold }}</td>
-            <td class="product-revenue">
+            <td data-label="Product" class="product-name">{{ product.name }}</td>
+            <td data-label="Weight">{{ product.weight }}</td>
+            <td data-label="Quantity Sold">{{ product.quantitySold }}</td>
+            <td data-label="Revenue" class="product-revenue">
               ₹{{ product.revenue | number:'1.0-2' }}
             </td>
           </tr>
@@ -460,7 +460,7 @@
 
     @if (topCustomers().length > 0) {
     <div class="table-responsive">
-      <table>
+      <table class="rs-cards">
         <thead>
           <tr>
             <th>Customer ID</th>
@@ -473,11 +473,11 @@
         <tbody>
           @for (customer of topCustomers(); track customer.uniqueUserId || customer.mobile) {
           <tr>
-            <td>{{ customer.uniqueUserId || '-' }}</td>
-            <td class="product-name">{{ customer.name }}</td>
-            <td>{{ customer.mobile }}</td>
-            <td>{{ customer.totalOrders }}</td>
-            <td class="product-revenue">
+            <td data-label="Customer ID">{{ customer.uniqueUserId || '-' }}</td>
+            <td data-label="Name" class="product-name">{{ customer.name }}</td>
+            <td data-label="Mobile">{{ customer.mobile }}</td>
+            <td data-label="Orders">{{ customer.totalOrders }}</td>
+            <td data-label="Total Spent" class="product-revenue">
               ₹{{ customer.totalSpent | number:'1.0-2' }}
             </td>
           </tr>
@@ -541,7 +541,7 @@
 
     @if (lowStockProducts().length > 0) {
     <div class="table-responsive">
-      <table>
+      <table class="rs-cards">
         <thead>
           <tr>
             <th>Product</th>
@@ -554,11 +554,11 @@
         <tbody>
           @for (product of lowStockProducts(); track product.productId) {
           <tr>
-            <td class="product-name">{{ product.name }}</td>
-            <td>{{ product.category }}</td>
-            <td>{{ product.weight }}</td>
-            <td>{{ product.stock }}</td>
-            <td><span class="stock-status low-stock">Low Stock</span></td>
+            <td data-label="Product" class="product-name">{{ product.name }}</td>
+            <td data-label="Category">{{ product.category }}</td>
+            <td data-label="Weight">{{ product.weight }}</td>
+            <td data-label="Available Stock">{{ product.stock }}</td>
+            <td data-label="Status"><span class="stock-status low-stock">Low Stock</span></td>
           </tr>
           }
         </tbody>
@@ -577,7 +577,7 @@
 
     @if (outOfStockProducts().length > 0) {
     <div class="table-responsive">
-      <table>
+      <table class="rs-cards">
         <thead>
           <tr>
             <th>Product</th>
@@ -589,10 +589,10 @@
         <tbody>
           @for (product of outOfStockProducts(); track product.productId) {
           <tr>
-            <td class="product-name">{{ product.name }}</td>
-            <td>{{ product.category }}</td>
-            <td>{{ product.weight }}</td>
-            <td><span class="stock-status out-stock">Out of Stock</span></td>
+            <td data-label="Product" class="product-name">{{ product.name }}</td>
+            <td data-label="Category">{{ product.category }}</td>
+            <td data-label="Weight">{{ product.weight }}</td>
+            <td data-label="Status"><span class="stock-status out-stock">Out of Stock</span></td>
           </tr>
           }
         </tbody>
@@ -716,7 +716,7 @@
     </div>
 
     <div class="table-responsive">
-      <table>
+      <table class="rs-cards">
         <thead>
           <tr>
             <th>Metric</th>
@@ -725,32 +725,32 @@
         </thead>
         <tbody>
           <tr>
-            <td>Total Orders</td>
-            <td>{{ financialAnalytics()?.totalOrders ?? 0 }}</td>
+            <td data-label="Metric">Total Orders</td>
+            <td data-label="Value">{{ financialAnalytics()?.totalOrders ?? 0 }}</td>
           </tr>
           <tr>
-            <td>Total Units Sold</td>
-            <td>{{ totalQuantitySold() }}</td>
+            <td data-label="Metric">Total Units Sold</td>
+            <td data-label="Value">{{ totalQuantitySold() }}</td>
           </tr>
           <tr>
-            <td>Total Revenue</td>
-            <td>₹{{ financialAnalytics()?.totalRevenue ?? 0 | number:'1.0-2' }}</td>
+            <td data-label="Metric">Total Revenue</td>
+            <td data-label="Value">₹{{ financialAnalytics()?.totalRevenue ?? 0 | number:'1.0-2' }}</td>
           </tr>
           <tr>
-            <td>Product Sales</td>
-            <td>₹{{ financialAnalytics()?.productSales ?? 0 | number:'1.0-2' }}</td>
+            <td data-label="Metric">Product Sales</td>
+            <td data-label="Value">₹{{ financialAnalytics()?.productSales ?? 0 | number:'1.0-2' }}</td>
           </tr>
           <tr>
-            <td>Total Purchase Cost</td>
-            <td>₹{{ financialAnalytics()?.totalPurchaseCost ?? 0 | number:'1.0-2' }}</td>
+            <td data-label="Metric">Total Purchase Cost</td>
+            <td data-label="Value">₹{{ financialAnalytics()?.totalPurchaseCost ?? 0 | number:'1.0-2' }}</td>
           </tr>
           <tr>
-            <td>Gross Profit</td>
-            <td>₹{{ financialAnalytics()?.estimatedProfit ?? 0 | number:'1.0-2' }}</td>
+            <td data-label="Metric">Gross Profit</td>
+            <td data-label="Value">₹{{ financialAnalytics()?.estimatedProfit ?? 0 | number:'1.0-2' }}</td>
           </tr>
           <tr>
-            <td>Remaining Packs</td>
-            <td>{{ totalRemainingPacks() }}</td>
+            <td data-label="Metric">Remaining Packs</td>
+            <td data-label="Value">{{ totalRemainingPacks() }}</td>
           </tr>
         </tbody>
       </table>

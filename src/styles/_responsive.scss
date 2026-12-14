@@ -263,3 +263,238 @@ video {
   margin-top: 0;
   min-height: 0;
 }
+
+/* ============================================================
+   TOUCH, TEXT AND LAYOUT REFINEMENTS
+   Layout only: no colour, border-colour or gradient changes.
+============================================================ */
+
+/* phones and tablets: 44px touch targets, 16px fields (stops iOS zoom) */
+@media (max-width: 1024px), (pointer: coarse) {
+  :root body :is(button, select, input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='file'])) {
+    min-height: 44px;
+  }
+
+  :root body button {
+    min-width: 44px;
+  }
+
+  :root body :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+    font-size: 16px;
+  }
+
+  :root body .store-content a[class*='btn'],
+  :root body .footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  :root body .header :is(.menu-toggle, .mobile-cart-btn, .mobile-profile-btn) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* page banners never slide under the fixed header */
+@media (max-width: 700px) {
+  :root body .store-content [class$='-page'] > .container > :first-child {
+    margin-top: 0;
+  }
+
+  :root body .store-content .cart-page.cart-page {
+    margin-top: 0;
+    padding-top: 92px;
+  }
+
+  :root body .store-content .wishlist-page.wishlist-page {
+    padding-top: 92px;
+  }
+
+  :root body .store-content .wishlist-page .container {
+    margin-top: 0;
+  }
+
+  /* long banner labels wrap instead of being cut off */
+  :root body .store-content .orders-header > div:first-child {
+    min-width: 0;
+
+    > * {
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+/* track order: keep the card below the header at every width */
+:root body .store-content .track-page.track-page {
+  padding-top: 96px;
+}
+
+/* home categories: more than one column once there is room */
+@media (max-width: 900px) {
+  :root body .store-content .category-grid {
+           grid-template-columns: 1fr;
+  }
+
+  :root body .store-content .category-grid .category-card {
+    padding: 14px 12px;
+  }
+
+  :root body .store-content .category-grid .category-image {
+    height: clamp(110px, 24vw, 190px);
+  }
+}
+
+/* large screens: scale the storefront up evenly so it does not look tiny */
+@media (min-width: 1920px) {
+  :root body :is(app-header, .store-content, app-footer) {
+    zoom: 1.2;
+  }
+}
+
+@media (min-width: 2400px) {
+  :root body :is(app-header, .store-content, app-footer) {
+    zoom: 1.4;
+  }
+}
+
+/* admin fixes */
+:root body .admin-content .orders-toolbar {
+  flex-wrap: wrap;
+
+  input {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+}
+
+:root body .admin-content .category-actions button {
+  min-width: max-content;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+:root body .admin-content .customer-name > span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (max-width: 700px) {
+  :root body .admin-content .orders-toolbar input {
+    flex: 0 0 auto;
+  }
+
+  :root body .admin-content :is(.enquiry-main, .enquiry-meta, .enquiry-meta > span) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  :root body .admin-content .customer-name-row h3 {
+    white-space: normal;
+  }
+
+  :root body .admin-content :is(.date-fields, .date-field) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  :root body .admin-content .date-fields > * {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 0;
+  }
+
+  /* daily sales chart: scroll sideways rather than overlap labels */
+  :root body .admin-content .chart-columns .chart-column {
+    min-width: 62px;
+  }
+}
+
+@media (min-width: 701px) {
+  :root body .admin-content .chart-columns .chart-column {
+    min-width: 62px;
+  }
+}
+
+/* controls that hold 44px buttons must grow with them */
+:root body .store-content .quantity-control {
+  width: auto;
+  height: auto;
+  min-width: max-content;
+  flex-shrink: 0;
+}
+
+:root body .admin-content :is(.collapse-btn, button[class*='collapse']) {
+  flex-shrink: 0;
+  width: auto;
+  min-width: max-content;
+}
+
+:root body .store-content .product-details-page button {
+  white-space: normal;
+}
+
+@media (max-width: 400px) {
+  :root body .store-content .product-details-page :has(> .back-to-products) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 700px) {
+  :root body .admin-content .date-fields > * {
+    min-height: 44px;
+  }
+
+  :root body .store-content .orders-header :is(.brand-label, h1, p) {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 700px) {
+  :root body .admin-content :is(.overview-section, .reports-section) {
+    box-sizing: border-box;
+    padding: 14px 12px;
+  }
+}
+
+/* remaining small targets on touch screens */
+@media (max-width: 1024px), (pointer: coarse) {
+  :root body .admin-content :is(.category-actions, .action-buttons, .quick-filters) button {
+    min-height: 44px !important; /* beats per-page fixed button heights */
+  }
+
+  :root body .header .navigation a,
+  :root body .store-content .category-card > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  :root body .store-content .category-card > a {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 700px) {
+  :root body .store-content .brand-label.brand-label {
+    font-size: 11px !important; /* per-page rules set 10px */
+  }
+}
+
+/* open menu scrolls on short (landscape) screens */
+@media (max-width: 900px) {
+  :root body .header .navigation.mobile-open {
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-wrap: nowrap;
+  }
+
+  :root body .header .navigation.mobile-open a {
+    flex-shrink: 0;
+  }
+}
