@@ -434,18 +434,20 @@
 
               </div>
             </div>
-           <div class="customer-detail-card full-width">
-                @if (getGoogleMapsUrl(order); as mapsUrl) {
-                <a class="customer-map-link" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">
-                  <span class="map-link-icon">↗</span>
-                  Navigate to Customer
-                </a>
-                } @else {
-                <span class="gps-unavailable">
-                  GPS location not available
-                </span>
-                }
+
+            <div class="customer-detail-card full-width">
+              @if (getGoogleMapsUrl(order); as mapsUrl) {
+              <a class="customer-map-link" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">
+                <span class="map-link-icon">↗</span>
+                Navigate to Customer
+              </a>
+              } @else {
+              <span class="gps-unavailable">
+                Customer address not available
+              </span>
+              }
             </div>
+
 
 
             <div class="customer-detail-card">

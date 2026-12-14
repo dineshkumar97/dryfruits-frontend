@@ -189,6 +189,8 @@ export interface PackagingBatch {
   costPerPack: number;
   totalPackagingCost: number;
   packagingDate: string;
+  packsProduced:string
+  product:string
 }
 
 export interface PackagingResponse {

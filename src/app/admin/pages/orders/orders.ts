@@ -353,31 +353,51 @@ export class Orders {
   // CUSTOMER GPS NAVIGATION
   // ===============================
 
-  getGoogleMapsUrl(order: Order): string | null {
-    console.log('dlldl')
-    const customer = order.customer as Order['customer'] & {
-      location?: {
-        latitude?: number;
-        longitude?: number;
-      };
-    };
+  // getGoogleMapsUrl(order: Order): string | null {
+  //   const customer = order.customer as Order['customer'] & {
+  //     location?: {
+  //       latitude?: number;
+  //       longitude?: number;
+  //     };
+  //   };
 
-    const latitude = Number(customer.location?.latitude);
-    const longitude = Number(customer.location?.longitude);
+  //   const latitude = Number(customer.location?.latitude);
+  //   const longitude = Number(customer.location?.longitude);
 
-    if (
-      !Number.isFinite(latitude) ||
-      !Number.isFinite(longitude) ||
-      latitude < -90 ||
-      latitude > 90 ||
-      longitude < -180 ||
-      longitude > 180
-    ) {
-      return null;
-    }
+  //   if (
+  //     !Number.isFinite(latitude) ||
+  //     !Number.isFinite(longitude) ||
+  //     latitude < -90 ||
+  //     latitude > 90 ||
+  //     longitude < -180 ||
+  //     longitude > 180
+  //   ) {
+  //     return null;
+  //   }
 
-    return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
+  //   return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
+  // }
+
+
+ 
+getGoogleMapsUrl(order: Order): string | null {
+  const customer = order.customer as Order['customer'];
+
+  const address = [
+    customer.address,
+    customer.city,
+    customer.pincode,
+    'Tamil Nadu',
+    'India'
+  ]
+    .filter(value => value && String(value).trim())
+    .join(', ');
+
+  if (!address.trim()) {
+    return null;
   }
 
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}
 
 }

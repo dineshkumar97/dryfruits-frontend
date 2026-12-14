@@ -933,7 +933,7 @@ select:focus-visible {
 }
 
 :root body .admin-content :is(.stats-card-content h3, .table-amount, .order-amount, .revenue-value, .product-revenue, .status-card-amount, .customer-total, .header-order-total strong, .billing-total-section strong, .invoice-grand-total, .multiple-row-total, .profit-result-card h2, .summary-card strong) {
-  color: var(--rs-ink);
+  // color: var(--rs-ink);
   font-variant-numeric: tabular-nums;
   transition: color 220ms ease, transform 220ms var(--rs-ease);
   animation: rs-price-update 520ms var(--rs-ease) backwards;

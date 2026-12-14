@@ -177,21 +177,23 @@ export class PackingManagement implements OnInit {
 
     this.packedInventory = [
       ...(response.packedInventory || [])
-    ].sort((a, b) => {
+    ]
+      .filter(item => Number(item.availablePacks) > 0)
+      .sort((a, b) => {
 
-      const weightCompare =
-        (weightOrder[a.weight] ?? 999) -
-        (weightOrder[b.weight] ?? 999);
+        const weightCompare =
+          (weightOrder[a.weight] ?? 999) -
+          (weightOrder[b.weight] ?? 999);
 
-      if (weightCompare !== 0) {
-        return weightCompare;
-      }
+        if (weightCompare !== 0) {
+          return weightCompare;
+        }
 
-      return (
-        new Date(b.createdAt ?? 0).getTime() -
-        new Date(a.createdAt ?? 0).getTime()
-      );
-    });
+        return (
+          new Date(b.createdAt ?? 0).getTime() -
+          new Date(a.createdAt ?? 0).getTime()
+        );
+      });
 
     // =====================================
     // RAW STOCK
@@ -620,8 +622,7 @@ export class PackingManagement implements OnInit {
   // FILTERED PACKING HISTORY
   // =========================================
 
-  get filteredHistory(): PackagingBatch[] {
-
+  get groupedHistory() {
     const weightOrder: Record<string, number> = {
       '50g': 1,
       '100g': 2,
@@ -631,20 +632,37 @@ export class PackingManagement implements OnInit {
       '1kg': 6
     };
 
-    return [...this.packagingHistory].sort((a, b) => {
+    const groups = new Map<string, any>();
 
+    for (const batch of this.packagingHistory) {
+      const key = `${batch.productName}_${batch.weight}`;
+
+      if (!groups.has(key)) {
+        groups.set(key, {
+          _id: key,
+          productName: batch.productName,
+          weight: batch.weight,
+          numberOfPacks: 0,
+          totalGramsUsed: 0,
+          batchCount: 0,
+          batches: []
+        });
+      }
+
+      const group = groups.get(key);
+
+      group.numberOfPacks += Number(batch.numberOfPacks || 0);
+      group.totalGramsUsed += Number(batch.totalGramsUsed || 0);
+      group.batchCount++;
+      group.batches.push(batch);
+    }
+
+    return [...groups.values()].sort((a, b) => {
       const weightCompare =
         (weightOrder[a.weight] ?? 999) -
         (weightOrder[b.weight] ?? 999);
 
-      if (weightCompare !== 0) {
-        return weightCompare;
-      }
-
-      return (
-        new Date(b.packagingDate).getTime() -
-        new Date(a.packagingDate).getTime()
-      );
+      return weightCompare || a.productName.localeCompare(b.productName);
     });
   }
 
@@ -714,6 +732,17 @@ export class PackingManagement implements OnInit {
     return value >= 1000
       ? `${(value / 1000).toFixed(2)} KG`
       : `${value.toFixed(0)} g`;
+  }
+
+    get availablePacks(): number {
+    return this.packedInventory.reduce(
+      (total, item) =>
+        total + Number(item.availablePacks || 0),
+      0
+    );
+  }
+    get totalPackedStock(): number {
+    return this.availablePacks ;
   }
 
   // =========================================
