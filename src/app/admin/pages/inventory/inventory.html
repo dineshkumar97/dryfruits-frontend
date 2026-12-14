@@ -1,3 +1,4 @@
+
 <div class="inventory-page">
 
   <!-- PAGE HEADER -->
@@ -73,32 +74,32 @@
 
   <!-- BULK PURCHASE -->
   <section class="inventory-section">
-
     <div class="section-header">
       <div>
         <h2>
           @if (editingPurchaseId()) {
-          Edit Bulk Purchase
+            Edit Bulk Purchase
           } @else {
-          Record Bulk Purchase
+            Record Bulk Purchase
           }
         </h2>
 
         <p>
           @if (editingPurchaseId()) {
-          Update the existing purchase details.
+            Update the existing purchase details.
           } @else {
-          Record a single product purchase or multiple products under one invoice.
+            Record a single product purchase or multiple products under one invoice.
           }
         </p>
       </div>
 
       <div class="section-actions">
         @if (editingPurchaseId()) {
-        <span class="edit-status">EDIT MODE</span>
+          <span class="edit-status">EDIT MODE</span>
         }
 
-        <button type="button" class="collapse-btn" (click)="toggleSection('bulkPurchase')"
+        <button type="button" class="collapse-btn"
+          (click)="toggleSection('bulkPurchase')"
           [attr.aria-expanded]="sectionsExpanded().bulkPurchase">
           {{ sectionsExpanded().bulkPurchase ? '− Collapse' : '+ Expand' }}
         </button>
@@ -107,374 +108,363 @@
 
     @if (sectionsExpanded().bulkPurchase) {
 
-    <!-- PURCHASE MODE -->
-    @if (!editingPurchaseId()) {
-    <div class="purchase-mode-switch">
-      <button type="button" [class.active]="purchaseMode() === 'single'" (click)="setPurchaseMode('single')">
-        <span class="mode-icon">📦</span>
-        <span>
-          <strong>Single Product</strong>
-          <small>Purchase one product</small>
-        </span>
-      </button>
+      @if (!editingPurchaseId()) {
+        <div class="purchase-mode-switch">
+          <button type="button"
+            [class.active]="purchaseMode() === 'single'"
+            (click)="setPurchaseMode('single')">
+            <span class="mode-icon">📦</span>
+            <span>
+              <strong>Single Product</strong>
+              <small>Purchase one product</small>
+            </span>
+          </button>
 
-      <button type="button" [class.active]="purchaseMode() === 'multiple'" (click)="setPurchaseMode('multiple')">
-        <span class="mode-icon">🧾</span>
-        <span>
-          <strong>Multiple Products</strong>
-          <small>One supplier invoice, multiple products</small>
-        </span>
-      </button>
-    </div>
-    }
-
-    <!-- SINGLE PRODUCT PURCHASE -->
-    @if (purchaseMode() === 'single' || editingPurchaseId()) {
-
-    <form [formGroup]="bulkPurchaseForm" (ngSubmit)="createBulkPurchase()" class="inventory-form">
-
-      <div class="form-grid">
-
-        <div class="form-group">
-          <label for="purchaseInvoiceNumber">Invoice Number</label>
-          <input id="purchaseInvoiceNumber" type="text" formControlName="invoiceNumber" maxlength="100"
-            placeholder="Enter invoice number (optional)">
+          <button type="button"
+            [class.active]="purchaseMode() === 'multiple'"
+            (click)="setPurchaseMode('multiple')">
+            <span class="mode-icon">🧾</span>
+            <span>
+              <strong>Multiple Products</strong>
+              <small>One supplier invoice, multiple products</small>
+            </span>
+          </button>
         </div>
-
-        <div class="form-group">
-          <label for="purchaseProduct">
-            Product <span class="required">*</span>
-          </label>
-
-          <select id="purchaseProduct" formControlName="productId" [disabled]="!!editingPurchaseId()">
-
-            <option value="">Select Product</option>
-
-            @for (product of rawPurchaseProducts(); track product.mongoId) {
-            <option [value]="product.mongoId">
-              {{ product.name }} ({{ product.category }})
-            </option>
-            }
-          </select>
-
-          @if (
-          bulkPurchaseForm.controls.productId.touched &&
-          bulkPurchaseForm.controls.productId.hasError('required')
-          ) {
-          <small class="form-error">Please select a product.</small>
-          }
-
-          @if (isLoading()) {
-          <small class="field-hint">Loading products...</small>
-          } @else if (rawPurchaseProducts().length === 0) {
-          <small class="form-error">
-            No products available. Please check product loading.
-          </small>
-          }
-        </div>
-
-        <div class="form-group">
-          <label for="supplierName">Supplier Name</label>
-          <input id="supplierName" type="text" formControlName="supplierName" maxlength="100"
-            placeholder="Enter supplier name (optional)">
-        </div>
-
-        <div class="form-group">
-          <label for="quantityKg">
-            Quantity (KG) <span class="required">*</span>
-          </label>
-          <input id="quantityKg" type="number" formControlName="quantityKg" min="0.001" step="0.001"
-            placeholder="Enter quantity in KG">
-
-          @if (
-          bulkPurchaseForm.controls.quantityKg.touched &&
-          bulkPurchaseForm.controls.quantityKg.invalid
-          ) {
-          <small class="form-error">
-            Enter a quantity greater than zero.
-          </small>
-          }
-        </div>
-
-        <div class="form-group">
-          <label for="totalPurchaseCost">
-            Total Purchase Cost (₹) <span class="required">*</span>
-          </label>
-          <input id="totalPurchaseCost" type="number" formControlName="totalPurchaseCost" min="0.01" step="0.01"
-            placeholder="Enter total purchase cost">
-
-          @if (
-          bulkPurchaseForm.controls.totalPurchaseCost.touched &&
-          bulkPurchaseForm.controls.totalPurchaseCost.invalid
-          ) {
-          <small class="form-error">
-            Enter a purchase cost greater than zero.
-          </small>
-          }
-        </div>
-
-        <div class="form-group">
-          <label for="purchaseDate">
-            Purchase Date <span class="required">*</span>
-          </label>
-          <input id="purchaseDate" type="date" formControlName="purchaseDate">
-
-          @if (
-          bulkPurchaseForm.controls.purchaseDate.touched &&
-          bulkPurchaseForm.controls.purchaseDate.invalid
-          ) {
-          <small class="form-error">
-            Please select a purchase date.
-          </small>
-          }
-        </div>
-
-        <div class="form-group full-width">
-          <label for="purchaseNotes">Notes</label>
-          <textarea id="purchaseNotes" formControlName="notes" rows="3" maxlength="500"
-            placeholder="Additional purchase details (optional)"></textarea>
-          <small class="field-hint">Maximum 500 characters.</small>
-        </div>
-      </div>
-
-      @if (purchaseQuantityKg() > 0 && purchaseTotalCost() > 0) {
-      <div class="purchase-calculation">
-        <div class="calculation-item">
-          <span>Purchase Quantity</span>
-          <strong>{{ purchaseQuantityKg() | number:'1.2-3' }} KG</strong>
-        </div>
-
-        <div class="calculation-item">
-          <span>Cost Per KG</span>
-          <strong>₹{{ estimatedPurchaseCostPerKg() | number:'1.2-2' }}</strong>
-        </div>
-
-        <div class="calculation-item">
-          <span>Total Purchase Cost</span>
-          <strong>₹{{ purchaseTotalCost() | number:'1.2-2' }}</strong>
-        </div>
-      </div>
       }
 
-      <div class="form-actions">
-        @if (editingPurchaseId()) {
-        <button type="submit" class="primary-btn" [disabled]="bulkPurchaseForm.invalid ||
-                  isPurchaseUpdating() ||
-                  isBulkPurchaseSaving()">
+      @if (purchaseMode() === 'single' || editingPurchaseId()) {
+        <form [formGroup]="bulkPurchaseForm"
+          (ngSubmit)="createBulkPurchase()"
+          class="inventory-form">
 
-          @if (isPurchaseUpdating()) {
-          Updating Purchase...
-          } @else {
-          ✓ Save Changes
-          }
-        </button>
-
-        <button type="button" class="secondary-btn" (click)="cancelPurchaseEdit()" [disabled]="isPurchaseUpdating()">
-          Cancel Edit
-        </button>
-        } @else {
-        <button type="submit" class="primary-btn" [disabled]="bulkPurchaseForm.invalid ||
-                  !selectedPurchaseProduct() ||
-                  isBulkPurchaseSaving()">
-
-          @if (isBulkPurchaseSaving()) {
-          Saving Purchase...
-          } @else {
-          + Record Single Purchase
-          }
-        </button>
-        }
-      </div>
-    </form>
-    }
-
-    <!-- MULTIPLE PRODUCTS PURCHASE -->
-    @if (purchaseMode() === 'multiple' && !editingPurchaseId()) {
-
-    <div class="multiple-purchase-container">
-
-      <div class="multiple-purchase-heading">
-        <div>
-          <h3>Supplier Invoice Details</h3>
-          <p>Add all products purchased in the same supplier invoice.</p>
-        </div>
-        <span class="invoice-badge">MULTI PRODUCT</span>
-      </div>
-
-      <div class="form-grid">
-
-        <div class="form-group">
-          <label for="multipleInvoiceNumber">
-            Invoice Number <span class="required">*</span>
-          </label>
-          <input id="multipleInvoiceNumber" type="text" [value]="multipleInvoiceNumber()"
-            (input)="multipleInvoiceNumber.set($any($event.target).value)" maxlength="100"
-            placeholder="Example: INV-2026-001">
-        </div>
-
-        <div class="form-group">
-          <label for="multipleSupplierName">
-            Supplier Name <span class="required">*</span>
-          </label>
-          <input id="multipleSupplierName" type="text" [value]="multipleSupplierName()"
-            (input)="multipleSupplierName.set($any($event.target).value)" maxlength="100"
-            placeholder="Enter supplier name">
-        </div>
-
-        <div class="form-group">
-          <label for="multiplePurchaseDate">
-            Purchase Date <span class="required">*</span>
-          </label>
-          <input id="multiplePurchaseDate" type="date" [value]="multiplePurchaseDate()"
-            (input)="multiplePurchaseDate.set($any($event.target).value)">
-        </div>
-
-        <div class="form-group">
-          <label for="multiplePurchaseNotes">Notes</label>
-          <input id="multiplePurchaseNotes" type="text" [value]="multiplePurchaseNotes()"
-            (input)="multiplePurchaseNotes.set($any($event.target).value)" maxlength="500"
-            placeholder="Optional purchase notes">
-        </div>
-      </div>
-
-      <div class="multiple-items-header">
-        <div>
-          <h3>Purchase Products</h3>
-          <p>Add each product from this invoice separately.</p>
-        </div>
-
-        <button type="button" class="add-item-btn" (click)="addMultiplePurchaseItem()">
-          + Add Product
-        </button>
-      </div>
-
-      <div class="multiple-product-list">
-
-        @for (item of multiplePurchaseItems(); track $index) {
-        <div class="multiple-product-row">
-
-          <div class="product-row-heading">
-            <strong>Product {{ $index + 1 }}</strong>
-
-            <button type="button" class="remove-item-btn" (click)="removeMultiplePurchaseItem($index)"
-              [disabled]="multiplePurchaseItems().length <= 2">
-              Remove
-            </button>
-          </div>
-
-          <div class="multiple-product-fields">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="purchaseInvoiceNumber">Invoice Number</label>
+              <input id="purchaseInvoiceNumber" type="text"
+                formControlName="invoiceNumber" maxlength="100"
+                placeholder="Enter invoice number (optional)">
+            </div>
 
             <div class="form-group">
-              <label [for]="'multipleProduct' + $index">
+              <label for="purchaseProduct">
                 Product <span class="required">*</span>
               </label>
 
-              <select [id]="'multipleProduct' + $index" [value]="item.productId" (change)="updateMultiplePurchaseItem(
-                        $index,
-                        'productId',
-                        $any($event.target).value
-                      )">
-
+              <select id="purchaseProduct"
+                formControlName="productId"
+                [disabled]="!!editingPurchaseId()">
                 <option value="">Select Product</option>
 
                 @for (product of rawPurchaseProducts(); track product.mongoId) {
-                <option [value]="product.mongoId">
-                  {{ product.name }} ({{ product.category }})
-                </option>
+                  <option [value]="product.mongoId">
+                    {{ product.name }} ({{ product.category }})
+                  </option>
                 }
               </select>
+
+              @if (bulkPurchaseForm.controls.productId.touched &&
+                bulkPurchaseForm.controls.productId.hasError('required')) {
+                <small class="form-error">Please select a product.</small>
+              }
+
+              @if (isLoading()) {
+                <small class="field-hint">Loading products...</small>
+              } @else if (rawPurchaseProducts().length === 0) {
+                <small class="form-error">
+                  No products available. Please check product loading.
+                </small>
+              }
             </div>
 
             <div class="form-group">
-              <label [for]="'multipleQuantity' + $index">
+              <label for="supplierName">Supplier Name</label>
+              <input id="supplierName" type="text"
+                formControlName="supplierName" maxlength="100"
+                placeholder="Enter supplier name (optional)">
+            </div>
+
+            <div class="form-group">
+              <label for="quantityKg">
                 Quantity (KG) <span class="required">*</span>
               </label>
+              <input id="quantityKg" type="number"
+                formControlName="quantityKg" min="0.001" step="0.001"
+                placeholder="Enter quantity in KG">
 
-              <input [id]="'multipleQuantity' + $index" type="number" min="0.001" step="0.001" [value]="item.quantityKg"
-                (input)="updateMultiplePurchaseItem(
-                        $index,
-                        'quantityKg',
-                        $any($event.target).value
-                      )" placeholder="Enter KG">
+              @if (bulkPurchaseForm.controls.quantityKg.touched &&
+                bulkPurchaseForm.controls.quantityKg.invalid) {
+                <small class="form-error">
+                  Enter a quantity greater than zero.
+                </small>
+              }
             </div>
 
             <div class="form-group">
-              <label [for]="'multipleCost' + $index">
-                Total Cost (₹) <span class="required">*</span>
+              <label for="totalPurchaseCost">
+                Total Purchase Cost (₹) <span class="required">*</span>
               </label>
+              <input id="totalPurchaseCost" type="number"
+                formControlName="totalPurchaseCost" min="0.01" step="0.01"
+                placeholder="Enter total purchase cost">
 
-              <input [id]="'multipleCost' + $index" type="number" min="0.01" step="0.01"
-                [value]="item.totalPurchaseCost" (input)="updateMultiplePurchaseItem(
-                        $index,
-                        'totalPurchaseCost',
-                        $any($event.target).value
+              @if (bulkPurchaseForm.controls.totalPurchaseCost.touched &&
+                bulkPurchaseForm.controls.totalPurchaseCost.invalid) {
+                <small class="form-error">
+                  Enter a purchase cost greater than zero.
+                </small>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="purchaseDate">
+                Purchase Date <span class="required">*</span>
+              </label>
+              <input id="purchaseDate" type="date"
+                formControlName="purchaseDate">
+
+              @if (bulkPurchaseForm.controls.purchaseDate.touched &&
+                bulkPurchaseForm.controls.purchaseDate.invalid) {
+                <small class="form-error">
+                  Please select a purchase date.
+                </small>
+              }
+            </div>
+
+            <div class="form-group full-width">
+              <label for="purchaseNotes">Notes</label>
+              <textarea id="purchaseNotes"
+                formControlName="notes" rows="3" maxlength="500"
+                placeholder="Additional purchase details (optional)"></textarea>
+              <small class="field-hint">Maximum 500 characters.</small>
+            </div>
+          </div>
+
+          @if (purchaseQuantityKg() > 0 && purchaseTotalCost() > 0) {
+            <div class="purchase-calculation">
+              <div class="calculation-item">
+                <span>Purchase Quantity</span>
+                <strong>{{ purchaseQuantityKg() | number:'1.2-3' }} KG</strong>
+              </div>
+
+              <div class="calculation-item">
+                <span>Cost Per KG</span>
+                <strong>₹{{ estimatedPurchaseCostPerKg() | number:'1.2-2' }}</strong>
+              </div>
+
+              <div class="calculation-item">
+                <span>Total Purchase Cost</span>
+                <strong>₹{{ purchaseTotalCost() | number:'1.2-2' }}</strong>
+              </div>
+            </div>
+          }
+
+          <div class="form-actions">
+            @if (editingPurchaseId()) {
+              <button type="submit" class="primary-btn"
+                [disabled]="bulkPurchaseForm.invalid ||
+                  isPurchaseUpdating() || isBulkPurchaseSaving()">
+                @if (isPurchaseUpdating()) {
+                  Updating Purchase...
+                } @else {
+                  ✓ Save Changes
+                }
+              </button>
+
+              <button type="button" class="secondary-btn"
+                (click)="cancelPurchaseEdit()"
+                [disabled]="isPurchaseUpdating()">
+                Cancel Edit
+              </button>
+            } @else {
+              <button type="submit" class="primary-btn"
+                [disabled]="bulkPurchaseForm.invalid ||
+                  !selectedPurchaseProduct() || isBulkPurchaseSaving()">
+                @if (isBulkPurchaseSaving()) {
+                  Saving Purchase...
+                } @else {
+                  + Record Single Purchase
+                }
+              </button>
+            }
+          </div>
+        </form>
+      }
+
+      @if (purchaseMode() === 'multiple' && !editingPurchaseId()) {
+        <div class="multiple-purchase-container">
+          <div class="multiple-purchase-heading">
+            <div>
+              <h3>Supplier Invoice Details</h3>
+              <p>Add all products purchased in the same supplier invoice.</p>
+            </div>
+            <span class="invoice-badge">MULTI PRODUCT</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="multipleInvoiceNumber">
+                Invoice Number <span class="required">*</span>
+              </label>
+              <input id="multipleInvoiceNumber" type="text"
+                [value]="multipleInvoiceNumber()"
+                (input)="multipleInvoiceNumber.set($any($event.target).value)"
+                maxlength="100" placeholder="Example: INV-2026-001">
+            </div>
+
+            <div class="form-group">
+              <label for="multipleSupplierName">
+                Supplier Name <span class="required">*</span>
+              </label>
+              <input id="multipleSupplierName" type="text"
+                [value]="multipleSupplierName()"
+                (input)="multipleSupplierName.set($any($event.target).value)"
+                maxlength="100" placeholder="Enter supplier name">
+            </div>
+
+            <div class="form-group">
+              <label for="multiplePurchaseDate">
+                Purchase Date <span class="required">*</span>
+              </label>
+              <input id="multiplePurchaseDate" type="date"
+                [value]="multiplePurchaseDate()"
+                (input)="multiplePurchaseDate.set($any($event.target).value)">
+            </div>
+
+            <div class="form-group">
+              <label for="multiplePurchaseNotes">Notes</label>
+              <input id="multiplePurchaseNotes" type="text"
+                [value]="multiplePurchaseNotes()"
+                (input)="multiplePurchaseNotes.set($any($event.target).value)"
+                maxlength="500" placeholder="Optional purchase notes">
+            </div>
+          </div>
+
+          <div class="multiple-items-header">
+            <div>
+              <h3>Purchase Products</h3>
+              <p>Add each product from this invoice separately.</p>
+            </div>
+
+            <button type="button" class="add-item-btn"
+              (click)="addMultiplePurchaseItem()">
+              + Add Product
+            </button>
+          </div>
+
+          <div class="multiple-product-list">
+            @for (item of multiplePurchaseItems(); track $index) {
+              <div class="multiple-product-row">
+                <div class="product-row-heading">
+                  <strong>Product {{ $index + 1 }}</strong>
+
+                  <button type="button" class="remove-item-btn"
+                    (click)="removeMultiplePurchaseItem($index)"
+                    [disabled]="multiplePurchaseItems().length <= 2">
+                    Remove
+                  </button>
+                </div>
+
+                <div class="multiple-product-fields">
+                  <div class="form-group">
+                    <label [for]="'multipleProduct' + $index">
+                      Product <span class="required">*</span>
+                    </label>
+
+                    <select [id]="'multipleProduct' + $index"
+                      [value]="item.productId"
+                      (change)="updateMultiplePurchaseItem(
+                        $index, 'productId', $any($event.target).value
+                      )">
+                      <option value="">Select Product</option>
+
+                      @for (product of rawPurchaseProducts(); track product.mongoId) {
+                        <option [value]="product.mongoId">
+                          {{ product.name }} ({{ product.category }})
+                        </option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label [for]="'multipleQuantity' + $index">
+                      Quantity (KG) <span class="required">*</span>
+                    </label>
+                    <input [id]="'multipleQuantity' + $index"
+                      type="number" min="0.001" step="0.001"
+                      [value]="item.quantityKg"
+                      (input)="updateMultiplePurchaseItem(
+                        $index, 'quantityKg', $any($event.target).value
+                      )" placeholder="Enter KG">
+                  </div>
+
+                  <div class="form-group">
+                    <label [for]="'multipleCost' + $index">
+                      Total Cost (₹) <span class="required">*</span>
+                    </label>
+                    <input [id]="'multipleCost' + $index"
+                      type="number" min="0.01" step="0.01"
+                      [value]="item.totalPurchaseCost"
+                      (input)="updateMultiplePurchaseItem(
+                        $index, 'totalPurchaseCost', $any($event.target).value
                       )" placeholder="Enter total cost">
+                  </div>
+
+                  <div class="multiple-row-total">
+                    <span>Cost Per KG</span>
+                    <strong>
+                      ₹{{
+                        (item.quantityKg > 0
+                          ? item.totalPurchaseCost / item.quantityKg
+                          : 0) | number:'1.2-2'
+                      }}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="multiple-invoice-summary">
+            <div class="invoice-summary-item">
+              <span>Total Products</span>
+              <strong>{{ multipleTotalProducts() }}</strong>
             </div>
 
-            <div class="multiple-row-total">
-              <span>Cost Per KG</span>
-              <strong>
-                ₹{{
-                (item.quantityKg > 0
-                ? (item.totalPurchaseCost) / item.quantityKg
-                : 0) | number:'1.2-2'
-                }}
-              </strong>
+            <div class="invoice-summary-item">
+              <span>Total Quantity</span>
+              <strong>{{ multipleTotalQuantityKg() | number:'1.2-3' }} KG</strong>
             </div>
 
+            <div class="invoice-summary-item invoice-grand-total">
+              <span>Invoice Total</span>
+              <strong>₹{{ multipleTotalPurchaseCost() | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="primary-btn"
+              (click)="createMultipleBulkPurchase()"
+              [disabled]="!multiplePurchaseValid() || multiplePurchaseSaving()">
+              @if (multiplePurchaseSaving()) {
+                Saving Invoice...
+              } @else {
+                ✓ Save Multiple Products Purchase
+              }
+            </button>
+
+            <button type="button" class="secondary-btn"
+              (click)="resetMultiplePurchaseForm()"
+              [disabled]="multiplePurchaseSaving()">
+              Clear Form
+            </button>
           </div>
         </div>
-        }
-
-      </div>
-
-      <!-- INVOICE TOTALS -->
-      <div class="multiple-invoice-summary">
-
-        <div class="invoice-summary-item">
-          <span>Total Products</span>
-          <strong>{{ multipleTotalProducts() }}</strong>
-        </div>
-
-        <div class="invoice-summary-item">
-          <span>Total Quantity</span>
-          <strong>{{ multipleTotalQuantityKg() | number:'1.2-3' }} KG</strong>
-        </div>
-
-        <div class="invoice-summary-item invoice-grand-total">
-          <span>Invoice Total</span>
-          <strong>₹{{ multipleTotalPurchaseCost() | number:'1.2-2' }}</strong>
-        </div>
-
-      </div>
-
-      <div class="form-actions">
-        <button type="button" class="primary-btn" (click)="createMultipleBulkPurchase()"
-          [disabled]="!multiplePurchaseValid() || multiplePurchaseSaving()">
-
-          @if (multiplePurchaseSaving()) {
-          Saving Invoice...
-          } @else {
-          ✓ Save Multiple Products Purchase
-          }
-        </button>
-
-        <button type="button" class="secondary-btn" (click)="resetMultiplePurchaseForm()"
-          [disabled]="multiplePurchaseSaving()">
-          Clear Form
-        </button>
-      </div>
-
-    </div>
+      }
     }
-
-    }
-
   </section>
 
   <!-- RAW MATERIAL STOCK -->
   <section class="inventory-section">
-
     <div class="section-header">
       <div>
         <h2>Raw Material Stock</h2>
@@ -482,11 +472,13 @@
       </div>
 
       <div class="section-actions">
-        <button type="button" class="refresh-btn" (click)="loadBulkStock()" [disabled]="isBulkStockLoading()">
+        <button type="button" class="refresh-btn"
+          (click)="loadBulkStock()" [disabled]="isBulkStockLoading()">
           ↻ Refresh
         </button>
 
-        <button type="button" class="collapse-btn" (click)="toggleSection('rawStock')"
+        <button type="button" class="collapse-btn"
+          (click)="toggleSection('rawStock')"
           [attr.aria-expanded]="sectionsExpanded().rawStock">
           {{ sectionsExpanded().rawStock ? '− Collapse' : '+ Expand' }}
         </button>
@@ -494,47 +486,43 @@
     </div>
 
     @if (sectionsExpanded().rawStock) {
-    @if (isBulkStockLoading()) {
-    <div class="empty-state">Loading raw material stock...</div>
-    } @else if (bulkStocks().length === 0) {
-    <div class="empty-state">
-      <div class="empty-icon">📦</div>
-      <h3>No Raw Stock Available</h3>
-      <p>Record your first bulk purchase to add raw material stock.</p>
-    </div>
-    } @else {
-    <div class="table-wrapper">
-      <table class="rs-cards inventory-table">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Category</th>
-            <th>Available Stock (KG)</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          @for (stock of bulkStocks(); track stock._id) {
-          <tr>
-            <td data-label="Product"><strong>{{ stock.productName }}</strong></td>
-            <td data-label="Category">{{ stock.category }}</td>
-            <td data-label="Available Stock (KG)">
-              <strong>
-                {{ stock.availableGrams / 1000 | number:'1.2-3' }} KG
-              </strong>
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    }
+      @if (isBulkStockLoading()) {
+        <div class="empty-state">Loading raw material stock...</div>
+      } @else if (bulkStocks().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">📦</div>
+          <h3>No Raw Stock Available</h3>
+          <p>Record your first bulk purchase to add raw material stock.</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table class="rs-cards inventory-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Available Stock (KG)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (stock of bulkStocks(); track stock._id) {
+                <tr>
+                  <td data-label="Product"><strong>{{ stock.productName }}</strong></td>
+                  <td data-label="Category">{{ stock.category }}</td>
+                  <td data-label="Available Stock (KG)">
+                    <strong>{{ stock.availableGrams / 1000 | number:'1.2-3' }} KG</strong>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     }
   </section>
 
   <!-- BULK PURCHASE HISTORY -->
   <section class="inventory-section">
-
     <div class="section-header">
       <div>
         <h2>Bulk Purchase History</h2>
@@ -542,11 +530,14 @@
       </div>
 
       <div class="section-actions">
-        <button type="button" class="refresh-btn" (click)="loadBulkPurchases()" [disabled]="isPurchaseHistoryLoading()">
+        <button type="button" class="refresh-btn"
+          (click)="loadBulkPurchases()"
+          [disabled]="isPurchaseHistoryLoading()">
           ↻ Refresh
         </button>
 
-        <button type="button" class="collapse-btn" (click)="toggleSection('purchaseHistory')"
+        <button type="button" class="collapse-btn"
+          (click)="toggleSection('purchaseHistory')"
           [attr.aria-expanded]="sectionsExpanded().purchaseHistory">
           {{ sectionsExpanded().purchaseHistory ? '− Collapse' : '+ Expand' }}
         </button>
@@ -554,602 +545,577 @@
     </div>
 
     @if (sectionsExpanded().purchaseHistory) {
-
-    <div class="purchase-summary-grid">
-      <div class="summary-card">
-        <div class="summary-icon">🧾</div>
-        <div>
-          <span>Total Purchases</span>
-          <h2>{{ purchaseSummary().totalPurchases }}</h2>
-        </div>
-      </div>
-
-      <div class="summary-card">
-        <div class="summary-icon">📦</div>
-        <div>
-          <span>Total Quantity Purchased</span>
-          <h2>{{ purchaseSummary().totalQuantityKg }} KG</h2>
-        </div>
-      </div>
-
-      <div class="summary-card">
-        <div class="summary-icon">💰</div>
-        <div>
-          <span>Total Purchase Investment</span>
-          <h2>₹{{ purchaseSummary().totalPurchaseCost | number:'1.2-2' }}</h2>
-        </div>
-      </div>
-    </div>
-
-    @if (isPurchaseHistoryLoading()) {
-    <div class="empty-state">Loading purchase history...</div>
-    } @else if (bulkPurchases().length === 0) {
-    <div class="empty-state">
-      <div class="empty-icon">🧾</div>
-      <h3>No Purchase History</h3>
-      <p>Your bulk purchases will appear here.</p>
-    </div>
-    } @else {
-    <div class="table-wrapper">
-      <table class="rs-cards inventory-table">
-        <thead>
-          <tr>
-            <th>Purchase Number</th>
-            <th>Invoice Number</th>
-            <th>Product</th>
-            <th>Supplier</th>
-            <th>Qty (KG)</th>
-            <th>Per (KG)</th>
-            <th>Total Cost</th>
-            <th>Stock (KG)</th>
-            <th>Purchase Date</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          @for (purchase of bulkPurchases(); track purchase._id) {
-          <tr [class.editing-row]="editingPurchaseId() === purchase._id">
-
-            <td data-label="Purchase Number"><strong>{{ purchase.purchaseNumber }}</strong></td>
-            <td data-label="Invoice Number">{{ purchase.invoiceNumber || '—' }}</td>
-
-            <td data-label="Product"><strong>{{ purchase.productName }}</strong></td>
-
-            <td data-label="Supplier">{{ purchase.supplierName || '—' }}</td>
-
-            <td data-label="Qty (KG)"><strong>{{ purchase.quantityKg }} KG</strong></td>
-
-            <td data-label="Per (KG)">
-              <strong>₹{{ purchase.costPerKg | number:'1.2-2' }}</strong>
-            </td>
-
-            <td data-label="Total Cost">
-              <strong>
-                ₹{{ purchase.totalPurchaseCost | number:'1.2-2' }}
-              </strong>
-            </td>
-
-            <td data-label="Stock (KG)">
-              <strong>
-                {{ purchase.availableGrams / 1000 | number:'1.2-3' }} KG
-              </strong>
-            </td>
-
-            <td data-label="Purchase Date">{{ purchase.purchaseDate | date:'dd MMM yyyy' }}</td>
-
-            <td data-label="Actions">
-              <div class="table-actions">
-                <button type="button" class="edit-btn" (click)="editBulkPurchase(purchase)" [disabled]="isPurchaseUpdating() ||
-                          isBulkPurchaseSaving() ||
-                          !!deletingPurchaseId() ||
-                          purchase.availableGrams === 0">
-                  Edit
-                </button>
-
-                <button type="button" class="delete-btn" (click)="deleteBulkPurchase(purchase)" [disabled]="deletingPurchaseId() === purchase._id ||
-                          isPurchaseUpdating() ||
-                          isBulkPurchaseSaving() ||
-                          purchase.availableGrams === 0">
-
-                  @if (deletingPurchaseId() === purchase._id) {
-                  Deleting...
-                  } @else {
-                  Delete
-                  }
-                </button>
-              </div>
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    }
-    }
-  </section>
-
-  <!-- PACKED STOCK VERIFICATION -->
-<section class="inventory-section">
-
-  <div class="section-header">
-    <div>
-      <h2>📋 Packed Stock Verification</h2>
-      <p>
-        Compare packaging batch records with current available inventory.
-      </p>
-    </div>
-
-    <div class="section-actions">
-
-      <button
-        type="button"
-        class="refresh-btn"
-        (click)="loadPackagingHistory()"
-        [disabled]="isPackagingHistoryLoading()">
-        ↻ Verify Again
-      </button>
-
-      <button
-        type="button"
-        class="collapse-btn"
-        (click)="toggleSection('packedVerification')"
-        [attr.aria-expanded]="sectionsExpanded().packedVerification">
-
-        {{
-          sectionsExpanded().packedVerification
-            ? '− Collapse'
-            : '+ Expand'
-        }}
-
-      </button>
-
-    </div>
-  </div>
-
-  @if (sectionsExpanded().packedVerification) {
-
-    @if (isPackagingHistoryLoading() || isInventoryLoading()) {
-
-      <div class="empty-state">
-        Loading packed stock verification...
-      </div>
-
-    } @else if (packedStockVerification().length === 0) {
-
-      <div class="empty-state">
-        <div class="empty-icon">📦</div>
-        <h3>No Packed Stock Records</h3>
-        <p>
-          Packaging history and inventory records will appear here.
-        </p>
-      </div>
-
-    } @else {
-
-      <!-- VERIFICATION SUMMARY -->
       <div class="purchase-summary-grid">
+        <div class="summary-card">
+          <div class="summary-icon">🧾</div>
+          <div>
+            <span>Total Purchases</span>
+            <h2>{{ purchaseSummary().totalPurchases }}</h2>
+          </div>
+        </div>
 
         <div class="summary-card">
           <div class="summary-icon">📦</div>
           <div>
-            <span>Total Products</span>
-            <h2>
-              {{ packedVerificationSummary().totalProducts }}
-            </h2>
+            <span>Total Quantity Purchased</span>
+            <h2>{{ purchaseSummary().totalQuantityKg }} KG</h2>
           </div>
         </div>
 
         <div class="summary-card">
-          <div class="summary-icon">🛍️</div>
+          <div class="summary-icon">💰</div>
           <div>
-            <span>Batch Remaining Packs</span>
-            <h2>
-              {{ packedVerificationSummary().totalRemainingPacks }}
-            </h2>
+            <span>Total Purchase Investment</span>
+            <h2>₹{{ purchaseSummary().totalPurchaseCost | number:'1.2-2' }}</h2>
           </div>
         </div>
-
-        <div class="summary-card">
-          <div class="summary-icon">⚖️</div>
-          <div>
-            <span>Available Weight</span>
-            <h2>
-              {{
-                packedVerificationSummary().totalAvailableGrams / 1000
-                  | number:'1.2-3'
-              }} KG
-            </h2>
-          </div>
-        </div>
-
-        <div class="summary-card">
-          <div class="summary-icon">✅</div>
-          <div>
-            <span>Matched Products</span>
-            <h2>
-              {{ packedVerificationSummary().matchedProducts }}
-            </h2>
-          </div>
-        </div>
-
       </div>
 
-      <!-- VERIFICATION TABLE -->
-      <div class="table-wrapper">
-
-        <table class="rs-cards inventory-table packed-verification-table">
-
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Category</th>
-              <!-- <th>Originally Packed</th> -->
-              <!-- <th>Batch Remaining</th> -->
-              <th>Inventory Packs</th>
-              <th>Available Weight</th>
-              <th>Pack Difference</th>
-              <th>Weight Difference</th>
-              <th>Verification</th>
-            </tr>
-          </thead>
-
-          <tbody>
-
-            @for (
-              item of packedStockVerification();
-              track item.productName + item.category
-            ) {
-
+      @if (isPurchaseHistoryLoading()) {
+        <div class="empty-state">Loading purchase history...</div>
+      } @else if (bulkPurchases().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">🧾</div>
+          <h3>No Purchase History</h3>
+          <p>Your bulk purchases will appear here.</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table class="rs-cards inventory-table">
+            <thead>
               <tr>
-
-                <td data-label="Product">
-                  <strong>{{ item.productName }}</strong>
-                  <span class="sub-text">
-                    {{ item.batchCount }} packaging batches
-                  </span>
-                </td>
-
-                <td data-label="Category">{{ item.category }}</td>
-
-                <!-- <td data-label="Originally Packed">
-                  <strong>
-                    {{ item.totalPackedPacks }}
-                  </strong>
-                </td>
-
-                <td data-label="Batch Remaining">
-                  <strong>
-                    {{ item.batchRemainingPacks }}
-                  </strong>
-                </td> -->
-
-                <td data-label="Inventory Packs">
-                  <strong>
-                    {{ item.inventoryAvailablePacks }}
-                  </strong>
-                </td>
-
-                <td data-label="Available Weight">
-                  <strong>
-                    {{
-                      item.inventoryAvailableGrams / 1000
-                        | number:'1.2-3'
-                    }} KG
-                  </strong>
-                </td>
-
-                <td data-label="Pack Difference">
-                  <strong
-                    [class.verification-positive]="item.packDifference === 0"
-                    [class.verification-negative]="item.packDifference !== 0">
-
-                    {{ item.packDifference > 0 ? '+' : '' }}
-                    {{ item.packDifference }}
-
-                  </strong>
-                </td>
-
-                <td data-label="Weight Difference">
-                  <strong
-                    [class.verification-positive]="Math.abs(item.gramDifference) < 0.01"
-                    [class.verification-negative]="Math.abs(item.gramDifference) >= 0.01">
-
-                    {{
-                      item.gramDifference / 1000
-                        | number:'1.2-3'
-                    }} KG
-
-                  </strong>
-                </td>
-
-                <td data-label="Verification">
-
-                  @if (item.isMatched) {
-
-                    <span class="stock-status verification-matched">
-                      ✓ Matched
-                    </span>
-
-                  } @else {
-
-                    <span class="stock-status verification-mismatch">
-                      ⚠ Mismatch
-                    </span>
-
-                  }
-
-                </td>
-
+                <th>Purchase Number</th>
+                <th>Invoice Number</th>
+                <th>Product</th>
+                <th>Supplier</th>
+                <th>Qty (KG)</th>
+                <th>Per (KG)</th>
+                <th>Total Cost</th>
+                <th>Stock (KG)</th>
+                <th>Purchase Date</th>
+                <th>Actions</th>
               </tr>
+            </thead>
+            <tbody>
+              @for (purchase of bulkPurchases(); track purchase._id) {
+                <tr [class.editing-row]="editingPurchaseId() === purchase._id">
+                  <td data-label="Purchase Number"><strong>{{ purchase.purchaseNumber }}</strong></td>
+                  <td data-label="Invoice Number">{{ purchase.invoiceNumber || '—' }}</td>
+                  <td data-label="Product"><strong>{{ purchase.productName }}</strong></td>
+                  <td data-label="Supplier">{{ purchase.supplierName || '—' }}</td>
+                  <td data-label="Qty (KG)"><strong>{{ purchase.quantityKg }} KG</strong></td>
+                  <td data-label="Per (KG)">
+                    <strong>₹{{ purchase.costPerKg | number:'1.2-2' }}</strong>
+                  </td>
+                  <td data-label="Total Cost">
+                    <strong>₹{{ purchase.totalPurchaseCost | number:'1.2-2' }}</strong>
+                  </td>
+                  <td data-label="Stock (KG)">
+                    <strong>{{ purchase.availableGrams / 1000 | number:'1.2-3' }} KG</strong>
+                  </td>
+                  <td data-label="Purchase Date">{{ purchase.purchaseDate | date:'dd MMM yyyy' }}</td>
+                  <td data-label="Actions">
+                    <div class="table-actions">
+                      <button type="button" class="edit-btn"
+                        (click)="editBulkPurchase(purchase)"
+                        [disabled]="isPurchaseUpdating() ||
+                          isBulkPurchaseSaving() ||
+                          !!deletingPurchaseId() ||
+                          purchase.availableGrams === 0">
+                        Edit
+                      </button>
 
-            }
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-      <div class="verification-note">
-        <strong>How verification works:</strong>
-        Packaging history remaining packs and current inventory packs
-        are compared independently. Weight is compared in grams.
-        A difference may indicate sales, stock adjustments, or an
-        inconsistency that needs investigation.
-      </div>
-
+                      <button type="button" class="delete-btn"
+                        (click)="deleteBulkPurchase(purchase)"
+                        [disabled]="deletingPurchaseId() === purchase._id ||
+                          isPurchaseUpdating() ||
+                          isBulkPurchaseSaving() ||
+                          purchase.availableGrams === 0">
+                        @if (deletingPurchaseId() === purchase._id) {
+                          Deleting...
+                        } @else {
+                          Delete
+                        }
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     }
+  </section>
 
-  }
+  <!-- PACKED STOCK VERIFICATION -->
+  <section class="inventory-section">
+    <div class="section-header">
+      <div>
+        <h2>📋 Packed Stock Verification</h2>
+        <p>Compare packaging batch records with current available inventory.</p>
+      </div>
 
-</section>
+      <div class="section-actions">
+        <button type="button" class="refresh-btn"
+          (click)="loadPackagingHistory()"
+          [disabled]="isPackagingHistoryLoading()">
+          ↻ Verify Again
+        </button>
+
+        <button type="button" class="collapse-btn"
+          (click)="toggleSection('packedVerification')"
+          [attr.aria-expanded]="sectionsExpanded().packedVerification">
+          {{ sectionsExpanded().packedVerification ? '− Collapse' : '+ Expand' }}
+        </button>
+      </div>
+    </div>
+
+    @if (sectionsExpanded().packedVerification) {
+      @if (isPackagingHistoryLoading() || isInventoryLoading()) {
+        <div class="empty-state">Loading packed stock verification...</div>
+      } @else if (packedStockVerification().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">📦</div>
+          <h3>No Packed Stock Records</h3>
+          <p>Packaging history and inventory records will appear here.</p>
+        </div>
+      } @else {
+        <div class="purchase-summary-grid">
+          <div class="summary-card">
+            <div class="summary-icon">📦</div>
+            <div>
+              <span>Total Products</span>
+              <h2>{{ packedVerificationSummary().totalProducts }}</h2>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-icon">🛍️</div>
+            <div>
+              <span>Batch Remaining Packs</span>
+              <h2>{{ packedVerificationSummary().totalRemainingPacks }}</h2>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-icon">⚖️</div>
+            <div>
+              <span>Available Weight</span>
+              <h2>
+                {{ packedVerificationSummary().totalAvailableGrams / 1000 | number:'1.2-3' }} KG
+              </h2>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-icon">✅</div>
+            <div>
+              <span>Matched Products</span>
+              <h2>{{ packedVerificationSummary().matchedProducts }}</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="rs-cards inventory-table packed-verification-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Inventory Packs</th>
+                <th>Available Weight</th>
+                <th>Pack Difference</th>
+                <th>Weight Difference</th>
+                <th>Verification</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of packedStockVerification(); track item.productName + item.category) {
+                <tr>
+                  <td data-label="Product">
+                    <strong>{{ item.productName }}</strong>
+                    <span class="sub-text">{{ item.batchCount }} packaging batches</span>
+                  </td>
+                  <td data-label="Category">{{ item.category }}</td>
+                  <td data-label="Inventory Packs"><strong>{{ item.inventoryAvailablePacks }}</strong></td>
+                  <td data-label="Available Weight">
+                    <strong>{{ item.inventoryAvailableGrams / 1000 | number:'1.2-3' }} KG</strong>
+                  </td>
+                  <td data-label="Pack Difference">
+                    <strong
+                      [class.verification-positive]="item.packDifference === 0"
+                      [class.verification-negative]="item.packDifference !== 0">
+                      {{ item.packDifference > 0 ? '+' : '' }}{{ item.packDifference }}
+                    </strong>
+                  </td>
+                  <td data-label="Weight Difference">
+                    <strong
+                      [class.verification-positive]="Math.abs(item.gramDifference) < 0.01"
+                      [class.verification-negative]="Math.abs(item.gramDifference) >= 0.01">
+                      {{ item.gramDifference / 1000 | number:'1.2-3' }} KG
+                    </strong>
+                  </td>
+                  <td data-label="Verification">
+                    @if (item.isMatched) {
+                      <span class="stock-status verification-matched">✓ Matched</span>
+                    } @else {
+                      <span class="stock-status verification-mismatch">⚠ Mismatch</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="verification-note">
+          <strong>How verification works:</strong>
+          Packaging history remaining packs and current inventory packs
+          are compared independently. Weight is compared in grams.
+          A difference may indicate sales, stock adjustments, or an
+          inconsistency that needs investigation.
+        </div>
+      }
+    }
+  </section>
 
   <!-- PRODUCT PACKAGING -->
   <section class="inventory-section" id="product-packaging-section">
-
     <div class="section-header">
       <div>
         <h2>Product Packaging</h2>
         <p>Convert raw materials into saleable product packs.</p>
       </div>
 
-      <button type="button" class="collapse-btn" (click)="toggleSection('packaging')"
+      <button type="button" class="collapse-btn"
+        (click)="toggleSection('packaging')"
         [attr.aria-expanded]="sectionsExpanded().packaging">
         {{ sectionsExpanded().packaging ? '− Collapse' : '+ Expand' }}
       </button>
     </div>
 
     @if (sectionsExpanded().packaging) {
-    <form [formGroup]="packagingForm" (ngSubmit)="createPackaging()" class="inventory-form">
+      <form [formGroup]="packagingForm"
+        (ngSubmit)="createPackaging()"
+        class="inventory-form">
 
-      <div class="form-grid">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="packagingProduct">
+              Product <span class="required">*</span>
+            </label>
 
-        <div class="form-group">
-          <label for="packagingProduct">
-            Product <span class="required">*</span>
-          </label>
+            <select id="packagingProduct" formControlName="productId">
+              <option value="">Select Product</option>
+              @for (product of productPackings; track product.mongoId) {
+                <option [value]="product.mongoId">
+                  {{ product.name }} - {{ product.weight }}
+                </option>
+              }
+            </select>
 
-          <select id="packagingProduct" formControlName="productId">
-            <option value="">Select Product</option>
-
-            @for (product of productPackings; track product.mongoId) {
-            <option [value]="product.mongoId">
-              {{ product.name }} - {{ product.weight }}
-            </option>
+            @if (packagingForm.controls.productId.touched &&
+              packagingForm.controls.productId.invalid) {
+              <small class="form-error">Please select a product.</small>
             }
-          </select>
-
-          @if (
-          packagingForm.controls.productId.touched &&
-          packagingForm.controls.productId.invalid
-          ) {
-          <small class="form-error">Please select a product.</small>
-          }
-        </div>
-
-        <div class="form-group">
-          <label for="numberOfPacks">
-            Number of Packs <span class="required">*</span>
-          </label>
-
-          <input id="numberOfPacks" type="number" formControlName="numberOfPacks" min="1" step="1"
-            placeholder="Enter number of packs">
-
-          @if (
-          packagingForm.controls.numberOfPacks.touched &&
-          packagingForm.controls.numberOfPacks.invalid
-          ) {
-          <small class="form-error">
-            Enter a valid whole number of packs.
-          </small>
-          }
-        </div>
-      </div>
-
-      @if (selectedPackagingProduct()) {
-      <div class="packaging-details">
-        <h3>Packaging Details</h3>
-
-        <div class="packaging-info-grid">
-
-          <div class="calculation-item">
-            <span>Selected Product</span>
-            <strong>{{ selectedPackagingProduct()?.name }}</strong>
           </div>
 
-          <div class="calculation-item">
-            <span>Weight Per Pack</span>
-            <strong>{{ selectedPackagingProduct()?.weight }}</strong>
-          </div>
+          <div class="form-group">
+            <label for="numberOfPacks">
+              Number of Packs <span class="required">*</span>
+            </label>
 
-          <div class="calculation-item">
-            <span>Available Raw Stock</span>
-            <strong>
-              {{ availableBulkGrams() / 1000 | number:'1.2-3' }} KG
-            </strong>
-          </div>
+            <input id="numberOfPacks" type="number"
+              formControlName="numberOfPacks" min="1" step="1"
+              placeholder="Enter number of packs">
 
-          <div class="calculation-item">
-            <span>Required Raw Stock</span>
-            <strong>
-              {{ requiredGrams() / 1000 | number:'1.2-3' }} KG
-            </strong>
-          </div>
-
-          <div class="calculation-item">
-            <span>Estimated Cost Per Pack</span>
-            <strong>₹{{ estimatedCostPerPack() | number:'1.2-2' }}</strong>
-          </div>
-
-          <div class="calculation-item">
-            <span>Total Packaging Cost</span>
-            <strong>₹{{ estimatedTotalPackagingCost() | number:'1.2-2' }}</strong>
+            @if (packagingForm.controls.numberOfPacks.touched &&
+              packagingForm.controls.numberOfPacks.invalid) {
+              <small class="form-error">
+                Enter a valid whole number of packs.
+              </small>
+            }
           </div>
         </div>
 
-        @if (!selectedBulkStock()) {
-        <div class="stock-alert danger-alert">
-          No raw material stock found for this product.
-          Record a bulk purchase first.
-        </div>
-        } @else if (!hasEnoughBulkStock()) {
-        <div class="stock-alert danger-alert">
-          Insufficient raw material stock.
-          Additional
-          {{ bulkStockShortage() / 1000 | number:'1.2-3' }} KG required.
-        </div>
-        } @else {
-        <div class="stock-alert success-alert">
-          ✓ Sufficient raw material stock available.
-        </div>
+        @if (selectedPackagingProduct()) {
+          <div class="packaging-details">
+            <h3>Packaging Details</h3>
+
+            <div class="packaging-info-grid">
+              <div class="calculation-item">
+                <span>Selected Product</span>
+                <strong>{{ selectedPackagingProduct()?.name }}</strong>
+              </div>
+
+              <div class="calculation-item">
+                <span>Weight Per Pack</span>
+                <strong>{{ selectedPackagingProduct()?.weight }}</strong>
+              </div>
+
+              <div class="calculation-item">
+                <span>Available Raw Stock</span>
+                <strong>{{ availableBulkGrams() / 1000 | number:'1.2-3' }} KG</strong>
+              </div>
+
+              <div class="calculation-item">
+                <span>Required Raw Stock</span>
+                <strong>{{ requiredGrams() / 1000 | number:'1.2-3' }} KG</strong>
+              </div>
+
+              <div class="calculation-item">
+                <span>Estimated Cost Per Pack</span>
+                <strong>₹{{ estimatedCostPerPack() | number:'1.2-2' }}</strong>
+              </div>
+
+              <div class="calculation-item">
+                <span>Total Packaging Cost</span>
+                <strong>₹{{ estimatedTotalPackagingCost() | number:'1.2-2' }}</strong>
+              </div>
+            </div>
+
+            @if (!selectedBulkStock()) {
+              <div class="stock-alert danger-alert">
+                No raw material stock found for this product.
+                Record a bulk purchase first.
+              </div>
+            } @else if (!hasEnoughBulkStock()) {
+              <div class="stock-alert danger-alert">
+                Insufficient raw material stock.
+                Additional {{ bulkStockShortage() / 1000 | number:'1.2-3' }} KG required.
+              </div>
+            } @else {
+              <div class="stock-alert success-alert">
+                ✓ Sufficient raw material stock available.
+              </div>
+            }
+          </div>
         }
-      </div>
-      }
 
-      <div class="form-actions">
-        <button type="submit" class="primary-btn" [disabled]="packagingForm.invalid ||
+        <div class="form-actions">
+          <button type="submit" class="primary-btn"
+            [disabled]="packagingForm.invalid ||
               isPackagingSaving() ||
               !selectedPackagingProduct() ||
               !hasEnoughBulkStock() ||
               isBulkStockLoading()">
-
-          @if (isPackagingSaving()) {
-          Processing Packaging...
-          } @else {
-          ✓ Create Packaging Batch
-          }
-        </button>
-      </div>
-    </form>
+            @if (isPackagingSaving()) {
+              Processing Packaging...
+            } @else {
+              ✓ Create Packaging Batch
+            }
+          </button>
+        </div>
+      </form>
     }
   </section>
 
   <!-- PRODUCT INVENTORY -->
   <section class="inventory-section">
-
     <div class="section-header">
       <div>
         <h2>Product Inventory</h2>
         <p>Manage your available packaged products.</p>
       </div>
 
-      <button type="button" class="collapse-btn" (click)="toggleSection('productInventory')"
+      <button type="button" class="collapse-btn"
+        (click)="toggleSection('productInventory')"
         [attr.aria-expanded]="sectionsExpanded().productInventory">
         {{ sectionsExpanded().productInventory ? '− Collapse' : '+ Expand' }}
       </button>
     </div>
 
     @if (sectionsExpanded().productInventory) {
+      <div class="inventory-toolbar">
+        <input type="search"
+          placeholder="Search product or category..."
+          [value]="searchTerm()"
+          (input)="searchTerm.set($any($event.target).value)">
 
-    <div class="inventory-toolbar">
-      <input type="search" placeholder="Search product or category..." [value]="searchTerm()"
-        (input)="searchTerm.set($any($event.target).value)">
+        <select [value]="selectedFilter()"
+          (change)="selectedFilter.set($any($event.target).value)">
+          <option value="All">All Products</option>
+          <option value="In Stock">In Stock</option>
+          <option value="Low Stock">Low Stock</option>
+          <option value="Out of Stock">Out of Stock</option>
+        </select>
+      </div>
 
-      <select [value]="selectedFilter()" (change)="selectedFilter.set($any($event.target).value)">
-        <option value="All">All Products</option>
-        <option value="In Stock">In Stock</option>
-        <option value="Low Stock">Low Stock</option>
-        <option value="Out of Stock">Out of Stock</option>
-      </select>
-    </div>
+      @if (isInventoryLoading()) {
+        <div class="empty-state">Loading product inventory...</div>
+      } @else if (filteredProducts().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h3>No Products Found</h3>
+          <p>Try changing your search or filter.</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table class="rs-cards inventory-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Weight</th>
+                <th>Original Price</th>
+                <th>Selling Price</th>
+                <th>Discount Price</th>
+                <th>Available Packs</th>
+                <th>Qty (KG)</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
 
-    @if (isInventoryLoading()) {
-    <div class="empty-state">Loading product inventory...</div>
-    } @else if (filteredProducts().length === 0) {
-    <div class="empty-state">
-      <div class="empty-icon">🔍</div>
-      <h3>No Products Found</h3>
-      <p>Try changing your search or filter.</p>
-    </div>
-    } @else {
-    <div class="table-wrapper">
-      <table class="rs-cards inventory-table">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Category</th>
-            <th>Weight</th>
-            <th>Original Price</th>
-            <th>Selling Price</th>
-            <th>Discount Price</th>
-            <th>Available Packs</th>
-            <th>Qty (KG)</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
+            <tbody>
+              @for (product of filteredProducts(); track product.mongoId) {
+                <tr class="clickable-product-row"
+                  (click)="selectProductForPackaging(product)"
+                  title="Click to select this product for packaging">
 
-        <tbody>
-          @for (product of filteredProducts(); track product.mongoId) {
-          <tr class="clickable-product-row" (click)="selectProductForPackaging(product)"
-            title="Click to select this product for packaging">
+                  <td data-label="Product"><strong>{{ product.name }}</strong></td>
+                  <td data-label="Category">{{ product.category }}</td>
+                  <td data-label="Weight">{{ product.weight }}</td>
+                  <td data-label="Original Price">₹{{ product.oldPrice | number:'1.2-2' }}</td>
+                  <td data-label="Selling Price">₹{{ product.price | number:'1.2-2' }}</td>
 
-            <td data-label="Product"><strong>{{ product.name }}</strong></td>
-            <td data-label="Category">{{ product.category }}</td>
-            <td data-label="Weight">{{ product.weight }}</td>
+                  <td data-label="Discount Price">
+                    <span class="discount">{{ getDiscountPercentage(product) }}% OFF</span>
+                  </td>
 
-            <td data-label="Original Price">₹{{ product.oldPrice | number:'1.2-2' }}</td>
-            <td data-label="Selling Price">₹{{ product.price | number:'1.2-2' }}</td>
+                  <td data-label="Available Packs"><strong>{{ product.stock }}</strong></td>
 
-            <td data-label="Discount Price">
-              <span class="discount">
-                {{ getDiscountPercentage(product) }}% OFF
-              </span>
-            </td>
+                  <td data-label="Qty (KG)">
+                    <strong>{{ product.totalAvailableGrams / 1000 | number:'1.2-2' }} KG</strong>
+                  </td>
 
-            <td data-label="Available Packs"><strong>{{ product.stock }}</strong></td>
+                  <td data-label="Status">
+                    <span class="stock-status"
+                      [class]="getStockClass(product.stock)">
+                      {{ getStockStatus(product.stock) }}
+                    </span>
+                  </td>
 
-            <td data-label="Qty (KG)">
-              <strong>
-                {{ product.totalAvailableGrams / 1000 | number:'1.2-2' }} KG
-              </strong>
-            </td>
-
-            <td data-label="Status">
-              <span class="stock-status" [class]="getStockClass(product.stock)">
-                {{ getStockStatus(product.stock) }}
-              </span>
-            </td>
-
-            <td data-label="Action">
-              <button type="button" class="edit-btn" (click)="editProduct(product); $event.stopPropagation()">
-                Edit
-              </button>
-            </td>
-          </tr>
-          } @empty {
-          <tr>
-            <td colspan="10" class="empty-state">
-              No packaged inventory found.
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    }
+                  <td data-label="Action">
+                    <button type="button" class="edit-btn"
+                      (click)="editProduct(product); $event.stopPropagation()">
+                      Edit
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="10" class="empty-state">
+                    No packaged inventory found.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     }
   </section>
+
+  <!-- EDIT PACKAGED STOCK MODAL -->
+  @if (isStockModalOpen() && selectedStockProduct()) {
+    <div class="stock-modal-backdrop"
+      (click)="closeStockModal()"
+      (keydown.escape)="closeStockModal()">
+
+      <section class="stock-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="stockModalTitle"
+        (click)="$event.stopPropagation()">
+
+        <div class="stock-modal-header">
+          <div>
+            <span class="stock-modal-eyebrow">INVENTORY MANAGEMENT</span>
+            <h2 id="stockModalTitle">Edit Packaged Stock</h2>
+            <p>Update the available product quantity.</p>
+          </div>
+
+          <button type="button"
+            class="stock-modal-close"
+            aria-label="Close stock editor"
+            (click)="closeStockModal()"
+            [disabled]="isStockUpdating()">
+            &times;
+          </button>
+        </div>
+
+        <div class="stock-modal-body">
+          <div class="stock-product-info">
+            <div class="stock-product-icon">📦</div>
+            <div>
+              <span>Selected Product</span>
+              <strong>{{ selectedStockProduct()?.name }}</strong>
+              <small>
+                {{ selectedStockProduct()?.category }}
+                · {{ selectedStockProduct()?.weight }}
+              </small>
+            </div>
+          </div>
+
+          <div class="stock-current-value">
+            <span>Current Available Packs</span>
+            <strong>{{ selectedStockProduct()?.stock }}</strong>
+          </div>
+
+          <div class="stock-modal-field">
+            <label for="newStockQuantity">New Available Packs</label>
+
+            <input
+              id="newStockQuantity"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              [value]="newStockQuantity() ?? ''"
+              (input)="updateStockQuantity($any($event.target).value)"
+              [disabled]="isStockUpdating()"
+              placeholder="Enter new stock quantity">
+
+            <small>Enter a whole number. Use 0 if the product is out of stock.</small>
+          </div>
+
+          <div class="stock-modal-note">
+            <span>ℹ️</span>
+            <p>
+              This updates the packaged inventory quantity.
+              It does not create a new packaging batch or change raw material stock.
+            </p>
+          </div>
+        </div>
+
+        <div class="stock-modal-actions">
+          <button type="button"
+            class="secondary-btn"
+            (click)="closeStockModal()"
+            [disabled]="isStockUpdating()">
+            Cancel
+          </button>
+
+          <button type="button"
+            class="primary-btn"
+            (click)="saveStockChanges()"
+            [disabled]="isStockUpdating() ||
+              newStockQuantity() === null ||
+              newStockQuantity() === undefined">
+
+            @if (isStockUpdating()) {
+              <span class="stock-saving-indicator"></span>
+              Updating Stock...
+            } @else {
+              ✓ Save Stock
+            }
+          </button>
+        </div>
+
+      </section>
+    </div>
+  }
 
 </div>

@@ -184,7 +184,6 @@ export class Header {
   openProfile(): void {
     this.closeProfileMenu();
     this.closeMobileMenu();
-
     this.router.navigate(['/profile']);
   }
 

@@ -66,15 +66,15 @@
       <!-- Original Customer Message -->
       <div class="message-item customer-message">
 
-        <div class="message-avatar">
+        <!-- <div class="message-avatar">
           Y
-        </div>
+        </div> -->
 
         <div class="message-content">
 
           <div class="message-meta">
 
-            <strong>You</strong>
+            <!-- <strong>You</strong> -->
 
             <span>
               {{ selectedEnquiry.createdAt | date:'dd MMM yyyy, hh:mm a' }}
@@ -99,19 +99,19 @@
       <div class="message-item" [class.admin-message]="reply.sender === 'ADMIN'"
         [class.customer-message]="reply.sender === 'CUSTOMER'">
 
-        <div class="message-avatar">
+        <!-- <div class="message-avatar">
 
           {{ reply.sender === 'ADMIN' ? 'R' : 'Y' }}
 
-        </div>
+        </div> -->
 
         <div class="message-content">
 
           <div class="message-meta">
 
-            <strong>
+            <!-- <strong>
               {{ reply.sender === 'ADMIN' ? 'RATA SREE Support' : 'You' }}
-            </strong>
+            </strong> -->
 
             <span>
               {{ reply.createdAt | date:'dd MMM yyyy, hh:mm a' }}
@@ -187,48 +187,56 @@
 
   @if (enquiries.length > 0) {
 
-  <div class="enquiry-list">
-
+ <div class="enquiry-list">
     @for (enquiry of enquiries; track enquiry._id) {
+      <button
+        type="button"
+        class="enquiry-card"
+        (click)="openEnquiry(enquiry)"
+      >
+        <div class="enquiry-card-content">
 
-    <button type="button" class="enquiry-card" (click)="openEnquiry(enquiry)">
+          <div class="enquiry-card-header">
+            <h3>{{ enquiry.subject }}</h3>
 
-      <div class="enquiry-card-content">
+            <span
+              class="status-badge"
+              [ngClass]="getStatusClass(enquiry.status)"
+            >
+              {{ getStatusLabel(enquiry.status) }}
+            </span>
+          </div>
 
-        <div class="enquiry-card-header">
+          <!-- Latest conversation message -->
+          <p class="enquiry-preview">
+            {{
+              enquiry.replies?.length
+                ? enquiry.replies[enquiry.replies.length - 1].message
+                : enquiry.message
+            }}
+          </p>
 
-          <h3>{{ enquiry.subject }}</h3>
+          <div class="enquiry-card-footer">
 
-          <span class="status-badge" [ngClass]="getStatusClass(enquiry.status)">
+            <!-- Latest message date -->
+            <span>
+              {{
+                (
+                  enquiry.replies?.length
+                    ? enquiry.replies[enquiry.replies.length - 1].createdAt
+                    : enquiry.createdAt
+                ) | date:'dd MMM yyyy'
+              }}
+            </span>
 
-            {{ getStatusLabel(enquiry.status) }}
+            <span class="view-details">
+              View Conversation →
+            </span>
 
-          </span>
-
+          </div>
         </div>
-
-        <p class="enquiry-preview">
-          {{ enquiry.message }}
-        </p>
-
-        <div class="enquiry-card-footer">
-
-          <span>
-            {{ enquiry.createdAt | date:'dd MMM yyyy' }}
-          </span>
-
-          <span class="view-details">
-            View Conversation →
-          </span>
-
-        </div>
-
-      </div>
-
-    </button>
-
+      </button>
     }
-
   </div>
 
   } @else {

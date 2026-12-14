@@ -78,12 +78,12 @@ export interface Order {
   handlingCharge?: number;
   totalAmount?: number;
 
- cancellation?: {
-  reason?: string;
-  additionalComments?: string;
-  cancelledBy?: 'CUSTOMER' | 'ADMIN' | null;
-  cancelledAt?: string | null;
-};
+  cancellation?: {
+    reason?: string;
+    additionalComments?: string;
+    cancelledBy?: 'CUSTOMER' | 'ADMIN' | null;
+    cancelledAt?: string | null;
+  };
 
 }
 
@@ -285,6 +285,34 @@ export class OrderService {
     );
 
   }
+
+  // ADMIN: SOFT DELETE CUSTOMER
+
+  deleteCustomer(customerId: string): Observable<{
+    success: boolean;
+    message: string;
+    customer?: {
+      _id: string;
+      name: string;
+      uniqueUserId: string;
+    };
+  }> {
+    return this.http.delete<{
+      success: boolean;
+      message: string;
+      customer?: {
+        _id: string;
+        name: string;
+        uniqueUserId: string;
+      };
+    }>(
+      `${environment.apiUrl}/user/delete-customer/${customerId}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
   // GET ADMIN STOCK SUMMARY
 
   getAdminStockSummary(): Observable<StockSummary[]> {
@@ -302,17 +330,17 @@ export class OrderService {
 
   // CUSTOMER: CANCEL ORDER
 
- cancelOrder(
-  orderId: string,
-  reason: string,
-  additionalComments = ''
-) {
-  return this.http.put<{ order: Order }>(
-    `${this.apiUrl}/${orderId}/cancel`,
-    { reason, additionalComments },
-    { headers: this.getHeaders() }
-  );
-}
+  cancelOrder(
+    orderId: string,
+    reason: string,
+    additionalComments = ''
+  ) {
+    return this.http.put<{ order: Order }>(
+      `${this.apiUrl}/${orderId}/cancel`,
+      { reason, additionalComments },
+      { headers: this.getHeaders() }
+    );
+  }
 
 
 

@@ -22,13 +22,13 @@
     <!-- LOADING STATE -->
     @if (isLoading()) {
 
-    <div class="loading-state">
+    <!-- <div class="loading-state">
 
       <div class="loading-spinner"></div>
 
       <p>Loading product details...</p>
 
-    </div>
+    </div> -->
 
     } @else if (product(); as item) {
 
@@ -62,11 +62,11 @@
     <!-- BRAND -->
     <div class="brand-name">
       <span class="brand-line"></span>
-      {{ storeName() }}
+      {{ storeName() }} . {{ item.name }}
     </div>
 
     <!-- PRODUCT NAME -->
-    <h1>{{ item.name }}</h1>
+    <!-- <h1>{{ item.name }}</h1> -->
 
     <!-- PRICE CARD -->
 <div class="price-card">
@@ -109,12 +109,9 @@
 </div>
 
     <!-- QUANTITY SELECTOR -->
-    <div class="quantity-card">
+    <div class="quantity-section">
 
-      <div class="quantity-info">
-        <strong>Select Quantity</strong>
-        <small>Choose the number of packs</small>
-      </div>
+       <span>Quantity</span>
 
       <div class="quantity-control">
 

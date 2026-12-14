@@ -74,11 +74,16 @@ export class Customers {
 
   selectedCustomer = signal<CustomerRecord | null>(null);
 
+  // Delete customer state
+  customerToDelete = signal<CustomerRecord | null>(null);
+  isDeleting = signal(false);
+  deleteSuccessMessage = signal('');
+
   isLoading = signal(false);
   errorMessage = signal('');
 
   currentPage = signal(1);
-  readonly pageSize = 10;
+  readonly pageSize = 5;
 
   private readonly isBrowser: boolean;
 
@@ -202,7 +207,6 @@ export class Customers {
         const customerRecords: CustomerRecord[] =
           (response.customers || []).map(customer => {
 
-            // Supports the new totalAmount and statusSummary API fields.
             const apiCustomer = customer as any;
 
             const emptySummary = this.getEmptyStatusSummary();
@@ -289,6 +293,64 @@ export class Customers {
 
         this.isLoading.set(false);
       }
+    });
+  }
+
+  // Open delete confirmation popup
+  openDeleteConfirmation(customer: CustomerRecord): void {
+    if (this.isDeleting()) return;
+
+    this.errorMessage.set('');
+    this.deleteSuccessMessage.set('');
+    this.customerToDelete.set(customer);
+  }
+
+  // Close delete confirmation popup
+  closeDeleteConfirmation(): void {
+    if (this.isDeleting()) return;
+
+    this.customerToDelete.set(null);
+  }
+
+  // Confirm and delete customer
+  confirmDeleteCustomer(): void {
+    const customer = this.customerToDelete();
+
+    if (!customer || this.isDeleting()) return;
+
+    this.isDeleting.set(true);
+    this.errorMessage.set('');
+    this.deleteSuccessMessage.set('');
+
+    this.orderService.deleteCustomer(customer._id).subscribe({
+
+      next: (response) => {
+        this.customerToDelete.set(null);
+        this.isDeleting.set(false);
+
+        if (this.selectedCustomer()?._id === customer._id) {
+          this.selectedCustomer.set(null);
+        }
+
+        this.deleteSuccessMessage.set(
+          response.message || 'Customer deleted successfully.'
+        );
+
+        // Refresh customer list and summary totals
+        this.loadCustomers();
+      },
+
+      error: (error) => {
+        console.error('Delete customer error:', error);
+
+        this.isDeleting.set(false);
+
+        this.errorMessage.set(
+          error.error?.message ||
+          'Unable to delete customer. Please try again.'
+        );
+      }
+
     });
   }
 

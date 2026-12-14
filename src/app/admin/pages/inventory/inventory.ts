@@ -1536,57 +1536,91 @@ readonly Math = Math;
   // =====================================
   // EDIT PRODUCT INVENTORY
   // =====================================
+  isStockModalOpen = signal(false);
+isStockUpdating = signal(false);
+selectedStockProduct = signal<Product | null>(null);
+newStockQuantity = signal<number | null>(null);
 
   editProduct(product: Product): void {
-    if (!product.mongoId) {
-      this.toast.error('Product ID is missing.');
-      return;
-    }
-
-    const input = prompt(
-      `Current packaged stock: ${product.stock}\nEnter new stock quantity:`,
-      String(product.stock)
-    );
-
-    if (input === null) {
-      return;
-    }
-
-    const newStock = Number(input);
-
-    if (
-      input.trim() === '' ||
-      !Number.isSafeInteger(newStock) ||
-      newStock < 0
-    ) {
-      this.toast.error('Please enter a valid stock quantity.');
-      return;
-    }
-
-    if (newStock === product.stock) {
-      return;
-    }
-
-    this.productService
-      .updatePackagedStock(product.mongoId, newStock)
-      .subscribe({
-        next: (response: any) => {
-          this.toast.success(
-            response.message || 'Packaged stock updated successfully.'
-          );
-
-          this.refreshInventory();
-        },
-
-        error: error => {
-          console.error('Packaged stock update error:', error);
-
-          this.toast.error(
-            error.error?.message || 'Unable to update packaged stock.'
-          );
-        }
-      });
+    this.openStockModal(product);
   }
+
+  openStockModal(product: Product): void {
+  if (!product.mongoId) {
+    this.toast.error('Product ID is missing.');
+    return;
+  }
+
+  this.selectedStockProduct.set(product);
+  this.newStockQuantity.set(Number(product.stock) || 0);
+  this.isStockModalOpen.set(true);
+}
+
+closeStockModal(): void {
+  if (this.isStockUpdating()) {
+    return;
+  }
+
+  this.isStockModalOpen.set(false);
+  this.selectedStockProduct.set(null);
+  this.newStockQuantity.set(null);
+}
+
+updateStockQuantity(value: string): void {
+  this.newStockQuantity.set(
+    value === '' ? null : Number(value)
+  );
+}
+
+saveStockChanges(): void {
+  const product = this.selectedStockProduct();
+  const newStock = this.newStockQuantity();
+
+  if (this.isStockUpdating() || !product?.mongoId) {
+    return;
+  }
+
+  if (
+    newStock === null ||
+    !Number.isSafeInteger(newStock) ||
+    newStock < 0
+  ) {
+    this.toast.error('Please enter a valid whole stock quantity.');
+    return;
+  }
+
+  if (newStock === Number(product.stock)) {
+    this.closeStockModal();
+    return;
+  }
+
+  this.isStockUpdating.set(true);
+
+  this.productService
+    .updatePackagedStock(product.mongoId, newStock)
+    .subscribe({
+      next: (response: any) => {
+        this.isStockUpdating.set(false);
+        this.closeStockModal();
+
+        this.toast.success(
+          response.message || 'Packaged stock updated successfully.'
+        );
+
+        this.refreshInventory();
+      },
+
+      error: error => {
+        console.error('Packaged stock update error:', error);
+
+        this.isStockUpdating.set(false);
+
+        this.toast.error(
+          error.error?.message || 'Unable to update packaged stock.'
+        );
+      }
+    });
+}
 
   // =====================================
   // PACKED STOCK VERIFICATION
