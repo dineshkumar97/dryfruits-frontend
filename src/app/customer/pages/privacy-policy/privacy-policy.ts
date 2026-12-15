@@ -5,8 +5,7 @@ import { Component } from '@angular/core';
   selector: 'app-privacy-policy',
   standalone: true,
   imports: [],
-  templateUrl: './privacy-policy.html',
-  styleUrl: './privacy-policy.scss'
+  templateUrl: './privacy-policy.html'
 })
 export class PrivacyPolicy {
 

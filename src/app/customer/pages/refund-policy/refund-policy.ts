@@ -6,8 +6,7 @@ import { RouterLink } from '@angular/router';
   selector: 'app-refund-policy',
   standalone: true,
   imports: [RouterLink],
-  templateUrl: './refund-policy.html',
-  styleUrl: './refund-policy.scss'
+  templateUrl: './refund-policy.html'
 })
 export class RefundPolicy {
 

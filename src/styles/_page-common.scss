@@ -1,0 +1,266 @@
+/* ============================================================
+   RATA SREE — SHARED PAGE STYLES
+   One copy of the page shell, page header and policy layout.
+   Every customer page reuses these instead of its own copy.
+============================================================ */
+
+$rs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+/* ---------- Page shell ---------- */
+
+.policy-page {
+  width: 100%;
+  margin-top: 75px;
+  padding: 28px 0 80px;
+  box-sizing: border-box;
+
+  .container {
+    width: min(1100px, calc(100% - 32px));
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+}
+
+/* ---------- Page header (hero card) ---------- */
+
+.orders-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid rgba(113, 136, 59, 0.22);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(213, 173, 87, 0.16), transparent 44%),
+    linear-gradient(135deg, var(--rs-paper), var(--rs-cream));
+  box-shadow: 0 14px 38px rgba(11, 40, 28, 0.07);
+  animation: rs-page-arrive 0.8s $rs-ease both;
+
+  /* soft light sweep on hover */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: -100%;
+    left: -65%;
+    width: 55%;
+    height: 300%;
+    background: linear-gradient(90deg, transparent, rgba(245, 223, 155, 0.2), transparent);
+    transform: rotate(25deg);
+    transition: left 1s $rs-ease;
+    pointer-events: none;
+  }
+
+  &:hover::before {
+    left: 125%;
+  }
+
+  > div:first-child {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+  }
+
+  .brand-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: var(--rs-accent-deep);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+
+    &::before {
+      content: '';
+      width: 26px;
+      height: 1px;
+      background: var(--rs-gold);
+    }
+  }
+
+  h1 {
+    position: relative;
+    margin: 0 0 10px;
+    padding-bottom: 12px;
+    color: var(--rs-ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(28px, 4.4vw, 46px);
+    font-weight: 500;
+    letter-spacing: -1px;
+    line-height: 1.15;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 64px;
+      height: 3px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--rs-gold), transparent);
+      transform-origin: left;
+      animation: rs-underline-grow 1s $rs-ease 0.5s both;
+    }
+  }
+
+  p {
+    max-width: 580px;
+    margin: 0;
+    color: var(--rs-muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .header-icon {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    border: 1px solid rgba(213, 173, 87, 0.4);
+    border-radius: 50%;
+    color: var(--rs-gold);
+    background: linear-gradient(145deg, var(--rs-paper), var(--rs-accent-pale));
+    box-shadow: 0 8px 25px rgba(113, 136, 59, 0.12);
+    font-size: 28px;
+    transition: transform 0.45s $rs-ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border: 1px dashed rgba(213, 173, 87, 0.35);
+      border-radius: 50%;
+      animation: rs-orbit 24s linear infinite;
+    }
+  }
+
+  &:hover .header-icon {
+    transform: scale(1.08) rotate(12deg);
+  }
+}
+
+/* ---------- Policy pages (privacy, terms, refund) ---------- */
+
+.policy-intro,
+.policy-section {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--rs-border);
+  border-radius: 20px;
+  background: var(--rs-paper);
+  box-shadow: 0 6px 20px rgba(11, 40, 28, 0.04);
+  animation: rs-page-arrive 0.7s $rs-ease both;
+  transition: transform 0.35s $rs-ease, box-shadow 0.35s ease, border-color 0.35s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: rgba(213, 173, 87, 0.5);
+    box-shadow: var(--rs-shadow);
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    color: var(--rs-ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(19px, 2.4vw, 24px);
+    font-weight: 500;
+  }
+
+  p,
+  li {
+    color: #4d5a50;
+    font-size: 14.5px;
+    line-height: 1.8;
+  }
+
+  p {
+    margin: 0 0 10px;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding-left: 24px;
+    margin-bottom: 6px;
+
+    &::before {
+      content: '✦';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--rs-gold);
+      font-size: 11px;
+    }
+  }
+
+  a {
+    color: var(--rs-accent-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.policy-intro {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(200, 223, 114, 0.18), transparent 50%),
+    var(--rs-paper);
+}
+
+/* stagger the sections as they arrive */
+.policy-section:nth-of-type(2) { animation-delay: 0.08s; }
+.policy-section:nth-of-type(3) { animation-delay: 0.16s; }
+.policy-section:nth-of-type(4) { animation-delay: 0.24s; }
+.policy-section:nth-of-type(n + 5) { animation-delay: 0.3s; }
+
+/* ---------- Shared keyframes ---------- */
+
+@keyframes rs-page-arrive {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes rs-underline-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (max-width: 640px) {
+  .orders-header {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .header-icon {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orders-header,
+  .policy-intro,
+  .policy-section {
+    animation: none;
+  }
+}
+
+app-privacy-policy,
+app-terms-conditions,
+app-refund-policy {
+  display: block;
+}
