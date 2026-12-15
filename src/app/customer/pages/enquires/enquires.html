@@ -210,7 +210,7 @@
           <!-- Latest conversation message -->
           <p class="enquiry-preview">
             {{
-              enquiry.replies?.length
+              enquiry.replies.length
                 ? enquiry.replies[enquiry.replies.length - 1].message
                 : enquiry.message
             }}
@@ -222,7 +222,7 @@
             <span>
               {{
                 (
-                  enquiry.replies?.length
+                  enquiry.replies.length
                     ? enquiry.replies[enquiry.replies.length - 1].createdAt
                     : enquiry.createdAt
                 ) | date:'dd MMM yyyy'
