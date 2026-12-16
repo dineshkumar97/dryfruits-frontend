@@ -102,7 +102,7 @@ select:focus-visible {
   color: var(--rs-gold);
 }
 
-:root body .login-btn,
+:root body .header .login-btn,
 :root body .cart-count,
 :root body .customer-avatar,
 :root body .mobile-profile-btn .customer-avatar {
@@ -400,7 +400,7 @@ select:focus-visible {
   transform: scaleX(1);
 }
 
-:root body .login-btn {
+:root body .header .login-btn {
   border: 1px solid rgba(236, 212, 136, 0.9) !important;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--rs-gold), #ecd488);
@@ -408,7 +408,7 @@ select:focus-visible {
   transition: transform 220ms var(--rs-ease), box-shadow 220ms ease, background 220ms ease;
 }
 
-:root body .login-btn:hover {
+:root body .header .login-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(5, 25, 16, 0.3);
 }

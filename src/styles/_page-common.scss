@@ -8,11 +8,15 @@ $rs-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 /* ---------- Page shell ---------- */
 
-.policy-page .orders-header {
+.policy-page .orders-header,
+.terms-page .orders-header,
+.refund-page .orders-header {
   margin-bottom: 0;
 }
 
-.policy-page {
+.policy-page,
+.terms-page,
+.refund-page {
   width: 100%;
   margin-top: 75px;
   padding: 28px 0 80px;
@@ -158,7 +162,11 @@ $rs-ease: cubic-bezier(0.22, 1, 0.36, 1);
 /* ---------- Policy pages (privacy, terms, refund) ---------- */
 
 .policy-intro,
-.policy-section {
+.terms-intro,
+.refund-intro,
+.policy-section,
+.terms-section,
+.refund-section {
   padding: clamp(20px, 3vw, 32px);
   border: 1px solid var(--rs-border);
   border-radius: 20px;
@@ -221,17 +229,27 @@ $rs-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-.policy-intro {
+.policy-intro,
+.terms-intro,
+.refund-intro {
   background:
     radial-gradient(ellipse at 100% 0%, rgba(200, 223, 114, 0.18), transparent 50%),
     var(--rs-paper);
 }
 
 /* stagger the sections as they arrive */
-.policy-section:nth-of-type(2) { animation-delay: 0.08s; }
-.policy-section:nth-of-type(3) { animation-delay: 0.16s; }
-.policy-section:nth-of-type(4) { animation-delay: 0.24s; }
-.policy-section:nth-of-type(n + 5) { animation-delay: 0.3s; }
+.policy-page article:nth-of-type(2),
+.terms-page article:nth-of-type(2),
+.refund-page article:nth-of-type(2) { animation-delay: 0.08s; }
+.policy-page article:nth-of-type(3),
+.terms-page article:nth-of-type(3),
+.refund-page article:nth-of-type(3) { animation-delay: 0.16s; }
+.policy-page article:nth-of-type(4),
+.terms-page article:nth-of-type(4),
+.refund-page article:nth-of-type(4) { animation-delay: 0.24s; }
+.policy-page article:nth-of-type(n + 5),
+.terms-page article:nth-of-type(n + 5),
+.refund-page article:nth-of-type(n + 5) { animation-delay: 0.3s; }
 
 /* ---------- Shared keyframes ---------- */
 
@@ -259,7 +277,11 @@ $rs-ease: cubic-bezier(0.22, 1, 0.36, 1);
 @media (prefers-reduced-motion: reduce) {
   .orders-header,
   .policy-intro,
-  .policy-section {
+  .terms-intro,
+  .refund-intro,
+  .policy-section,
+  .terms-section,
+  .refund-section {
     animation: none;
   }
 }

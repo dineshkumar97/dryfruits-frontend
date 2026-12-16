@@ -1,9 +1,4 @@
-/* ============================================================
-   HOME PAGE
-   Colours, easing and the reveal/float keyframes come from the
-   shared design system (src/styles). This file only holds what is
-   unique to the home page.
-============================================================ */
+
 
 :host {
   display: block;
@@ -20,8 +15,6 @@ section {
   padding: 72px 0;
   box-sizing: border-box;
 }
-
-/* ---------- Section heading ---------- */
 
 .section-heading {
   max-width: 680px;
@@ -66,8 +59,6 @@ section {
   }
 }
 
-/* ---------- Buttons ---------- */
-
 .primary-btn,
 .secondary-btn {
   position: relative;
@@ -100,7 +91,7 @@ section {
   color: var(--rs-ink-deep);
   box-shadow: 0 8px 20px rgba(5, 25, 16, 0.24);
 
-  /* light sweep across the button */
+  
   &::after {
     content: '';
     position: absolute;
@@ -144,8 +135,6 @@ section {
   }
 }
 
-/* ---------- Hero ---------- */
-
 .hero-section {
   margin-top: 75px;
   padding: 32px 0 30px;
@@ -170,7 +159,7 @@ section {
   box-shadow: 0 22px 58px rgba(11, 40, 28, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   box-sizing: border-box;
 
-  /* drifting golden glow behind the content */
+  
   &::before {
     content: '';
     position: absolute;
@@ -234,7 +223,7 @@ section {
   letter-spacing: -1.6px;
   line-height: 1.08;
 
-  /* shimmering gold-green highlight on the second line */
+  
   span {
     display: block;
     background: linear-gradient(100deg, #d4e78b 20%, #fff3c4 45%, #d4e78b 70%);
@@ -295,7 +284,6 @@ section {
   }
 }
 
-/* entrance: plays as soon as the page paints (also works with SSR) */
 .hero-label,
 .hero-content h1,
 .hero-content p,
@@ -313,8 +301,6 @@ section {
 .hero-container > .hero-image {
   animation: rs-reveal-right 1s var(--rs-ease) 0.2s backwards, rs-float 7s ease-in-out 1.4s infinite;
 }
-
-/* ---------- Photo frames (hero + wellness) ---------- */
 
 .hero-image {
   position: relative;
@@ -337,7 +323,7 @@ section {
     pointer-events: none;
   }
 
-  /* glint that sweeps across the photo now and then */
+  
   &::after {
     content: '';
     position: absolute;
@@ -403,68 +389,6 @@ section {
     font-weight: 500;
   }
 }
-
-/* ---------- Trust strip ---------- */
-
-.trust-strip {
-  padding: 22px 0 8px;
-}
-
-.trust-grid {
-  width: min(1200px, 92%);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.trust-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
-  border: 1px solid var(--rs-border);
-  border-radius: 16px;
-  background: var(--rs-paper);
-  box-shadow: 0 6px 18px rgba(11, 40, 28, 0.04);
-  transition: transform 0.35s var(--rs-ease), box-shadow 0.35s ease, border-color 0.3s ease;
-
-  &:hover {
-    transform: translateY(-4px);
-    border-color: rgba(213, 173, 87, 0.55);
-    box-shadow: var(--rs-shadow);
-
-    .trust-icon {
-      transform: scale(1.12) rotate(-8deg);
-    }
-  }
-
-  strong {
-    display: block;
-    color: var(--rs-ink);
-    font-size: 14px;
-    font-weight: 700;
-  }
-
-  small {
-    color: var(--rs-muted);
-    font-size: 12px;
-  }
-}
-
-.trust-icon {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: linear-gradient(145deg, var(--rs-accent-pale), #fff7de);
-  font-size: 22px;
-  transition: transform 0.35s var(--rs-ease);
-}
-
-/* ---------- Categories ---------- */
 
 .category-grid {
   width: min(1200px, 92%);
@@ -540,8 +464,6 @@ section {
   text-align: center;
   color: var(--rs-muted);
 }
-
-/* ---------- Wellness ---------- */
 
 .wellness-section {
   overflow: hidden;
@@ -695,74 +617,7 @@ section {
 @keyframes seal-pulse {
   0%, 100% { box-shadow: 0 8px 20px rgba(11, 40, 28, 0.2), 0 0 0 0 rgba(213, 173, 87, 0.3); }
   50% { box-shadow: 0 10px 24px rgba(11, 40, 28, 0.22), 0 0 0 10px rgba(213, 173, 87, 0); }
-}
-
-/* ---------- Closing banner ---------- */
-
-.cta-section {
-  padding: 0 0 84px;
-}
-
-.cta-banner {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  width: min(1120px, 92%);
-  margin: 0 auto;
-  padding: 58px 32px;
-  box-sizing: border-box;
-  border-radius: 28px;
-  background:
-    radial-gradient(ellipse at 15% 20%, rgba(213, 173, 87, 0.28), transparent 45%),
-    linear-gradient(120deg, #102d21, #1d4a34);
-  text-align: center;
-  box-shadow: 0 22px 54px rgba(11, 40, 28, 0.24);
-
-  /* slow rotating ring */
-  &::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: 50%;
-    left: 50%;
-    width: 520px;
-    height: 520px;
-    margin: -260px 0 0 -260px;
-    border: 1px dashed rgba(213, 173, 87, 0.28);
-    border-radius: 50%;
-    animation: rs-orbit 40s linear infinite;
-  }
-
-  .cta-kicker {
-    color: #dce99f;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 3px;
-  }
-
-  h2 {
-    margin: 12px 0 10px;
-    color: #fffefa;
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(28px, 4vw, 44px);
-    font-weight: 500;
-    line-height: 1.15;
-
-    span {
-      color: #d4e78b;
-    }
-  }
-
-  p {
-    margin: 0 0 26px;
-    color: rgba(255, 254, 250, 0.78);
-    font-size: 14.5px;
-  }
-}
-
-/* ---------- Responsive ---------- */
-
-@media (max-width: 900px) {
+}@media (max-width: 900px) {
   .hero-container {
     padding: 38px 30px 26px;
     gap: 28px 30px;
@@ -771,13 +626,7 @@ section {
   .hero-image img {
     height: 300px;
   }
-
-  .trust-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 768px) {
+}@media (max-width: 768px) {
   .hero-container {
     grid-template-columns: 1fr;
     gap: 26px;
@@ -798,9 +647,7 @@ section {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
-}
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   section {
     padding: 44px 0;
   }
@@ -867,22 +714,6 @@ section {
     }
   }
 
-  .trust-strip {
-    padding: 14px 0 0;
-  }
-
-  .trust-grid {
-    width: 92%;
-    gap: 10px;
-  }
-
-  .trust-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 14px;
-  }
-
   .category-grid {
     width: 92%;
     gap: 12px;
@@ -925,18 +756,7 @@ section {
       padding: 11px 13px;
     }
   }
-
-  .cta-section {
-    padding-bottom: 52px;
-  }
-
-  .cta-banner {
-    padding: 40px 20px;
-    border-radius: 22px;
-  }
-}
-
-@media (max-width: 360px) {
+}@media (max-width: 360px) {
   .hero-content h1 {
     font-size: 30px;
   }
@@ -944,9 +764,7 @@ section {
   .hero-image img {
     height: 210px;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
