@@ -1,6 +1,4 @@
-/* ========================================
-   RATA SREE HEADER
-======================================== */
+
 
 .header {
   --header-bg: #173b2b;
@@ -34,8 +32,6 @@
   min-height: 65px;
 }
 
-/* LOGO */
-
 .brand {
   display: inline-flex;
   align-items: center;
@@ -47,53 +43,6 @@
   background: transparent;
   transition: color 0.35s ease;
 }
-
-.brand-mark {
-  width: 44px;
-  height: 44px;
-  display: block;
-  flex-shrink: 0;
-  color: var(--logo-color);
-  transition: width 0.35s ease, height 0.35s ease;
-}
-
-.header.scrolled .brand-mark {
-  width: 36px;
-  height: 36px;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.05;
-}
-
-.brand-name {
-  color: var(--logo-color);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  transition: font-size 0.35s ease;
-}
-
-.brand-code {
-  color: var(--logo-color);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  margin-top: 2px;
-  transition: font-size 0.35s ease;
-}
-
-.header.scrolled .brand-name {
-  font-size: 17px;
-}
-
-.header.scrolled .brand-code {
-  font-size: 14px;
-}
-
-/* DESKTOP NAVIGATION */
 
 .navigation {
   display: flex;
@@ -121,8 +70,6 @@
 .header.scrolled .navigation {
   gap: 19px;
 }
-
-/* DESKTOP ACTIONS */
 
 .header-actions {
   display: flex;
@@ -158,10 +105,6 @@
   color: #fffdf5;
 }
 
-.cart-icon {
-  font-size: 21px;
-}
-
 .cart-count {
   width: 22px;
   min-width: 22px;
@@ -176,8 +119,6 @@
   font-weight: 800;
   line-height: 1;
 }
-
-/* PROFILE */
 
 .customer-profile-wrapper {
   position: relative;
@@ -222,8 +163,6 @@
     transform: rotate(180deg);
   }
 }
-
-/* PROFILE DROPDOWN */
 
 .customer-profile-dropdown {
   position: absolute;
@@ -285,19 +224,11 @@
   color: #b33a32;
 }
 
-/* MOBILE ELEMENTS HIDDEN ON DESKTOP */
-
 .menu-toggle,
 .mobile-header-actions,
 .mobile-login-link {
   display: none;
-}
-
-/* ========================================
-   TABLET AND MOBILE (<= 900px)
-======================================== */
-
-@media (max-width: 900px) {
+}@media (max-width: 900px) {
   .header-content {
     min-height: 72px;
     gap: 12px;
@@ -369,13 +300,7 @@
     width: 37px;
     height: 37px;
   }
-}
-
-/* ========================================
-   MOBILE HEADER ACTIONS (<= 768px)
-======================================== */
-
-@media (max-width: 768px) {
+}@media (max-width: 768px) {
   .header-content {
     justify-content: flex-start;
     flex-wrap: nowrap;
@@ -399,24 +324,6 @@
     margin-left: 2px;
     padding: 0;
     gap: 7px;
-  }
-
-  .brand-mark {
-    width: 36px;
-    height: 36px;
-  }
-
-  .header.scrolled .brand-mark {
-    width: 32px;
-    height: 32px;
-  }
-
-  .brand-name {
-    font-size: 16px;
-  }
-
-  .brand-code {
-    font-size: 14px;
   }
 
   .mobile-header-actions {
@@ -489,13 +396,7 @@
   .header-actions {
     display: none;
   }
-}
-
-/* ========================================
-   SMALL MOBILE (<= 380px)
-======================================== */
-
-@media (max-width: 380px) {
+}@media (max-width: 380px) {
   .header-content {
     gap: 6px;
     padding: 0 8px;
@@ -505,19 +406,6 @@
     flex-basis: 36px;
     width: 36px;
     height: 38px;
-  }
-
-  .brand-mark {
-    width: 32px;
-    height: 32px;
-  }
-
-  .brand-name {
-    font-size: 14px;
-  }
-
-  .brand-code {
-    font-size: 11px;
   }
 
   .mobile-header-actions {
@@ -563,9 +451,7 @@
 .header.scrolled .brand-logo,
 .header.scrolled .brand-logo.logo-static {
   height: 42px;
-}
-
-@media (max-width: 768px) {
+}@media (max-width: 768px) {
   .brand {
     padding-left: 0;
   }
@@ -617,9 +503,7 @@
     font-size: 11px;
     font-weight: 600;
   }
-}
-
-@media (max-width: 768px) {
+}@media (max-width: 768px) {
   .cart-btn {
     display: inline-flex !important;
     width: 42px;

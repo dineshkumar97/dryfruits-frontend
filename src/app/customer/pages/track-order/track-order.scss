@@ -226,10 +226,7 @@ button:disabled {
   color: #173d2c;
   font-size: 17px;
   font-weight: 700;
-}
-
-/* Tablet */
-@media (max-width: 768px) {
+}@media (max-width: 768px) {
   .track-page {
     padding: 35px 18px;
   }
@@ -237,10 +234,7 @@ button:disabled {
   .track-container {
     padding: 28px;
   }
-}
-
-/* Mobile */
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .track-page {
     min-height: auto;
     padding: 25px 12px;
@@ -292,10 +286,7 @@ button:disabled {
   .total-row {
     font-size: 16px;
   }
-}
-
-/* Small phones */
-@media (max-width: 360px) {
+}@media (max-width: 360px) {
   .track-container {
     padding: 18px 12px;
   }
@@ -357,14 +348,7 @@ button:disabled {
     color: #777;
     font-size: 16px;
   }
-}
-
-.product-price {
-  white-space: nowrap;
-  color: #173d2c;
-}
-
-@media (max-width: 480px) {
+}@media (max-width: 480px) {
   .product-image {
     width: 60px;
     height: 60px;

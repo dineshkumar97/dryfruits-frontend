@@ -1,14 +1,4 @@
-/* ============================================================
-   RATASREE NUTRIX
-   CONTACT PAGE — ROYAL CINEMATIC EXPERIENCE
-   Angular 21 | Complete SCSS Replacement
 
-   Theme: Emerald Green | Champagne Gold | Warm Ivory
-   HTML / TypeScript / Reactive Forms: PRESERVED
-============================================================ */
-
-/* 01. DESIGN TOKENS
------------------------------------------------------------- */
 
 $green: #173d2c;
 $green-dark: #0b281c;
@@ -31,9 +21,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 $shadow-soft: 0 15px 45px rgba(11, 40, 28, 0.08);
 $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
 $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
-
-/* 02. PAGE FOUNDATION
------------------------------------------------------------- */
 
 .contact-page {
   position: relative;
@@ -59,84 +46,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   color: $text;
 }
 
-.contact-container {
-  position: relative;
-
-  width: 100%;
-  max-width: 1150px;
-
-  margin: 0 auto;
-}
-
-
-/* 03. PAGE HEADER
------------------------------------------------------------- */
-
-.contact-header {
-  position: relative;
-
-  max-width: 680px;
-
-  margin: 0 auto 65px;
-
-  text-align: center;
-
-  animation: contactHeaderReveal 1.2s $ease-cinematic both;
-
-  .section-label {
-    color: $gold-dark;
-
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 3.5px;
-
-    &::after {
-      content: '';
-      display: block;
-
-      width: 55px;
-      height: 2px;
-
-      margin: 12px auto 0;
-
-      background: linear-gradient(90deg,
-          transparent,
-          $gold,
-          transparent);
-
-      animation: contactLineReveal 1.2s 0.4s $ease-cinematic both;
-    }
-  }
-
-  h1 {
-    margin: 18px 0;
-
-    color: $green;
-
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(36px, 5vw, 52px);
-
-    font-weight: 500;
-    letter-spacing: -1.2px;
-    line-height: 1.2;
-
-    text-shadow: 0 8px 25px rgba(23, 61, 44, 0.07);
-
-    animation: contactTitleReveal 1.2s 0.15s $ease-cinematic both;
-  }
-
-  p {
-    max-width: 590px;
-
-    margin: 0 auto;
-
-    color: $text-muted;
-
-    font-size: 15px;
-    line-height: 1.9;
-  }
-}
-
 .section-label {
   display: inline-block;
 
@@ -146,10 +55,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   font-weight: 800;
   letter-spacing: 2.5px;
 }
-
-
-/* 04. MAIN CONTENT GRID
------------------------------------------------------------- */
 
 .contact-content {
   position: relative;
@@ -163,10 +68,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
 
   align-items: stretch;
 }
-
-
-/* 05. CONTACT INFORMATION PANEL
------------------------------------------------------------- */
 
 .contact-info {
   position: relative;
@@ -290,10 +191,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   line-height: 1.9;
 }
 
-
-/* 06. CONTACT DETAILS LIST
------------------------------------------------------------- */
-
 .contact-info-list {
   position: relative;
 
@@ -302,10 +199,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
 
   gap: 25px;
 }
-
-
-/* 07. CONTACT DETAIL ITEMS
------------------------------------------------------------- */
 
 .contact-info-item {
   position: relative;
@@ -433,10 +326,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
-
-/* 08. CUSTOMER SUPPORT
------------------------------------------------------------- */
-
 .customer-support {
   position: relative;
 
@@ -487,10 +376,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     border-color: rgba(245, 223, 170, 0.55);
   }
 }
-
-
-/* 09. CONTACT FORM PANEL
------------------------------------------------------------- */
 
 .contact-form-wrapper {
   position: relative;
@@ -567,10 +452,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     color: $gold-dark;
   }
 }
-
-
-/* 10. FORM GROUPS
------------------------------------------------------------- */
 
 .form-group {
   display: flex;
@@ -671,10 +552,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
-
-/* 11. VALIDATION MESSAGES
------------------------------------------------------------- */
-
 .error-message {
   display: flex;
   align-items: center;
@@ -691,10 +568,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
 
   animation: contactValidationReveal 0.25s ease both;
 }
-
-
-/* 12. SUBMIT BUTTON
------------------------------------------------------------- */
 
 .send-message-btn {
   position: relative;
@@ -805,10 +678,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
-
-/* 13. LOADING SPINNER
------------------------------------------------------------- */
-
 .button-spinner {
   width: 18px;
   height: 18px;
@@ -822,10 +691,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
 
   animation: contactSpin 0.7s linear infinite;
 }
-
-
-/* 14. KEYFRAME ANIMATIONS
------------------------------------------------------------- */
 
 @keyframes contactHeaderReveal {
   from {
@@ -944,13 +809,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   to {
     transform: rotate(360deg);
   }
-}
-
-
-/* 15. TABLET RESPONSIVE
------------------------------------------------------------- */
-
-@media (max-width: 900px) {
+}@media (max-width: 900px) {
   .contact-page {
     padding-top: 95px;
   }
@@ -967,28 +826,9 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   .contact-form-wrapper {
     padding: 38px;
   }
-}
-
-
-/* 16. MOBILE RESPONSIVE
------------------------------------------------------------- */
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .contact-page {
     padding: 85px 14px 45px;
-  }
-
-  .contact-header {
-    margin-bottom: 38px;
-
-    h1 {
-      font-size: 35px;
-    }
-
-    p {
-      font-size: 13px;
-      line-height: 1.85;
-    }
   }
 
   .contact-content {
@@ -1081,20 +921,10 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     min-height: 51px;
     font-size: 13px;
   }
-}
-
-
-/* 17. SMALL PHONES
------------------------------------------------------------- */
-
-@media (max-width: 360px) {
+}@media (max-width: 360px) {
   .contact-page {
     padding-right: 10px;
     padding-left: 10px;
-  }
-
-  .contact-header h1 {
-    font-size: 31px;
   }
 
   .contact-info,
@@ -1115,13 +945,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   .customer-support {
     padding: 16px;
   }
-}
-
-
-/* 18. REDUCED MOTION ACCESSIBILITY
------------------------------------------------------------- */
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
 
   .contact-page *,
   .contact-page *::before,
@@ -1132,7 +956,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     scroll-behavior: auto !important;
   }
 }
-
 
 .container {
   position: relative;

@@ -1,8 +1,4 @@
-/* ============================================================
-   RATASREE NUTRIX — CART PAGE
-   MATCHED TO PRODUCT CARD LOOK (image_2.png) + ROYAL MOTION
-   Angular 21 | SCSS ONLY
-============================================================ */
+
 
 $green: #173d2c;
 $green-dark: #0b281c;
@@ -20,10 +16,6 @@ $text: #243b2e;
 $muted: #777;
 
 $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
-
-/* ============================================================
-   PAGE ATMOSPHERE & CONTAINER
-============================================================ */
 
 .cart-page {
   margin-top:1rem;
@@ -45,66 +37,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   margin: 0 auto;
 }
 
-/* ============================================================
-   HEADING
-============================================================ */
-
-.cart-heading {
-  margin: 20px 0 30px;
-  animation: cart-text-reveal 1s $ease-royal 0.2s both;
-
-  span {
-    display: inline-block;
-    color: $gold-dark;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    transition: letter-spacing 0.4s $ease-royal;
-
-    &::before {
-      content: "✦";
-      color: $gold;
-      margin-right: 10px;
-    }
-  }
-
-  h1 {
-    position: relative;
-    color: $green;
-    font-size: 34px;
-    margin: 10px 0;
-    padding-bottom: 10px;
-
-    &::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 65px;
-      height: 3px;
-      border-radius: 10px;
-      background: linear-gradient(90deg, $gold-dark, $gold-light, transparent);
-      transform-origin: left;
-      animation: cart-underline-grow 1s $ease-royal 0.65s both;
-    }
-  }
-
-  p {
-    color: $muted;
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.7;
-  }
-
-  &:hover span {
-    letter-spacing: 3.6px;
-  }
-}
-
-/* ============================================================
-   CART LAYOUT
-============================================================ */
-
 .cart-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -116,10 +48,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   display: grid;
   gap: 18px;
 }
-
-/* ============================================================
-   CART ITEM — PRODUCT CARD AESTHETIC
-============================================================ */
 
 .cart-item {
   position: relative;
@@ -190,10 +118,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
-/* ============================================================
-   PRODUCT IMAGE
-============================================================ */
-
 .cart-product-image {
   position: relative;
   z-index: 1;
@@ -211,10 +135,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     transition: transform 0.75s $ease-royal;
   }
 }
-
-/* ============================================================
-   PRODUCT INFORMATION (GOLD TITLE + MATCHED PRICE ROW)
-============================================================ */
 
 .cart-item-info {
   position: relative;
@@ -237,10 +157,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     margin: 0 0 12px;
   }
 }
-
-/* ============================================================
-   STOCK AVAILABILITY
-============================================================ */
 
 .cart-stock {
   display: flex;
@@ -305,11 +221,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
-/* ============================================================
-   PRODUCT PRICE — MATCHES image_2.png
-   ₹125 (gold-dark bold)  ₹140 (del)  [11% OFF]  You save ₹15
-============================================================ */
-
 .cart-price {
   display: flex;
   align-items: baseline;
@@ -317,7 +228,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   gap: 8px;
 
   strong {
-    // color: $gold-dark;
+
     font-size: 24px;
     font-weight: 850;
     line-height: 1.1;
@@ -351,10 +262,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   font-weight: 700;
   margin-top: 6px;
 }
-
-/* ============================================================
-   CART ACTIONS & PILL QUANTITY CONTROL (MATCHES image_2.png)
-============================================================ */
 
 .cart-item-actions {
   position: relative;
@@ -451,10 +358,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
-/* ============================================================
-   REMOVE BUTTON
-============================================================ */
-
 .remove-btn {
   width: 36px;
   height: 36px;
@@ -497,10 +400,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
-/* ============================================================
-   ITEM TOTAL (DASHED GOLD DIVIDER LIKE image_2.png)
-============================================================ */
-
 .item-total-row {
   display: flex;
   align-items: center;
@@ -524,11 +423,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   font-size: 13px;
   font-weight: 700;
 }
-
-
-/* ============================================================
-   ORDER SUMMARY PANEL
-============================================================ */
 
 .cart-summary {
   position: sticky;
@@ -653,10 +547,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
-/* ============================================================
-   CHECKOUT BUTTON — MATCHES image_2.png CTA STYLE
-============================================================ */
-
 .checkout-btn {
   position: relative;
   isolation: isolate;
@@ -745,10 +635,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
-/* ============================================================
-   STOCK ERROR & EMPTY CART
-============================================================ */
-
 .stock-error-message {
   display: flex;
   align-items: flex-start;
@@ -830,9 +716,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
       transform: scale(0.97);
     }
   }
-}
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .orders-header {
     padding: 28px 20px;
     border-radius: 18px;
@@ -852,9 +736,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     }
   }
 }
-/* ============================================================
-   KEYFRAMES
-============================================================ */
 
 @keyframes cart-text-reveal {
   from {
@@ -905,13 +786,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     transform: scale(1.3);
     opacity: 0.65;
   }
-}
-
-/* ============================================================
-   TABLET
-============================================================ */
-
-@media (max-width: 950px) {
+}@media (max-width: 950px) {
   .cart-layout {
     grid-template-columns: 1fr;
   }
@@ -919,27 +794,13 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   .cart-summary {
     position: static;
   }
-}
-
-/* ============================================================
-   MOBILE
-============================================================ */
-
-@media (max-width: 650px) {
+}@media (max-width: 650px) {
   .cart-page {
     padding: 35px 12px 55px;
   }
 
   .container {
     width: 100%;
-  }
-
-  .cart-heading {
-    margin-bottom: 25px;
-
-    h1 {
-      font-size: 27px;
-    }
   }
 
   .cart-item {
@@ -1046,13 +907,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   .cart-summary {
     padding: 20px;
   }
-}
-
-/* ============================================================
-   SMALL MOBILE
-============================================================ */
-
-@media (max-width: 400px) {
+}@media (max-width: 400px) {
   .cart-item {
     grid-template-columns: 70px minmax(0, 1fr);
     gap: 10px;
@@ -1083,13 +938,7 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   .item-total-price {
     font-size: 17px;
   }
-}
-
-/* ============================================================
-   ACCESSIBILITY — REDUCED MOTION
-============================================================ */
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
@@ -1104,5 +953,4 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
     transform: none;
   }
 }
-
 

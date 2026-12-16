@@ -1,11 +1,4 @@
-/* ============================================================
-   RATASREE NUTRIX
-   WISHLIST PAGE — ROYAL LUXURY EXPERIENCE
-   Angular 21 | Complete SCSS
-   Theme: Emerald Green | Champagne Gold | Warm Ivory
-============================================================ */
 
-/* 01. DESIGN TOKENS */
 
 $green: #173d2c;
 $green-dark: #0b281c;
@@ -29,9 +22,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
 $shadow-soft: 0 15px 45px rgba(11, 40, 28, 0.08);
 $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
-
-
-/* 02. PAGE FOUNDATION */
 
 .wishlist-page {
   position: relative;
@@ -65,146 +55,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   width: min(1200px, 100% - 20px);
   margin: 40px auto;
 }
-
-
-/* 03. WISHLIST BANNER */
-
-.wishlist-banner {
-  position: relative;
-  isolation: isolate;
-
-  padding: 72px 20px;
-  overflow: hidden;
-
-  text-align: center;
-  color: #fff;
-
-  background:
-    radial-gradient(ellipse at 50% 0%,
-      rgba(213, 173, 87, 0.2),
-      transparent 50%),
-    radial-gradient(ellipse at 90% 100%,
-      rgba(40, 86, 62, 0.5),
-      transparent 45%),
-    linear-gradient(135deg,
-      $green-deep,
-      $green-dark 55%,
-      $green);
-
-  box-shadow: 0 15px 40px rgba(6, 27, 18, 0.12);
-
-  animation: wishlistBannerReveal 1.3s $ease-cinematic both;
-
-  &::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-
-    top: 50%;
-    left: 50%;
-
-    width: 390px;
-    height: 390px;
-
-    border: 1px solid rgba(213, 173, 87, 0.19);
-    border-radius: 50%;
-
-    box-shadow:
-      0 0 0 30px rgba(213, 173, 87, 0.035),
-      0 0 0 60px rgba(213, 173, 87, 0.025),
-      0 0 0 90px rgba(213, 173, 87, 0.015);
-
-    transform: translate(-50%, -50%);
-
-    animation: wishlistBannerRings 9s ease-in-out infinite;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-
-    top: -100%;
-    left: -65%;
-
-    width: 35%;
-    height: 300%;
-
-    background: linear-gradient(90deg,
-        transparent,
-        rgba(255, 255, 255, 0.06),
-        rgba(245, 223, 170, 0.18),
-        rgba(255, 255, 255, 0.06),
-        transparent);
-
-    transform: rotate(23deg);
-
-    animation: wishlistBannerShimmer 10s 1.5s ease-in-out infinite;
-  }
-
-  >span {
-    position: relative;
-    display: inline-block;
-
-    color: $gold-light;
-
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 4px;
-
-    animation: wishlistTextReveal 1.1s 0.2s $ease-cinematic both;
-
-    &::after {
-      content: '';
-      display: block;
-
-      width: 48px;
-      height: 2px;
-
-      margin: 12px auto 0;
-
-      background: linear-gradient(90deg,
-          transparent,
-          $gold,
-          transparent);
-    }
-  }
-
-  h1 {
-    position: relative;
-
-    margin: 18px 0;
-
-    color: #fff;
-
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(36px, 5vw, 50px);
-
-    font-weight: 500;
-    letter-spacing: -1px;
-    line-height: 1.2;
-
-    text-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-
-    animation: wishlistTextReveal 1.2s 0.35s $ease-cinematic both;
-  }
-
-  p {
-    position: relative;
-
-    margin: 0;
-
-    color: rgba(255, 253, 248, 0.82);
-
-    font-size: 14px;
-    line-height: 1.8;
-
-    animation: wishlistTextReveal 1.2s 0.55s $ease-cinematic both;
-  }
-}
-
-
-/* 04. WISHLIST HEADING */
 
 .wishlist-heading {
   position: relative;
@@ -258,9 +108,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   }
 }
 
-
-/* 05. PRODUCT GRID */
-
 .wishlist-grid {
   display: grid;
 
@@ -270,9 +117,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
 
   perspective: 1400px;
 }
-
-
-/* 06. PRODUCT CARD */
 
 .wishlist-card {
   position: relative;
@@ -358,9 +202,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   }
 }
 
-
-/* 07. PRODUCT IMAGE */
-
 .wishlist-image {
   position: relative;
   isolation: isolate;
@@ -430,9 +271,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   }
 }
 
-
-/* 08. REMOVE HEART BUTTON */
-
 .remove-btn {
   position: absolute;
   z-index: 3;
@@ -485,9 +323,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   }
 }
 
-
-/* 09. PRODUCT INFORMATION — ALIGNED */
-
 .product-info {
   display: flex;
   flex-direction: column;
@@ -518,9 +353,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
     transition: color 0.5s ease;
   }
 }
-
-
-/* 10. STOCK STATUS */
 
 .stock-information {
   display: flex;
@@ -599,7 +431,7 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
     }
   }
 }
-/* Out of Stock — Red Button */
+
 .product-info .add-cart-btn:disabled {
   color: #c34d4d;
 
@@ -616,8 +448,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
     display: none;
   }
 }
-
-/* 11. PRODUCT PRICE */
 
 .product-info .product-price {
   display: flex;
@@ -675,10 +505,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   color: $gold-dark;
 }
 
-
-/* 12. TOTAL PRICE */
-
-
 .total-price {
   display: flex;
   align-items: center;
@@ -696,8 +522,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
     font-weight: 900;
   }
 }
-
-/* 13. ADD TO CART BUTTON */
 
 .product-info .add-cart-btn {
   position: relative;
@@ -793,9 +617,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   }
 }
 
-
-/* 14. EMPTY WISHLIST */
-
 .empty-wishlist {
   position: relative;
   isolation: isolate;
@@ -874,9 +695,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   }
 }
 
-
-/* 15. SHOP BUTTON */
-
 .shop-btn {
   position: relative;
   isolation: isolate;
@@ -950,11 +768,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
     }
   }
 }
-
-
-/* 16. HEADER / ORDERS HEADER */
-
-/* 17. ANIMATIONS */
 
 @keyframes wishlistBannerReveal {
   from {
@@ -1071,14 +884,7 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   50% {
     box-shadow: 0 0 0 5px rgba(#2ca765, 0.15);
   }
-}
-
-/* 18. TABLET RESPONSIVE */
-
-@media (max-width: 900px) {
-  .wishlist-banner {
-    padding: 48px 20px;
-  }
+}@media (max-width: 900px) {
 
   .container {
     padding: 0 12px;
@@ -1100,12 +906,7 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   .product-info h3 {
     font-size: 17px;
   }
-}
-
-
-/* 19. MOBILE RESPONSIVE */
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .wishlist-page {
     padding: 45px 0;
     margin-top: 0;
@@ -1115,32 +916,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
     width: calc(100% - 30px);
     padding: 0;
     margin: 20px auto;
-  }
-
-  .wishlist-banner {
-    padding: 43px 17px;
-    margin-bottom: 35px;
-    border-radius: 18px;
-
-    >span {
-      font-size: 11px;
-      letter-spacing: 2px;
-    }
-
-    h1 {
-      font-size: 34px;
-      margin: 15px 0;
-    }
-
-    p {
-      font-size: 13px;
-      line-height: 1.8;
-    }
-
-    &::before {
-      width: 280px;
-      height: 280px;
-    }
   }
 
   .wishlist-heading {
@@ -1256,12 +1031,7 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
       font-size: 22px;
     }
   }
-}
-
-
-/* 20. SMALL MOBILE */
-
-@media (max-width: 360px) {
+}@media (max-width: 360px) {
   .wishlist-page {
     padding: 20px 0;
   }
@@ -1269,14 +1039,6 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   .container {
     width: calc(100% - 22px);
     margin: 20px auto;
-  }
-
-  .wishlist-banner {
-    padding: 38px 12px;
-
-    h1 {
-      font-size: 29px;
-    }
   }
 
   .wishlist-grid {
@@ -1304,12 +1066,7 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
     height: 44px;
     font-size: 11px;
   }
-}
-
-
-/* 21. REDUCED MOTION ACCESSIBILITY */
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
 
   .wishlist-page *,
   .wishlist-page *::before,

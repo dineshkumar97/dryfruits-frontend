@@ -1,19 +1,4 @@
-/* ============================================================
-   RATASREE NUTRIX
-   ROYAL CINEMATIC MY ENQUIRIES EXPERIENCE
-   Angular 21 | SCSS ONLY (Clean Background & Unified Layout)
 
-   Theme:
-   Emerald Green | Champagne Gold | Warm Ivory
-
-   IMPORTANT:
-   Existing HTML, TypeScript, bindings and business logic
-   remain unchanged.
-============================================================ */
-
-/* =========================
-   DESIGN TOKENS
-========================= */
 
 $green: #173d2c;
 $green-dark: #0b281c;
@@ -38,8 +23,6 @@ $danger: #b33a35;
 $ease: cubic-bezier(0.22, 1, 0.36, 1);
 $shadow: 0 12px 35px rgba(23, 61, 44, 0.07);
 
-
-
 $green: #173d2c;
 $green-dark: #0b281c;
 $green-light: #285b42;
@@ -57,10 +40,6 @@ $muted: #788078;
 $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
 $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
-/* =========================
-   HOST & FULL BACKGROUND
-========================= */
-
 :host {
   display: block;
   min-height: 100dvh;
@@ -74,10 +53,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     $background;
   overflow-x: clip;
 }
-
-/* =========================
-   MAIN PAGE & CONTAINER
-========================= */
 
 .enquiries-page {
   position: relative;
@@ -118,128 +93,12 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-.enquiries-container,
-.enquire-container {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 1050px;
-  margin: 0 auto;
-}
-
-/* =========================
-   HEADER (SUPPORTS .orders-header & .page-header)
-========================= */
-
 .container {
   position: relative;
   z-index: 1;
   width: min(1200px, calc(100% - 0px));
   margin: 10px auto;
 }
-
-/* =========================
-   TOOLBAR & REFRESH BUTTON
-========================= */
-
-.enquiry-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 22px;
-  padding: 12px 18px;
-  border: 1px solid rgba(164, 125, 52, 0.2);
-  border-radius: 16px;
-  background: linear-gradient(145deg, #fffefa, #f8f4eb);
-  box-shadow: 0 5px 18px rgba(23, 61, 44, 0.04);
-  animation: royal-enter 0.75s 0.08s $ease both;
-
-  .toolbar-hint {
-    color: $green;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-  }
-}
-
-.refresh-btn {
-  position: relative;
-  overflow: hidden;
-  flex-shrink: 0;
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 9px 18px;
-  border: 1px solid $green;
-  border-radius: 9px;
-  background: linear-gradient(135deg, $green, $green-dark);
-  color: #fff;
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(23, 61, 44, 0.14);
-  transition:
-    transform 0.35s $ease,
-    box-shadow 0.35s ease,
-    background 0.35s ease;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: -100%;
-    left: -60%;
-    width: 35%;
-    height: 300%;
-    background: rgba(255, 255, 255, 0.24);
-    transform: rotate(25deg);
-    transition: left 0.65s ease;
-  }
-
-  span {
-    display: inline-block;
-    font-size: 17px;
-    line-height: 1;
-    transition: transform 0.5s $ease;
-
-    &.spinning {
-      animation: spin 0.85s linear infinite;
-    }
-  }
-
-  &:hover:not(:disabled) {
-    transform: translateY(-3px);
-    background: linear-gradient(135deg, $green-light, $green);
-    box-shadow: 0 10px 24px rgba(23, 61, 44, 0.22);
-
-    &::before {
-      left: 130%;
-    }
-
-    span:not(.spinning) {
-      transform: rotate(180deg);
-    }
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-
-  &:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-  }
-}
-
-/* =========================
-   ENQUIRY LIST & CARDS
-========================= */
 
 .enquiry-list {
   display: grid;
@@ -366,10 +225,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-/* =========================
-   STATUS BADGES
-========================= */
-
 .status-badge {
   position: relative;
   overflow: hidden;
@@ -468,10 +323,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     text-shadow 0.35s ease,
     gap 0.35s $ease;
 }
-
-/* =========================
-   CONVERSATION CARD & THREAD
-========================= */
 
 .conversation-card {
   position: relative;
@@ -734,10 +585,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-/* =========================
-   NO REPLIES, REPLY & CLOSED NOTICE
-========================= */
-
 .no-replies {
   position: relative;
   overflow: hidden;
@@ -945,10 +792,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-/* =========================
-   EMPTY STATE
-========================= */
-
 .empty-state {
   position: relative;
   isolation: isolate;
@@ -1033,10 +876,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     line-height: 1.8;
   }
 }
-
-/* =========================
-   ANIMATION KEYFRAMES
-========================= */
 
 @keyframes ivory-card-enter {
   from {
@@ -1132,20 +971,9 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   to {
     transform: rotate(360deg);
   }
-}
-
-/* =========================
-   RESPONSIVE BREAKPOINTS
-========================= */
-
-@media (max-width: 768px) {
+}@media (max-width: 768px) {
   .enquiries-page {
     padding: 28px 18px 60px;
-  }
-
-  .enquiries-container,
-  .enquire-container {
-    max-width: 100%;
   }
 
   .orders-header,
@@ -1166,9 +994,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   .enquiry-card {
     padding: 21px;
   }
-}
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .enquiries-page {
     padding: 24px 15px 48px;
   }
@@ -1195,22 +1021,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     margin-top: 10px !important;
-  }
-
-  .enquiry-toolbar {
-    padding: 10px 14px;
-    border-radius: 13px;
-
-    .toolbar-hint {
-      font-size: 11px;
-      letter-spacing: 1px;
-    }
-  }
-
-  .refresh-btn {
-    min-height: 38px;
-    padding: 8px 14px;
-    font-size: 11px;
   }
 
   .enquiry-list {
@@ -1349,9 +1159,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
       font-size: 11px;
     }
   }
-}
-
-@media (max-width: 370px) {
+}@media (max-width: 370px) {
   .enquiries-page {
     padding: 20px 11px 38px;
   }
@@ -1417,13 +1225,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     min-width: 100px;
     padding: 8px 10px;
   }
-}
-
-/* =========================
-   ACCESSIBILITY
-========================= */
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
 
   *,
   *::before,

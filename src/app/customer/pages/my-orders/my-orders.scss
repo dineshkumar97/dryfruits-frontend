@@ -1,24 +1,4 @@
 
-/* ============================================================
-   RATASREE NUTRIX
-   ROYAL CINEMATIC MY ORDERS EXPERIENCE
-   Angular 21 | SCSS ONLY
-
-   Theme:
-   Emerald Green | Champagne Gold | Warm Ivory
-
-   Animation:
-   Cinematic Entrance | 3D Hover | Gold Reflections
-   Staggered Reveal | Tracking Pulse | Royal Glow
-
-   IMPORTANT:
-   Existing HTML, TypeScript, bindings and business logic
-   remain unchanged.
-============================================================ */
-
-/* =========================
-   DESIGN TOKENS
-========================= */
 
 $green: #173d2c;
 $green-dark: #0b281c;
@@ -60,24 +40,15 @@ $muted: #788078;
 $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
 $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
-
-/* =========================
-   HOST
-========================= */
-
 :host {
   display: block;
   overflow: clip;
 }
 
-/* =========================
-   MAIN PAGE
-========================= */
-
 .orders-page {
   position: relative;
   isolation: isolate;
-  // min-height: 75vh;
+
    padding: 36px 24px 78px;
   margin-top: 55px;
   overflow: hidden;
@@ -91,25 +62,6 @@ background:
   
 }
 
-
-
-.orders-container {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 1050px;
-  margin: 0 auto;
-}
-
-/* =========================
-   CINEMATIC HEADER
-========================= */
-
-/* =====================================================
-   RATASREE NUTRIX — LUXURY IVORY MY ORDERS
-   Champagne Gold | Emerald Typography | Angular 21
-   SCSS ONLY — Existing HTML and TS unchanged
-===================================================== */
 .container {
   position: relative;
   z-index: 1;
@@ -117,8 +69,6 @@ background:
   width: min(1200px, calc(100% - 0px));
   margin: 0 auto;
 }
-
-/* STATISTICS */
 
 .stats-grid {
   display: grid;
@@ -229,8 +179,6 @@ background:
   }
 }
 
-/* ACTIVE ORDERS — SOFT EMERALD ACCENT */
-
 .stat-card:first-child {
   border-color: rgba(23, 61, 44, 0.18);
   background:
@@ -249,8 +197,6 @@ background:
   }
 }
 
-/* ANIMATIONS */
-
 @keyframes ivory-card-enter {
   from {
     opacity: 0;
@@ -260,11 +206,7 @@ background:
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 768px) {
+}@media (max-width: 768px) {
   .orders-header {
     padding: 40px 28px;
 
@@ -301,9 +243,7 @@ background:
       font-size: 31px;
     }
   }
-}
-
-@media (max-width: 520px) {
+}@media (max-width: 520px) {
   .orders-header {
     padding: 32px 22px;
 
@@ -342,27 +282,19 @@ background:
     min-height: 105px;
     padding: 18px;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
   .orders-header,
   .stat-card,
   .header-icon {
     animation: none !important;
     transition: none !important;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
   .orders-header {
     opacity: 1;
     transform: none;
   }
 }
-
-/* =========================
-   SECTION HEADING
-========================= */
 
 .section-heading {
   display: flex;
@@ -398,10 +330,6 @@ background:
   letter-spacing: 1px;
   white-space: nowrap;
 }
-
-/* =========================
-   ORDER LIST
-========================= */
 
 .orders-list {
   display: grid;
@@ -485,10 +413,6 @@ background:
   overflow-wrap: anywhere;
 }
 
-/* =========================
-   STATUS BADGES
-========================= */
-
 .status-badge {
   position: relative;
   flex-shrink: 0;
@@ -548,81 +472,6 @@ background:
     color: #b33a35;
   }
 }
-
-/* =========================
-   OPTIONAL PRODUCT PREVIEW
-========================= */
-
-.product-preview {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  padding: 19px 0;
-  margin-top: 17px;
-  border-top: 1px solid #f0ede5;
-  border-bottom: 1px solid #f0ede5;
-}
-
-.product-images {
-  display: flex;
-  align-items: center;
-  padding-left: 3px;
-}
-
-.product-image,
-.more-products {
-  width: 48px;
-  height: 48px;
-  margin-left: -3px;
-  overflow: hidden;
-  border: 2px solid #fff;
-  border-radius: 10px;
-  background: $cream;
-  transition: transform 0.35s $ease;
-
-  &:hover {
-    z-index: 2;
-    transform: translateY(-5px) scale(1.08);
-  }
-}
-
-.product-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.more-products {
-  display: grid;
-  place-items: center;
-  background: $green;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.product-summary {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 5px;
-
-  span {
-    color: $text-muted;
-    font-size: 11px;
-  }
-
-  strong {
-    color: $green;
-    font-size: 21px;
-    font-weight: 850;
-  }
-}
-
-/* =========================
-   ORDER TRACKING
-========================= */
 
 .tracking-container {
   padding: 22px 0;
@@ -755,10 +604,6 @@ background:
   }
 }
 
-/* =========================
-   ORDER FOOTER
-========================= */
-
 .card-footer {
   display: flex;
   align-items: center;
@@ -785,10 +630,6 @@ background:
     font-weight: 800;
   }
 }
-
-/* =========================
-   ACTION BUTTONS
-========================= */
 
 .order-actions {
   display: flex;
@@ -861,10 +702,6 @@ background:
   }
 }
 
-/* =========================
-   EXPANDED DETAILS
-========================= */
-
 .expanded-details {
   margin-top: 22px;
   padding-top: 8px;
@@ -907,10 +744,6 @@ background:
     overflow-wrap: anywhere;
   }
 }
-
-/* =========================
-   DELIVERY INFORMATION
-========================= */
 
 .delivery-detail-section {
   padding: 21px;
@@ -1017,10 +850,6 @@ background:
     grid-column: 1 / -1;
   }
 }
-
-/* =========================
-   ORDERED PRODUCTS
-========================= */
 
 .products-detail-section {
   display: block;
@@ -1166,10 +995,6 @@ background:
   white-space: nowrap;
 }
 
-/* =========================
-   BILL SUMMARY
-========================= */
-
 .bill-section {
   position: relative;
   overflow: hidden;
@@ -1256,10 +1081,6 @@ background:
     letter-spacing: -0.5px;
   }
 }
-
-/* =========================
-   CANCELLATION MODAL
-========================= */
 
 .modal-overlay {
   position: fixed;
@@ -1423,10 +1244,6 @@ background:
   }
 }
 
-/* =========================
-   LOADING
-========================= */
-
 .loading-container {
   min-height: 240px;
   display: flex;
@@ -1462,10 +1279,6 @@ background:
     animation: spin 1.2s linear infinite reverse;
   }
 }
-
-/* =========================
-   EMPTY STATE
-========================= */
 
 .empty-state {
   position: relative;
@@ -1549,56 +1362,9 @@ background:
   }
 }
 
-/* =========================
-   OPTIONAL LEGACY SELECTORS
-   Kept for compatibility
-========================= */
-
-.order-details-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 24px;
-  align-items: start;
-}
-
-.ordered-product-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid #eeeae1;
-
-  &:last-child {
-    border-bottom: 0;
-  }
-}
-
-.product-info {
-  flex: 1;
-  min-width: 0;
-
-  h4 {
-    margin: 0 0 5px;
-    color: $green;
-    font-size: 13px;
-  }
-
-  p {
-    margin: 0 0 7px;
-    color: #777;
-    font-size: 11px;
-  }
-}
-
-/* ==========================================
-   RATASREE NUTRIX — ROYAL NUMBER INTERACTIONS
-   Default: Emerald Green
-   Hover: Champagne Gold Glow
-========================================== */
-
 .orders-page {
 
-  /* Default number color */
+  
   .stat-number,
   .stat-card strong,
   .order-number,
@@ -1618,7 +1384,7 @@ background:
     transition: color 0.35s ease, text-shadow 0.35s ease;
   }
 
-  /* Gold on card hover */
+  
   .stat-card:hover,
   .order-card:hover,
   .delivery-detail-section:hover,
@@ -1635,41 +1401,11 @@ background:
   }
 }
 
-/* =========================
-   STAT NUMBERS — CHAMPAGNE GOLD
-========================= */
-
 .stat-card .stat-number,
 .stat-card strong {
   color: #b18b45;
   text-shadow: 0 2px 10px rgba(213, 173, 87, 0.18);
 }
-
-.product-price {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-
-  strong {
-    color: $green;
-    font-size: 12px;
-  }
-
-  del {
-    color: #999;
-    font-size: 11px;
-  }
-}
-
-.product-total {
-  color: $green;
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-/* =========================
-   ANIMATION KEYFRAMES
-========================= */
 
 @keyframes royal-enter {
   from {
@@ -1785,35 +1521,15 @@ background:
   50% {
     opacity: 1;
   }
-}
-
-/* =========================
-   RESPONSIVE TABLET
-========================= */
-
-@media (max-width: 768px) {
+}@media (max-width: 768px) {
   .orders-page {
     padding: 55px 16px;
-  }
-
-  .orders-container {
-    max-width: 100%;
-  }
-
-  .order-details-layout {
-    grid-template-columns: 1fr;
   }
 
   .bill-section {
     max-width: 100%;
   }
-}
-
-/* =========================
-   RESPONSIVE MOBILE
-========================= */
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .orders-page {
     padding: 10px 13px;
   }
@@ -1960,13 +1676,7 @@ background:
     padding: 48px 17px;
     margin-bottom: 15px;
   }
-}
-
-/* =========================
-   EXTRA SMALL MOBILE
-========================= */
-
-@media (max-width: 370px) {
+}@media (max-width: 370px) {
   .orders-page {
     padding-right: 10px;
     padding-left: 10px;
@@ -2018,13 +1728,7 @@ background:
   .modal-actions {
     flex-direction: column;
   }
-}
-
-/* =========================
-   ACCESSIBILITY
-========================= */
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
@@ -2033,8 +1737,7 @@ background:
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
     .orders-header {
      margin-top: 30px !important;
     }

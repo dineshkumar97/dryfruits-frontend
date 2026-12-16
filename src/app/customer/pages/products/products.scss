@@ -1,16 +1,4 @@
-/* ============================================================
-   RATASREE NUTRIX
-   ROYAL CINEMATIC MOTION EXPERIENCE
-   Angular 21 | SCSS ONLY
 
-   Emerald Green | Champagne Gold | Warm Ivory
-   Cinematic Entrance | 3D Hover | Gold Reflections
-   Staggered Reveal | Royal Glow | Smooth Interactions
-============================================================ */
-
-/* =========================
-   THEME VARIABLES
-========================= */
 
 $green: #173d2c;
 $green-dark: #0b281c;
@@ -29,11 +17,6 @@ $muted: #788078;
 $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
 $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
-
-/* ============================================================
-   PAGE ATMOSPHERE
-============================================================ */
-
 .products-page {
   position: relative;
   min-height: 100vh;
@@ -51,132 +34,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
  
 }
 
-
-/* ============================================================
-   ROYAL HERO BANNER
-============================================================ */
-
-.products-banner {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-
-  padding: 58px 24px;
-  margin-bottom: 55px;
-
-  text-align: center;
-  color: $ivory;
-
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba($gold, 0.22), transparent 58%),
-    linear-gradient(125deg, $green-dark, $green 48%, #102f20);
-
-  border: 1px solid rgba($gold, 0.55);
-  border-radius: 24px;
-
-  box-shadow:
-    0 22px 55px rgba($green-dark, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-
-  animation: hero-arrive 1.2s $ease-royal both;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -100% -30%;
-    z-index: -1;
-
-    background: linear-gradient(
-      115deg,
-      transparent 38%,
-      rgba($gold-light, 0.08) 46%,
-      rgba($gold-light, 0.25) 50%,
-      rgba($gold-light, 0.08) 54%,
-      transparent 62%
-    );
-
-    transform: translateX(-70%) rotate(-8deg);
-    animation: hero-light-sweep 7s ease-in-out 1.2s infinite;
-    pointer-events: none;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 12px;
-
-    border: 1px solid rgba($gold, 0.25);
-    border-radius: 17px;
-
-    pointer-events: none;
-  }
-
-  span {
-    display: inline-block;
-    position: relative;
-
-    margin-bottom: 17px;
-
-    color: $gold-light;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 4px;
-
-    animation: text-reveal 1s $ease-royal 0.25s both;
-
-    &::before,
-    &::after {
-      content: "✦";
-      color: $gold;
-      margin: 0 12px;
-    }
-  }
-
-  h1 {
-    position: relative;
-    margin: 0;
-
-    font-size: clamp(34px, 5vw, 57px);
-    line-height: 1.15;
-    font-weight: 800;
-    letter-spacing: -1.5px;
-
-    background: linear-gradient(
-      110deg,
-      #fffefa 15%,
-      $gold-light 48%,
-      #fffefa 78%
-    );
-
-    background-size: 220% auto;
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-
-    animation:
-      text-reveal 1.2s $ease-royal 0.4s both,
-      gold-text-flow 7s linear 1.6s infinite;
-  }
-
-  p {
-    position: relative;
-
-    max-width: 650px;
-    margin: 18px auto 0;
-
-    color: rgba($ivory, 0.8);
-    font-size: 15px;
-    line-height: 1.8;
-
-    animation: text-reveal 1s $ease-royal 0.65s both;
-  }
-}
-
-
-/* ============================================================
-   CONTENT CONTAINER
-============================================================ */
-
 .container {
   position: relative;
   z-index: 1;
@@ -184,11 +41,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   width: min(1200px, calc(100% - 40px));
   margin: 0 auto;
 }
-
-
-/* ============================================================
-   CATEGORY FILTERS
-============================================================ */
 
 .category-filter {
   display: flex;
@@ -276,11 +128,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-
-/* ============================================================
-   SECTION HEADING
-============================================================ */
-
 .products-heading {
   display: flex;
   align-items: center;
@@ -326,22 +173,12 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-
-/* ============================================================
-   PRODUCT GRID
-============================================================ */
-
 .product-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 30px;
   align-items: stretch;
 }
-
-
-/* ============================================================
-   PRODUCT CARD — ROYAL 3D EXPERIENCE
-============================================================ */
 
 .product-card {
   position: relative;
@@ -482,11 +319,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-
-/* ============================================================
-   PRODUCT IMAGE — SINGLE REUSABLE IMPLEMENTATION
-============================================================ */
-
 .product-image {
   position: relative;
   isolation: isolate;
@@ -529,7 +361,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
       filter 0.8s ease;
   }
 
-  /* Cinematic light reflection */
+  
   &::before {
     content: "";
     position: absolute;
@@ -549,7 +381,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
   }
 
-  /* Champagne gold bottom accent */
+  
   &::after {
     content: "";
     position: absolute;
@@ -596,7 +428,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-/* Out of Stock — Red Button */
 .product-info .add-cart-btn:disabled {
   color: #c34d4d;
 
@@ -624,10 +455,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow: none;
   transform: none;
 }
-
-/* ============================================================
-   WISHLIST BUTTON
-============================================================ */
 
 .wishlist-btn {
   position: absolute;
@@ -680,11 +507,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-
-/* ============================================================
-   PRODUCT INFORMATION
-============================================================ */
-
 .product-info {
   position: relative;
   z-index: 1;
@@ -729,11 +551,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     line-height: 1.7;
   }
 }
-
-
-/* ============================================================
-   WEIGHT SELECTOR
-============================================================ */
 
 .weight-section {
   margin-top: auto;
@@ -809,11 +626,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-
-/* ============================================================
-   STOCK STATUS
-============================================================ */
-
 .stock-information {
   display: flex;
   align-items: center;
@@ -874,11 +686,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-
-/* ============================================================
-   PRICE — GOLDEN HIGHLIGHT
-============================================================ */
-
 .product-price {
   display: flex;
   align-items: baseline;
@@ -920,11 +727,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     font-weight: 750;
   }
 }
-
-
-/* ============================================================
-   QUANTITY CONTROL
-============================================================ */
 
 .quantity-section {
   display: flex;
@@ -970,7 +772,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     font-weight: 800;
 
     cursor: pointer;
-// a47d34
+
     transition:
       transform 0.3s $ease-royal,
       background 0.3s ease,
@@ -1000,11 +802,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-
-/* ============================================================
-   TOTAL PRICE
-============================================================ */
-
 .total-price {
   display: flex;
   align-items: center;
@@ -1023,21 +820,11 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-
-/* ============================================================
-   SAVINGS LABEL
-============================================================ */
-
 .savings {
   color: #23824c;
   font-size: 11px;
   font-weight: 750;
 }
-
-
-/* ============================================================
-   ADD TO CART — ROYAL BUTTON
-============================================================ */
 
 .add-cart-btn {
   position: relative;
@@ -1143,33 +930,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-
-/* ============================================================
-   UNAVAILABLE LABEL
-============================================================ */
-
-.unavailable {
-  display: block;
-
-  margin-top: 12px;
-  padding: 12px;
-
-  border: 1px solid rgba(#c34d4d, 0.18);
-  border-radius: 10px;
-
-  color: #b44c4c;
-  background: rgba(#c34d4d, 0.06);
-
-  font-size: 12px;
-  font-weight: 750;
-  text-align: center;
-}
-
-
-/* ============================================================
-   EMPTY PRODUCTS STATE
-============================================================ */
-
 .no-products {
   padding: 65px 20px;
   text-align: center;
@@ -1184,11 +944,6 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     font-weight: 850;
   }
 }
-
-
-/* ============================================================
-   KEYFRAME ANIMATIONS
-============================================================ */
 
 @keyframes hero-arrive {
   from {
@@ -1286,14 +1041,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     transform: scale(1.3);
     opacity: 0.65;
   }
-}
-
-
-/* ============================================================
-   TABLET
-============================================================ */
-
-@media (max-width: 900px) {
+}@media (max-width: 900px) {
   .products-page {
     padding: 65px 0;
   }
@@ -1307,48 +1055,13 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     height: 240px;
     flex-basis: 240px;
   }
-
-  .products-banner {
-    padding: 48px 20px;
-  }
-}
-
-
-/* ============================================================
-   MOBILE
-============================================================ */
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .products-page {
     padding: 45px 0;
   }
 
   .container {
     width: calc(100% - 28px);
-  }
-
-  .products-banner {
-    padding: 43px 17px;
-    margin-bottom: 35px;
-    border-radius: 18px;
-
-    span {
-      font-size: 11px;
-      letter-spacing: 2px;
-    }
-
-    h1 {
-      font-size: 34px;
-    }
-
-    p {
-      font-size: 13px;
-    }
-
-    &::after {
-      inset: 8px;
-      border-radius: 12px;
-    }
   }
 
   .category-filter {
@@ -1398,21 +1111,10 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   .product-price strong {
     font-size: 22px;
   }
-}
-
-
-/* ============================================================
-   SMALL PHONES
-============================================================ */
-
-@media (max-width: 360px) {
+}@media (max-width: 360px) {
   .container {
     width: calc(100% - 22px);
     margin-top: 2rem;
-  }
-
-  .products-banner h1 {
-    font-size: 29px;
   }
 
   .product-image {
@@ -1432,13 +1134,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
       font-size: 11px;
     }
   }
-}
-
-/* ============================================================
-   ACCESSIBILITY — REDUCED MOTION
-============================================================ */
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
@@ -1452,11 +1148,7 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     opacity: 1;
     transform: none;
   }
-}
-
-
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
   .products-page *,
   .products-page *::before,
   .products-page *::after {
@@ -1493,23 +1185,14 @@ $ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   object-position: center;
   margin: 0 !important;
   padding: 0 !important;
-}
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .product-card .product-image {
     height: 230px !important;
     min-height: 230px !important;
   }
-}
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
     .orders-header {
      margin-top: 30px !important;
     }
 }
-/* ============================================================
-   PRODUCTS HEADER — keep "RATA SREE · Products" on ONE line
-   (append at the very end of the file; only touches the label
-   and the small-screen spacing that was squeezing it)
-============================================================ */
 

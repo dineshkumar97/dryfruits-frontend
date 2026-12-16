@@ -1,8 +1,4 @@
-/* ============================================================
-   RATASREE NUTRIX — CHECKOUT PAGE
-   ROYAL CINEMATIC MOTION EXPERIENCE (MATCHED TO PRODUCTS PAGE)
-   Angular 21 | SCSS ONLY
-============================================================ */
+
 
 $green: #173d2c;
 $green-dark: #0b281c;
@@ -19,10 +15,6 @@ $text: #243b2e;
 $muted: #777;
 
 $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
-
-/* ============================================================
-   PAGE ATMOSPHERE & CONTAINER
-============================================================ */
 
 .checkout-page {
   position: relative;
@@ -42,19 +34,6 @@ $ease-royal: cubic-bezier(0.19, 1, 0.22, 1);
   z-index: 1;
   width: min(1200px, 92%);
   margin: auto;
-}
-
-/* ============================================================
-   HEADING
-============================================================ */
-
-.checkout-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 32px;
-  animation: checkout-text-reveal 1s $ease-royal 0.2s both;
 }
 
 .eyebrow {
@@ -103,51 +82,6 @@ h1 {
     animation: checkout-underline-grow 1s $ease-royal 0.65s both;
   }
 }
-
-.subtitle {
-  color: $muted;
-  margin: 0;
-  line-height: 1.6;
-}
-
-.secure-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 16px;
-  border: 1px solid rgba($gold-dark, 0.28);
-  border-radius: 30px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #315e3c;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 6px 18px rgba($green-dark, 0.06);
-  transition:
-    transform 0.4s $ease-royal,
-    border-color 0.4s ease,
-    box-shadow 0.4s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    border-color: rgba($gold, 0.7);
-    box-shadow: 0 10px 24px rgba($green-dark, 0.1);
-  }
-
-  span {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: linear-gradient(120deg, $green-dark, $green);
-    color: $gold-light;
-  }
-}
-
-/* ============================================================
-   CHECKOUT LAYOUT & CARDS
-============================================================ */
 
 .checkout-layout {
   display: grid;
@@ -357,10 +291,6 @@ h1 {
   gap: 16px;
 }
 
-/* ============================================================
-   ORDER SUMMARY
-============================================================ */
-
 .order-summary {
   position: sticky;
   top: 20px;
@@ -402,8 +332,6 @@ h1 {
   font-weight: 700;
   white-space: nowrap;
 }
-
-/* Savings Banner */
 
 .savings-banner {
   position: relative;
@@ -563,8 +491,6 @@ h1 {
   }
 }
 
-/* Bill Details */
-
 .bill-details {
   position: relative;
   z-index: 1;
@@ -659,8 +585,6 @@ h1 {
   }
 }
 
-/* Cancellation Policy */
-
 .cancellation-policy {
   position: relative;
   z-index: 1;
@@ -693,8 +617,6 @@ h1 {
   font-size: 19px;
   flex-shrink: 0;
 }
-
-/* Payment */
 
 .payment-option {
   position: relative;
@@ -765,8 +687,6 @@ h1 {
   font-size: 11px;
   font-weight: 800;
 }
-
-/* Place Order */
 
 .place-order-btn {
   position: relative;
@@ -933,8 +853,6 @@ h1 {
   }
 }
 
-/* Empty Checkout */
-
 .empty-checkout {
   text-align: center;
   padding: 70px 20px;
@@ -983,8 +901,6 @@ h1 {
   animation: checkout-pulse 2.2s ease-in-out infinite;
 }
 
-/* Validation & Stock Error */
-
 .error-message {
   display: block;
   color: #dc3545;
@@ -1018,18 +934,7 @@ h1 {
   font-size: 13px;
   line-height: 1.5;
   animation: checkout-card-arrive 0.65s $ease-royal both;
-}
-
-/* ============================================================
-   ROYAL KEYFRAME ANIMATIONS
-============================================================ */
-
-
-/* ============================================================
-   TABLET
-============================================================ */
-
-@media (max-width: 900px) {
+}@media (max-width: 900px) {
   .checkout-layout {
     grid-template-columns: 1fr;
     gap: 5px;
@@ -1038,33 +943,13 @@ h1 {
   .order-summary {
     position: static;
   }
-}
-
-/* ============================================================
-   MOBILE
-============================================================ */
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .checkout-page {
     padding: 28px 0 45px;
   }
 
-  .checkout-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    margin-bottom: 24px;
-  }
-
   h1 {
     font-size: 27px;
-  }
-
-  .subtitle {
-    font-size: 13px;
-  }
-
-  .secure-label {
-    font-size: 14px;
   }
 
   .form-card,
@@ -1137,10 +1022,6 @@ h1 {
   }
 }
 
-/* ============================================================
-   DISABLED REGISTERED CUSTOMER FIELDS
-============================================================ */
-
 input:disabled {
   background: #f1f1ed;
   color: #a5aaa1;
@@ -1160,13 +1041,7 @@ input:disabled:focus {
   outline: none;
   border-color: #e5e6df;
   box-shadow: none;
-}
-
-/* ============================================================
-   ACCESSIBILITY — REDUCED MOTION
-============================================================ */
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
@@ -1181,9 +1056,7 @@ input:disabled:focus {
     opacity: 1;
     transform: none;
   }
-}
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .orders-header {
     flex-direction: column;
     align-items: flex-start;
@@ -1203,13 +1076,6 @@ input:disabled:focus {
     }
   }
 }
-
-
-
-/* ============================================================
-   OPTIONAL CUSTOMER GEOLOCATION
-   RATASREE NUTRIX — PREMIUM CHECKOUT STYLE
-============================================================ */
 
 .location-section {
   position: relative;
@@ -1232,25 +1098,6 @@ input:disabled:focus {
   &:hover {
     border-color: rgba($gold, 0.65);
     box-shadow: 0 7px 18px rgba($green-dark, 0.06);
-  }
-}
-
-.location-heading {
-  margin-bottom: 13px;
-
-  strong {
-    display: block;
-    margin-bottom: 5px;
-    color: $green;
-    font-size: 14px;
-    font-weight: 750;
-  }
-
-  p {
-    margin: 0;
-    color: $muted;
-    font-size: 12px;
-    line-height: 1.6;
   }
 }
 
@@ -1297,62 +1144,7 @@ input:disabled:focus {
     cursor: wait;
     box-shadow: none;
   }
-}
-
-.location-icon {
-  font-size: 21px;
-  line-height: 1;
-}
-
-.location-spinner {
-  width: 15px;
-  height: 15px;
-  border: 2px solid rgba($gold-light, 0.35);
-  border-top-color: $gold-light;
-  border-radius: 50%;
-  animation: checkout-spin 0.7s linear infinite;
-}
-
-.location-message {
-  display: block;
-  margin-top: 10px;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.location-success {
-  color: #28733c;
-}
-
-.location-error {
-  color: #b54747;
-}
-
-.location-details {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 11px;
-  padding: 10px 12px;
-  border: 1px solid #dcebdc;
-  border-radius: 7px;
-  background: #f0f7ed;
-
-  span {
-    color: #28733c;
-    font-size: 12px;
-    font-weight: 750;
-  }
-
-  small {
-    color: #65816a;
-    font-size: 11px;
-  }
-}
-
-/* GEOLOCATION MOBILE */
-
-@media (max-width: 600px) {
+}@media (max-width: 600px) {
   .location-section {
     padding: 14px;
     margin-bottom: 19px;
@@ -1363,17 +1155,9 @@ input:disabled:focus {
     padding: 14px 10px;
     font-size: 13px;
   }
-}
-
-/* GEOLOCATION ACCESSIBILITY */
-
-@media (prefers-reduced-motion: reduce) {
+}@media (prefers-reduced-motion: reduce) {
   .location-button,
   .location-section {
     transition: none;
-  }
-
-  .location-spinner {
-    animation-duration: 1.5s;
   }
 }
