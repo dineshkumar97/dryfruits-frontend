@@ -1019,29 +1019,6 @@ select:focus-visible {
   color: #983b34;
 }
 
-:root body .login-page {
-  background:
-    radial-gradient(circle at 8% 12%, rgba(200, 223, 114, 0.18), transparent 28%),
-    radial-gradient(circle at 92% 42%, rgba(40, 91, 66, 0.1), transparent 30%),
-    linear-gradient(135deg, #f8faef, var(--rs-canvas) 52%, #fffefa);
-}
-
-:root body .login-container {
-  border-color: rgba(113, 136, 59, 0.25);
-  box-shadow: 0 22px 58px rgba(11, 40, 28, 0.14);
-}
-
-:root body .login-brand {
-  background:
-    radial-gradient(circle at 85% 15%, rgba(200, 223, 114, 0.2), transparent 42%),
-    linear-gradient(155deg, #102d21, var(--rs-ink) 62%, #24553b);
-}
-
-:root body .login-card input:focus {
-  border-color: var(--rs-accent-deep);
-  box-shadow: 0 0 0 4px rgba(200, 223, 114, 0.22);
-}
-
 :root body .store-content :is(.error-message, .error-text, .stock-error-message) {
   border-radius: 10px;
   background: #fff2ef;
