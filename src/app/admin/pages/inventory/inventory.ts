@@ -183,6 +183,7 @@ export class Inventory {
     return Array.from(uniqueProducts.values());
   });
 
+
   private setProductPackings(): void {
     const weightOrder: Record<string, number> = {
       '100g': 1,
@@ -192,17 +193,31 @@ export class Inventory {
       '1kg': 5
     };
 
-    this.productPackings = [...this.products()].sort((a, b) => {
-      const nameCompare = a.name.localeCompare(b.name);
+    // Get product names from bulk purchases
+    const purchasedProductNames = new Set(
+      this.bulkPurchases().map(purchase =>
+        purchase.productName.trim().toLowerCase()
+      )
+    );
 
-      if (nameCompare !== 0) {
-        return nameCompare;
-      }
+    // Show only packings that have a matching bulk purchase
+    this.productPackings = [...this.products()]
+      .filter(product =>
+        purchasedProductNames.has(product.name.trim().toLowerCase())
+      )
+      .sort((a, b) => {
+        const nameCompare = a.name.localeCompare(b.name);
 
-      return (weightOrder[a.weight] ?? 999) -
-        (weightOrder[b.weight] ?? 999);
-    });
+        if (nameCompare !== 0) {
+          return nameCompare;
+        }
+
+        return (weightOrder[a.weight] ?? 999) -
+          (weightOrder[b.weight] ?? 999);
+      });
+
   }
+
 
   // =====================================
   // RAW BULK STOCK
@@ -612,11 +627,6 @@ export class Inventory {
       },
 
       error: error => {
-        console.error(
-          'Multiple bulk purchase failed:',
-          error
-        );
-
         this.multiplePurchaseSaving.set(false);
 
         this.toast.error(
@@ -823,7 +833,6 @@ export class Inventory {
   filteredProducts = computed(() => {
     const search = this.searchTerm().trim().toLowerCase();
     const filter = this.selectedFilter();
-
     const filtered = this.inventoryProducts().filter(product => {
       const matchesSearch =
         (product.name || '').toLowerCase().includes(search) ||
@@ -920,8 +929,6 @@ export class Inventory {
       },
 
       error: error => {
-        console.error('Product loading error:', error);
-
         this.isLoading.set(false);
 
         this.toast.error(
@@ -975,7 +982,6 @@ export class Inventory {
       },
 
       error: error => {
-        console.error('Inventory loading error:', error);
 
         this.isInventoryLoading.set(false);
 
@@ -1014,7 +1020,6 @@ export class Inventory {
       },
 
       error: error => {
-        console.error('Unable to load bulk stock:', error);
 
         this.isBulkStockLoading.set(false);
 
@@ -1056,8 +1061,6 @@ export class Inventory {
       },
 
       error: error => {
-        console.error('Unable to load purchase history:', error);
-
         this.isPurchaseHistoryLoading.set(false);
 
         this.toast.error(
@@ -1070,13 +1073,13 @@ export class Inventory {
   // =====================================
   // REFRESH INVENTORY
   // =====================================
-readonly Math = Math;
+  readonly Math = Math;
   refreshInventory(): void {
     this.loadProducts();
-  this.loadPackagedInventory();
-  this.loadBulkStock();
-  this.loadBulkPurchases();
-  this.loadPackagingHistory();
+    this.loadPackagedInventory();
+    this.loadBulkStock();
+    this.loadBulkPurchases();
+    this.loadPackagingHistory();
   }
 
   // =====================================
@@ -1152,7 +1155,6 @@ readonly Math = Math;
       },
 
       error: error => {
-        console.error('Bulk purchase failed:', error);
 
         this.isBulkPurchaseSaving.set(false);
 
@@ -1309,7 +1311,6 @@ readonly Math = Math;
       },
 
       error: error => {
-        console.error('Purchase update failed:', error);
 
         this.isPurchaseUpdating.set(false);
 
@@ -1364,7 +1365,6 @@ readonly Math = Math;
       },
 
       error: error => {
-        console.error('Purchase deletion failed:', error);
 
         this.deletingPurchaseId.set(null);
 
@@ -1455,7 +1455,6 @@ readonly Math = Math;
       },
 
       error: error => {
-        console.error('Packaging failed:', error);
 
         this.isPackagingSaving.set(false);
 
@@ -1537,90 +1536,89 @@ readonly Math = Math;
   // EDIT PRODUCT INVENTORY
   // =====================================
   isStockModalOpen = signal(false);
-isStockUpdating = signal(false);
-selectedStockProduct = signal<Product | null>(null);
-newStockQuantity = signal<number | null>(null);
+  isStockUpdating = signal(false);
+  selectedStockProduct = signal<Product | null>(null);
+  newStockQuantity = signal<number | null>(null);
 
   editProduct(product: Product): void {
     this.openStockModal(product);
   }
 
   openStockModal(product: Product): void {
-  if (!product.mongoId) {
-    this.toast.error('Product ID is missing.');
-    return;
+    if (!product.mongoId) {
+      this.toast.error('Product ID is missing.');
+      return;
+    }
+
+    this.selectedStockProduct.set(product);
+    this.newStockQuantity.set(Number(product.stock) || 0);
+    this.isStockModalOpen.set(true);
   }
 
-  this.selectedStockProduct.set(product);
-  this.newStockQuantity.set(Number(product.stock) || 0);
-  this.isStockModalOpen.set(true);
-}
+  closeStockModal(): void {
+    if (this.isStockUpdating()) {
+      return;
+    }
 
-closeStockModal(): void {
-  if (this.isStockUpdating()) {
-    return;
+    this.isStockModalOpen.set(false);
+    this.selectedStockProduct.set(null);
+    this.newStockQuantity.set(null);
   }
 
-  this.isStockModalOpen.set(false);
-  this.selectedStockProduct.set(null);
-  this.newStockQuantity.set(null);
-}
-
-updateStockQuantity(value: string): void {
-  this.newStockQuantity.set(
-    value === '' ? null : Number(value)
-  );
-}
-
-saveStockChanges(): void {
-  const product = this.selectedStockProduct();
-  const newStock = this.newStockQuantity();
-
-  if (this.isStockUpdating() || !product?.mongoId) {
-    return;
+  updateStockQuantity(value: string): void {
+    this.newStockQuantity.set(
+      value === '' ? null : Number(value)
+    );
   }
 
-  if (
-    newStock === null ||
-    !Number.isSafeInteger(newStock) ||
-    newStock < 0
-  ) {
-    this.toast.error('Please enter a valid whole stock quantity.');
-    return;
+  saveStockChanges(): void {
+    const product = this.selectedStockProduct();
+    const newStock = this.newStockQuantity();
+
+    if (this.isStockUpdating() || !product?.mongoId) {
+      return;
+    }
+
+    if (
+      newStock === null ||
+      !Number.isSafeInteger(newStock) ||
+      newStock < 0
+    ) {
+      this.toast.error('Please enter a valid whole stock quantity.');
+      return;
+    }
+
+    if (newStock === Number(product.stock)) {
+      this.closeStockModal();
+      return;
+    }
+
+    this.isStockUpdating.set(true);
+
+    this.productService
+      .updatePackagedStock(product.mongoId, newStock)
+      .subscribe({
+        next: (response: any) => {
+          this.isStockUpdating.set(false);
+          this.closeStockModal();
+
+          this.toast.success(
+            response.message || 'Packaged stock updated successfully.'
+          );
+
+          this.refreshInventory();
+        },
+
+        error: error => {
+
+          this.isStockUpdating.set(false);
+
+          this.toast.error(
+            error.error?.message || 'Unable to update packaged stock.'
+          );
+        }
+      });
   }
-
-  if (newStock === Number(product.stock)) {
-    this.closeStockModal();
-    return;
-  }
-
-  this.isStockUpdating.set(true);
-
-  this.productService
-    .updatePackagedStock(product.mongoId, newStock)
-    .subscribe({
-      next: (response: any) => {
-        this.isStockUpdating.set(false);
-        this.closeStockModal();
-
-        this.toast.success(
-          response.message || 'Packaged stock updated successfully.'
-        );
-
-        this.refreshInventory();
-      },
-
-      error: error => {
-        console.error('Packaged stock update error:', error);
-
-        this.isStockUpdating.set(false);
-
-        this.toast.error(
-          error.error?.message || 'Unable to update packaged stock.'
-        );
-      }
-    });
-}
 
   // =====================================
   // PACKED STOCK VERIFICATION
@@ -1785,11 +1783,6 @@ saveStockChanges(): void {
       },
 
       error: error => {
-        console.error(
-          'Unable to load packaging history for verification:',
-          error
-        );
-
         this.isPackagingHistoryLoading.set(false);
 
         this.toast.error(

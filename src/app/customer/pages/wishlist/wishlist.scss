@@ -504,12 +504,12 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
     display: flex;
     align-items: flex-start;
 
-    margin: 0 0 12px;
+    margin: 0;
 
     color: $green;
 
     font-family: Georgia, 'Times New Roman', serif;
-    font-size: 19px;
+    font-size: 14px;
     font-weight: 600;
     line-height: 1.35;
 
@@ -631,7 +631,7 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
   strong {
     color: $green;
 
-    font-size: 23px;
+    font-size: 20px;
     font-weight: 800;
     letter-spacing: -0.4px;
     line-height: 1.2;
@@ -1431,7 +1431,7 @@ $shadow-deep: 0 25px 65px rgba(6, 27, 18, 0.18);
     h3 {
       min-height: 0;
       margin: 0 0 10px;
-      font-size: 17px;
+      font-size: 14px;
       line-height: 1.4;
     }
   }
